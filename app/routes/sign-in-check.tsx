@@ -24,7 +24,7 @@ export function meta() {
   return [{ title: "Multi-factor authentication" }];
 }
 
-const nextFrom = (v: string | null) => (v && isOwnPath(v) ? v : "/home");
+const nextFrom = (v: string | null) => (v && isOwnPath(v) ? v : "/start");
 
 /**
  * Part-way through connecting Claude (decision 0015): the connection carries on once the check is passed, so the

@@ -1173,7 +1173,7 @@ export async function sendSignInLink(
   }
   try {
     await services.auth.api.signInMagicLink({
-      body: { email: person.email, callbackURL: "/home", errorCallbackURL: "/?error=link" },
+      body: { email: person.email, callbackURL: "/start", errorCallbackURL: "/?error=link" },
       headers: request.headers,
     });
   } catch {

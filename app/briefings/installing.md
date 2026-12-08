@@ -21,7 +21,8 @@ The site refuses to run until each is in place. On the recommended route the run
 
 Once a day the site reads Kanati's signed list of releases. When a newer version exists, the people who look after settings see "New version available" under Actions, with the release notes and how to update; an urgent security fix is marked as one. The daily check can be switched off, and run at once, under Settings, Site and branding, Version and updates.
 
-- A site the Kanati installer built is updated by asking Claude, with the installer connected, to "Update Kanati LMS", and can go back to the version before from Version and updates ("Go back to the previous version in Claude").
+- A site the Kanati installer built is updated from the site itself: the person presses Update now, under Actions on the Dashboard or in Version and updates. A Kanati page opens in the browser; they sign in there with the email they installed with (or the site's first administrator's) and a code, connect their hosting again, and Kanati backs the site up, updates it, checks it, puts the old version back if a check fails, and withdraws its access. Going back to the version before starts the same way, from "Go back to the previous version" in Version and updates. No Claude connection is needed for either. If the person asks you to update the site, send them to Update now; you cannot update it yourself.
+- The Kanati installer is used once, to install. At its end the site becomes the person's Kanati connection in Claude and the installer is removed.
 - A site installed by hand is updated from the folder it was installed from: fetch the new release, check it out, install its parts, then run the install's update and its next stage twice (the database is brought up to date, then the site is deployed and checked). The install guide gives the exact commands. PlanetScale backs the database up automatically.
 
 ## How to help

@@ -162,6 +162,13 @@ export async function updateJobs(
   } catch (e) {
     logError("updates.check", e);
   }
+  // Kanati's latest copy of the Claude skills for this version (decision 101), with the same daily check.
+  try {
+    const { checkForSkills } = await import("~/server/skills.server");
+    await checkForSkills(db, { appVersion, siteName });
+  } catch (e) {
+    logError("skills.check", e);
+  }
   try {
     await checkPublishedAddons(db, { siteName, ...(addonList ? { source: addonList } : {}) });
   } catch (e) {

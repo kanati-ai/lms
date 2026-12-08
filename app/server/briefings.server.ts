@@ -6,6 +6,7 @@ import howItWorks from "~/briefings/how-it-works.md?raw";
 import installing from "~/briefings/installing.md?raw";
 import privacy from "~/briefings/privacy.md?raw";
 import reviewer from "~/briefings/reviewer.md?raw";
+import SKILLS from "~/briefings/skills.json";
 import type { Permission } from "~/config/permissions";
 
 /**
@@ -43,80 +44,86 @@ type Briefing = {
   whatChanged: string[];
   /** The files it is made of, in order. The privacy rules are always last. */
   parts: string[];
+  /** Each part's file name, in the same order. */
+  files: string[];
 };
 
-const FIRST =
-  "First version: how the site works for this role, how to do the work well, and the privacy rules.";
-
-const ACTING =
-  "A section of its own on acting for the person: what you do, what you prepare for them to check and save, and what you never do.";
-
-export const BRIEFINGS: Record<BriefingRole, Briefing> = {
-  "how-it-works": {
-    title: "How Kanati LMS works",
-    as: "",
-    about: "what the site is, its parts and its words, and how changes are made",
-    version: "1.0",
-    whatChanged: ["First version: what the site is, its parts and its words, and how changes are made."],
-    parts: [howItWorks, privacy],
-  },
-  installing: {
-    title: "Installing and updating",
-    as: "",
-    about: "how the site is installed, kept up to date and taken back a version",
-    version: "1.0",
-    whatChanged: [
-      "First version: the two ways to install, what a site needs, updating and going back a version.",
-    ],
-    parts: [installing, privacy],
-  },
-  administrator: {
-    title: "Administrator",
-    as: "an administrator",
-    version: "1.1",
-    whatChanged: [
-      "The day-to-day work in full: people, groups, enrolments and progress, reports, settings, help requests and email.",
-      ACTING,
-      FIRST,
-    ],
-    parts: [administrator, privacy],
-  },
-  designer: {
-    title: "Course designer",
-    as: "a course designer",
-    version: "1.2",
-    whatChanged: [
-      ACTING,
-      "How the person hands work to you, as the course builder now does it: Add for Claude, then Send to Claude.",
-      "Helping with a review: summarising a round and drafting the final approver's brief, each saved by the person.",
-      FIRST,
-      "Includes the course-design method (sections A to M).",
-    ],
-    parts: [designer, courseDesign, privacy],
-  },
-  reviewer: {
-    title: "Reviewer",
-    as: "a reviewer",
-    version: "1.2",
-    whatChanged: [
-      ACTING,
-      "You can now read the reviews the person turns you on for, and draft comments for them to keep or discard.",
-      FIRST,
-    ],
-    parts: [reviewer, privacy],
-  },
-  "final-approver": {
-    title: "Final approver",
-    as: "a final approver",
-    version: "1.2",
-    whatChanged: [
-      ACTING,
-      "You can now read the version the person is to sign off, with its brief and the record of rounds, once they turn you on for it.",
-      FIRST,
-    ],
-    parts: [finalApprover, privacy],
-  },
+/** The briefings' files, by name, as this version carries them. */
+const FILES: Record<string, string> = {
+  "administrator.md": administrator,
+  "course-design.md": courseDesign,
+  "designer.md": designer,
+  "final-approver.md": finalApprover,
+  "how-it-works.md": howItWorks,
+  "installing.md": installing,
+  "privacy.md": privacy,
+  "reviewer.md": reviewer,
 };
+
+/** The briefings this version was released with (app/briefings/skills.json and the files it names). */
+const BUILT_IN = Object.fromEntries(
+  BRIEFING_ROLES.map((role) => {
+    const d = SKILLS.briefings[role];
+    return [role, { ...d, parts: d.files.map((f) => FILES[f] ?? ""), files: d.files }];
+  }),
+) as Record<BriefingRole, Briefing>;
+
+/**
+ * The briefings in use: Kanati's latest copy for this version when one is stored and its seal held (rule L14,
+ * decision 101), or the ones this version was released with. Set at the start of each connection's request.
+ */
+export let BRIEFINGS: Record<BriefingRole, Briefing> = BUILT_IN;
+
+/** One briefing as Kanati publishes it: its version, what changed and its files, in order. */
+export type PublishedBriefing = {
+  version: string;
+  whatChanged: string[];
+  parts: { file: string; text: string }[];
+};
+/** Kanati's copy of every briefing for one version of the product. */
+export type SkillsCopy = {
+  for: string;
+  published: string;
+  briefings: Record<BriefingRole, PublishedBriefing>;
+};
+
+/** Uses Kanati's copy (only ever one whose seal held), or, given none, the briefings this version came with. */
+export function useSkills(copy: SkillsCopy | null) {
+  BRIEFINGS = copy
+    ? (Object.fromEntries(
+        BRIEFING_ROLES.map((role) => {
+          const b = copy.briefings[role];
+          return [
+            role,
+            {
+              ...BUILT_IN[role],
+              version: b.version,
+              whatChanged: b.whatChanged,
+              parts: b.parts.map((p) => p.text),
+              files: b.parts.map((p) => p.file),
+            },
+          ];
+        }),
+      ) as Record<BriefingRole, Briefing>)
+    : BUILT_IN;
+}
+
+/** The briefings this version was released with, in the form Kanati publishes them: what Kanati's copy starts from. */
+export function builtInCopy(): Record<BriefingRole, PublishedBriefing> {
+  return Object.fromEntries(
+    BRIEFING_ROLES.map((role) => {
+      const b = BUILT_IN[role];
+      return [
+        role,
+        {
+          version: b.version,
+          whatChanged: b.whatChanged,
+          parts: b.files.map((file, i) => ({ file, text: b.parts[i] ?? "" })),
+        },
+      ];
+    }),
+  ) as Record<BriefingRole, PublishedBriefing>;
+}
 
 /**
  * The briefings for someone with these permissions, by what their user type lets them do: administration of
@@ -257,8 +264,8 @@ export function skillFiles(role: BriefingRole, context: string, siteName: string
   const b = BRIEFINGS[role];
   const [own = "", ...rest] = b.parts;
   const refs: Record<string, string> = {};
-  const names: string[] = rest.map((part) => {
-    const file = part === privacy ? "privacy.md" : part === courseDesign ? "course-design.md" : "more.md";
+  const names: string[] = rest.map((part, i) => {
+    const file = b.files[i + 1] ?? "more.md";
     refs[`references/${file}`] = part;
     return file;
   });

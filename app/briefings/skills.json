@@ -1,0 +1,92 @@
+{
+  "about": "The Claude skills a site gives each person's own Claude (decision 0071): for each briefing, its title, who it is for, its version, what changed and the files it is made of, in order, the privacy rules last. Kanati publishes a signed copy of these, with the files, for each version (decision 101); a site uses that copy when its seal holds and this one otherwise.",
+  "briefings": {
+    "how-it-works": {
+      "title": "How Kanati LMS works",
+      "as": "",
+      "about": "what the site is, its parts and its words, and how changes are made",
+      "version": "1.0",
+      "whatChanged": [
+        "First version: what the site is, its parts and its words, and how changes are made."
+      ],
+      "files": [
+        "how-it-works.md",
+        "privacy.md"
+      ]
+    },
+    "installing": {
+      "title": "Installing and updating",
+      "as": "",
+      "about": "how the site is installed, kept up to date and taken back a version",
+      "version": "1.1",
+      "whatChanged": [
+        "A site the installer built is now updated, and taken back a version, from its own Update now, in the browser, with no Claude connection; the installer is used once and then removed.",
+        "First version: the two ways to install, what a site needs, updating and going back a version."
+      ],
+      "files": [
+        "installing.md",
+        "privacy.md"
+      ]
+    },
+    "administrator": {
+      "title": "Administrator",
+      "as": "an administrator",
+      "version": "1.2",
+      "whatChanged": [
+        "A brand-new site: the eight set-up jobs the Dashboard lists, in its order, and which you prepare and which the person does on the page.",
+        "The day-to-day work in full: people, groups, enrolments and progress, reports, settings, help requests and email.",
+        "A section of its own on acting for the person: what you do, what you prepare for them to check and save, and what you never do.",
+        "First version: how the site works for this role, how to do the work well, and the privacy rules."
+      ],
+      "files": [
+        "administrator.md",
+        "privacy.md"
+      ]
+    },
+    "designer": {
+      "title": "Course designer",
+      "as": "a course designer",
+      "version": "1.2",
+      "whatChanged": [
+        "A section of its own on acting for the person: what you do, what you prepare for them to check and save, and what you never do.",
+        "How the person hands work to you, as the course builder now does it: Add for Claude, then Send to Claude.",
+        "Helping with a review: summarising a round and drafting the final approver's brief, each saved by the person.",
+        "First version: how the site works for this role, how to do the work well, and the privacy rules.",
+        "Includes the course-design method (sections A to M)."
+      ],
+      "files": [
+        "designer.md",
+        "course-design.md",
+        "privacy.md"
+      ]
+    },
+    "reviewer": {
+      "title": "Reviewer",
+      "as": "a reviewer",
+      "version": "1.2",
+      "whatChanged": [
+        "A section of its own on acting for the person: what you do, what you prepare for them to check and save, and what you never do.",
+        "You can now read the reviews the person turns you on for, and draft comments for them to keep or discard.",
+        "First version: how the site works for this role, how to do the work well, and the privacy rules."
+      ],
+      "files": [
+        "reviewer.md",
+        "privacy.md"
+      ]
+    },
+    "final-approver": {
+      "title": "Final approver",
+      "as": "a final approver",
+      "version": "1.2",
+      "whatChanged": [
+        "A section of its own on acting for the person: what you do, what you prepare for them to check and save, and what you never do.",
+        "You can now read the version the person is to sign off, with its brief and the record of rounds, once they turn you on for it.",
+        "First version: how the site works for this role, how to do the work well, and the privacy rules."
+      ],
+      "files": [
+        "final-approver.md",
+        "privacy.md"
+      ]
+    }
+  }
+}

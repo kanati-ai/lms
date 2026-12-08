@@ -16,6 +16,9 @@ import { type BuiltAddon, setAddonHost } from "~/server/addons/built.server";
 import { addPublishedSkin, checkPublishedAddons } from "~/server/addons/published.server";
 import { runEvent, runPart } from "~/server/addons/run.server";
 import { addonSite } from "~/server/addons/site.server";
+import { BRIEFINGS, builtInCopy, type SkillsCopy } from "~/server/briefings.server";
+import { signContent } from "~/server/release-list";
+import { checkForSkills, useStoredSkills } from "~/server/skills.server";
 import { ADMIN, course } from "./support/data";
 import { hasDatabase } from "./support/database";
 import { type OwnSite, ownSite } from "./support/site";
@@ -258,6 +261,79 @@ describe.skipIf(!hasDatabase)(
       expect(await addonSite(site.db, owner, await settings()).storage.get("secret-note")).toEqual({
         text: "Owner's own",
       });
+    });
+  },
+);
+
+describe.skipIf(!hasDatabase)(
+  "L14 and L15 Kanati's latest skills, used only when sealed, fetched with the version alone",
+  () => {
+    const VERSION = "1.0.0-beta.2";
+    const keys = (() => {
+      const { publicKey, privateKey } = generateKeyPairSync("ed25519");
+      return {
+        priv: privateKey.export({ format: "der", type: "pkcs8" }).toString("base64"),
+        pub: Buffer.from(publicKey.export({ format: "jwk" }).x as string, "base64url").toString("base64"),
+      };
+    })();
+    const copy = (forVersion = VERSION): SkillsCopy => {
+      const briefings = builtInCopy();
+      briefings.administrator = {
+        ...briefings.administrator,
+        version: "9.9",
+        whatChanged: ["Kanati's correction."],
+      };
+      return { for: forVersion, published: "2026-12-09", briefings };
+    };
+    const answer = (body: unknown) => async () => new Response(JSON.stringify(body), { status: 200 });
+    const fetchWith = async (fetcher: typeof fetch) => {
+      await checkForSkills(site.db, { appVersion: VERSION, fetcher, force: true, publicKey: keys.pub });
+      await useStoredSkills(site.db, VERSION);
+      return BRIEFINGS.administrator.version;
+    };
+    const builtIn = builtInCopy().administrator.version;
+
+    it("L14 Kanati's copy for this version, sealed by the maker: Claude is given it", async () => {
+      const c = copy();
+      expect(
+        await fetchWith(answer({ copy: c, signature: await signContent(c, keys.priv) }) as typeof fetch),
+      ).toBe("9.9");
+    });
+    it("L14 a copy whose seal does not hold: Claude is given the built-in skills", async () => {
+      const c = copy();
+      const signature = await signContent(c, keys.priv);
+      c.briefings.administrator.whatChanged = ["Altered after it was sealed."];
+      expect(await fetchWith(answer({ copy: c, signature }) as typeof fetch)).toBe(builtIn);
+    });
+    it("L14 a sealed copy for another version: Claude is given the built-in skills", async () => {
+      const c = copy("1.0.0-beta.3");
+      expect(
+        await fetchWith(answer({ copy: c, signature: await signContent(c, keys.priv) }) as typeof fetch),
+      ).toBe(builtIn);
+    });
+    it("L14 Kanati cannot be reached: Claude is given the built-in skills", async () => {
+      const down = (async () => {
+        throw new TypeError("fetch failed");
+      }) as typeof fetch;
+      expect(await fetchWith(down)).toBe(builtIn);
+    });
+    it("L15 the request asks Kanati's address for the site's version, and carries nothing else", async () => {
+      const asked: { url: string; init?: RequestInit }[] = [];
+      const spy = (async (url: string, init?: RequestInit) => {
+        asked.push({ url: String(url), init });
+        return new Response("{}", { status: 404 });
+      }) as typeof fetch;
+      await checkForSkills(site.db, {
+        appVersion: `${VERSION}+abc123`,
+        fetcher: spy,
+        force: true,
+        publicKey: keys.pub,
+      });
+      expect(asked).toHaveLength(1);
+      expect(asked[0]?.url).toBe(`https://install.kanati.ai/skills/${VERSION}.json`);
+      expect(asked[0]?.init?.method).toBe("GET");
+      expect(asked[0]?.init?.body).toBeUndefined();
+      expect(asked[0]?.init?.headers).toBeUndefined();
     });
   },
 );

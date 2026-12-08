@@ -33,6 +33,7 @@ import { brandFrame, certificateColours, courseFamily, textOn } from "~/config/a
 import { ICON_BACKGROUNDS } from "~/config/course-icon-set";
 import { sizeWords } from "~/config/course-storage";
 import { type SenderSetup, senderStatus, senderWords } from "~/config/email-sender";
+import { updateNowFor } from "~/config/kanati-update";
 import {
   defaultSettings,
   fieldLabels,
@@ -89,10 +90,6 @@ export function meta() {
 const KANATI_BLUE = READY_COLOURS[0].colour;
 const OWN_RED = ICON_BACKGROUNDS.find((b) => b.id === "red") ?? { from: "#f2544b", to: "#d0261e" };
 
-/** Opens a new Claude chat with the request typed in (not sent), for sites the hosted installer built. */
-const GO_BACK_IN_CLAUDE =
-  "https://claude.ai/new?q=Go%20back%20to%20the%20previous%20version%20of%20Kanati%20LMS";
-
 export async function loader({ request, context }: Route.LoaderArgs) {
   const services = context.get(servicesContext);
   await requireStaff(services, request, "settings.manage");
@@ -104,6 +101,16 @@ export async function loader({ request, context }: Route.LoaderArgs) {
     baseURL: services.baseURL.replace(/\/$/, ""),
     version: await versionStatus(services.db, services.appVersion),
     hosted: services.installedWith === "hosted",
+    // Update now and Go back to the previous version, on a site the Kanati installer built (rule L13).
+    updateNow: updateNowFor({
+      looksAfterSettings: true,
+      hosted: services.installedWith === "hosted",
+      baseURL: services.baseURL,
+    }),
+    goBack: updateNowFor(
+      { looksAfterSettings: true, hosted: services.installedWith === "hosted", baseURL: services.baseURL },
+      true,
+    ),
     // File storage (decision 0085): what the site's files take now, and what a hosting integration knows the plan
     // includes, offered beside the setting.
     storage: {
@@ -1149,19 +1156,35 @@ export default function SettingsPage({ loaderData, actionData }: Route.Component
                   : "Checked just now: this site is up to date."}
             </p>
           )}
-          {loaderData.hosted && (
+          {loaderData.updateNow && loaderData.version.newest && (
             <SettingRow
-              label="Going back"
-              help="After an update made with the Kanati installer, Claude can put the version before it back. Your data stays as it is."
+              label="Updating"
+              help="Opens Kanati's update page in a new tab: sign in, connect your hosting again, and Kanati backs up, updates and checks the site, then withdraws its access."
             >
               <a
-                href={GO_BACK_IN_CLAUDE}
+                href={loaderData.updateNow}
+                target="_blank"
+                rel="noreferrer"
+                className="k-btn k-btn-pri k-btn-sm inline-flex min-h-11 items-center"
+              >
+                Update now
+                <span className="sr-only"> (opens Kanati's update page in a new tab)</span>
+              </a>
+            </SettingRow>
+          )}
+          {loaderData.goBack && (
+            <SettingRow
+              label="Going back"
+              help="After an update made from Update now, Kanati can put the version before it back. Your data stays as it is."
+            >
+              <a
+                href={loaderData.goBack}
                 target="_blank"
                 rel="noreferrer"
                 className="k-btn k-btn-alt k-btn-sm inline-flex min-h-11 items-center"
               >
-                Go back to the previous version in Claude
-                <span className="sr-only"> (opens Claude in a new tab)</span>
+                Go back to the previous version
+                <span className="sr-only"> (opens Kanati's update page in a new tab)</span>
               </a>
             </SettingRow>
           )}

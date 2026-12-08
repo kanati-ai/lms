@@ -556,7 +556,7 @@ export async function startSignIn(services: Services, request: Request, slug: st
   const form = request.method === "POST" ? await request.formData().catch(() => null) : null;
   const field = (k: string) => String(form?.get(k) ?? url.searchParams.get(k) ?? "").trim();
   const nextRaw = field("next");
-  const next = nextRaw && nextRaw !== "/" ? safeNext(nextRaw, "") : "/home";
+  const next = nextRaw && nextRaw !== "/" ? safeNext(nextRaw, "") : "/start";
   if (!next)
     return new Response("The page to go to afterwards must be on this site.", {
       status: 400,

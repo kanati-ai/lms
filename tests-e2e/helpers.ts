@@ -44,7 +44,9 @@ export async function signInByEmail(page: Page, address: string) {
   await page.goto(link);
   // Staff then pass multi-factor authentication, which administration rights always need (ASVS 4.0.3 V4.3.1).
   await passCheck(page, address);
-  await expect(page).toHaveURL(/\/home$/);
+  // Home, or the Dashboard for someone who looks after settings while the site's set-up jobs are not all done
+  // (rule A19).
+  await expect(page).toHaveURL(/\/(home|admin)$/);
 }
 
 /**

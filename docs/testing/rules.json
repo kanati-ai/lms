@@ -239,6 +239,18 @@
             "Long staff sign-ins set to \"on\", or \" ON \": on.",
             "Long staff sign-ins set to \"true\", \"yes\", \"1\" or nothing: off."
           ]
+        },
+        {
+          "id": "A19",
+          "rule": "While any of the Dashboard's set-up jobs is not done, a person who looks after settings is sent to the Dashboard after signing in; everyone else, and everyone once all are done, goes where they did before.",
+          "decidedIn": ["app/server/landing.server.ts:landingFor"],
+          "database": true,
+          "tests": [
+            "Someone who looks after settings, on a site with set-up jobs left: the Dashboard.",
+            "A learner on the same site: Home.",
+            "A member of staff who does not look after settings, on the same site: Home.",
+            "Someone who looks after settings, once every set-up job is done: Home."
+          ]
         }
       ]
     },
@@ -3235,6 +3247,40 @@
             "An add-on using the access it asked for: works.",
             "The same add-on using access it did not ask for: refused, and recorded.",
             "One add-on reaching for another's stored records: gets nothing."
+          ]
+        },
+        {
+          "id": "L13",
+          "rule": "Update now is shown only to people who look after settings, on a site the Kanati installer built; its link to Kanati carries the site's address and nothing else.",
+          "decidedIn": ["app/config/kanati-update.ts:updateNowFor", "app/server/dashboard.server.ts:attentionFor"],
+          "database": false,
+          "tests": [
+            "Someone who looks after settings, on a site the installer built: Update now opens Kanati's update page for the site's address.",
+            "Someone who does not look after settings: no Update now.",
+            "A site installed by hand: no Update now.",
+            "The link carries the site's address alone: no path, no query of the site's, nothing about its people or settings.",
+            "Going back a version: the same page, for the same address, marked as going back."
+          ]
+        },
+        {
+          "id": "L14",
+          "rule": "A site gives Claude the skills Kanati publishes for its version only when their signature checks out; otherwise, or when Kanati cannot be reached, it gives the copy it was released with.",
+          "decidedIn": ["app/server/skills.server.ts:verifySkills", "app/server/skills.server.ts:useStoredSkills"],
+          "database": true,
+          "tests": [
+            "Kanati's copy for this version, sealed by the maker: Claude is given it.",
+            "A copy whose seal does not hold: Claude is given the built-in skills.",
+            "A sealed copy for another version: Claude is given the built-in skills.",
+            "Kanati cannot be reached: Claude is given the built-in skills."
+          ]
+        },
+        {
+          "id": "L15",
+          "rule": "When fetching skills, a site sends Kanati only its version number.",
+          "decidedIn": ["app/server/skills.server.ts:checkForSkills"],
+          "database": true,
+          "tests": [
+            "The request asks Kanati's address for the site's version, and carries no body, no headers of the site's and nothing else."
           ]
         }
       ]

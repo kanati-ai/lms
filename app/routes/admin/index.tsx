@@ -104,6 +104,7 @@ export async function loader({ request, context }: Route.LoaderArgs) {
     appVersion: services.appVersion,
     statisticsOff: services.statistics?.off ?? false,
     hosted: services.installedWith === "hosted",
+    baseURL: services.baseURL,
     integrations: Boolean(services.integrations),
     addons: Boolean(services.addons),
     // The range the time line covers, from the address (Week, Month, Quarter or Year): fetched again when it changes.

@@ -16,6 +16,8 @@ export default [
   route("sign-in", "routes/sign-in.tsx"),
   // The second sign-in check (decision 0034).
   route("sign-in/check", "routes/sign-in-check.tsx"),
+  // Where signing in lands: the Dashboard while the site is being set up, for those who set it up (rule A19).
+  route("start", "routes/start.ts"),
   // Signing in with a passkey or security key, and confirming who you are before the riskiest actions (ASVS V2.3.2,
   // V3.3.4, V4.3.3).
   route("sign-in/passkey", "routes/sign-in-passkey.ts"),
