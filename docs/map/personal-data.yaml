@@ -1,0 +1,27 @@
+# Privacy and personal data. The documentation map (docs/features/documentation.md): this feature's pages at each level.
+id: personal-data
+name: Privacy and personal data
+area: privacy
+integrations: false
+summary: "A person's own data download, and deleting a person removing them everywhere."
+roadmap: [47, 50, 149]
+code:
+  - app/routes/account/privacy.tsx
+  - app/routes/account/privacy-data.ts
+  - app/server/personal-data.server.ts
+  - app/server/adjustment-notes.server.ts
+screens: []
+levels:
+  learners:
+    pages:
+      - { guide: LRN-SEC-HT-01, published: [in-app, help-site] }
+  staff: not-applicable
+  admins:
+    pages:
+      - { guide: ADM-SEC-HT-07, published: [in-app, help-site] }
+  it:
+    pages:
+      - { website: /privacy/, published: [website] }
+      - { doc: docs/it/personal-data.md, published: [github, help-site] }
+  integrators: not-applicable
+  contributors: not-applicable

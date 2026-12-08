@@ -1,0 +1,46 @@
+# Add-ons. The documentation map (docs/features/documentation.md): this feature's pages at each level.
+id: add-ons
+name: Add-ons
+area: addons
+integrations: false
+summary: "Features made outside the product that plug into named places, switched on and off by administrators."
+roadmap: []
+code:
+  - app/routes/admin/add-ons.tsx
+  - app/routes/admin/add-on.tsx
+  - app/routes/admin/addon-page.tsx
+  - app/routes/admin/addon-email.tsx
+  - app/routes/app/addon-page.tsx
+  - "app/server/addons/**"
+  - app/server/addon-install.ts
+  - app/config/addons.ts
+  - app/config/addon-interface.ts
+  - app/config/addon-kinds.ts
+  - app/components/addon-course.tsx
+  - app/components/addon-parts.tsx
+  - "addons/**"
+  - scripts/addons-plugin.ts
+screens:
+  - { path: /admin/add-ons, guides: [ADM-SET-EX-01] }
+  - { path: "/admin/add-ons/:author/:name", guides: [ADM-SET-EX-01] }
+  - { path: "/admin/more/:author/:name", none: "A page an add-on adds: its help comes with the add-on." }
+  - { path: "/admin/more/:author/:name/:key", none: "A page an add-on adds: its help comes with the add-on." }
+  - {
+      path: "/admin/notifications/add-ons/:author/:name/:key",
+      none: "An email an add-on adds: its help comes with the add-on.",
+    }
+levels:
+  learners: not-applicable
+  staff: not-applicable
+  admins:
+    pages:
+      - { guide: ADM-SET-EX-01, published: [in-app, help-site] }
+  it: not-applicable
+  integrators:
+    pages:
+      - { doc: docs/add-ons/interface.md, published: [github] }
+      - { doc: docs/add-ons/description-file.md, published: [github] }
+      - { doc: docs/integrators/first-add-on.md, published: [github, help-site] }
+  contributors:
+    pages:
+      - { doc: docs/features/add-ons.md, published: [github] }

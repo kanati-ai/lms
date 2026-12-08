@@ -1,0 +1,16 @@
+{
+  "id": "tests/too-old",
+  "name": "Made for an older version",
+  "version": "0.1.0",
+  "kind": "add-on",
+  "summary": "An example for the product's own tests: it says it works only with versions long gone.",
+  "author": { "name": "Kanati tests" },
+  "licence": "ISC",
+  "worksWith": ">=0.1.0 <0.2.0",
+  "adds": [
+    { "place": "event", "label": "Notes people added", "event": "person.added" },
+    { "place": "report", "key": "old", "label": "An old report" }
+  ],
+  "needs": ["storage.own"],
+  "entry": "src/index.ts"
+}

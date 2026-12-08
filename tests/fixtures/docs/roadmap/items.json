@@ -1,0 +1,7 @@
+[
+  { "phase": "1", "area": "Essentials", "item": "Add people one at a time", "id": 1 },
+  { "phase": "2", "area": "Sign-in", "item": "Sign in with an organisation's own login", "id": 2 },
+  { "phase": "1", "area": "Essentials", "item": "Merge two records for the same person", "id": 3 },
+  { "phase": "3", "area": "Later", "item": "A made-up item handed to a partner", "id": 4 },
+  { "phase": "3", "area": "Later", "item": "A made-up item no feature covers yet", "id": 5 }
+]

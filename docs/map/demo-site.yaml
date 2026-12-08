@@ -1,0 +1,27 @@
+# Demonstration site and visitor demo. The documentation map (docs/features/documentation.md): this feature's pages at each level.
+id: demo-site
+name: Demonstration site and visitor demo
+area: install
+integrations: false
+summary: "A site where strangers look round administration on made-up data, with tours and nothing kept."
+roadmap: []
+code:
+  - "app/server/demo/**"
+  - app/config/demo.ts
+  - app/config/demo-visitors.ts
+  - app/config/demo-tours.ts
+  - app/components/visitor-demo.tsx
+  - app/components/demo-tours.tsx
+  - tests-screens/load-demo.ts
+  - app/lib/page-scroll.ts
+  - app/lib/until-next-step.ts
+screens: []
+levels:
+  learners: not-applicable
+  staff: not-applicable
+  admins: not-applicable
+  it: not-applicable
+  integrators: not-applicable
+  contributors:
+    pages:
+      - { doc: docs/features/demo-site.md, published: [github] }

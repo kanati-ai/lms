@@ -1,0 +1,33 @@
+# Checks on course packages. The documentation map (docs/features/documentation.md): this feature's pages at each level.
+id: package-checks
+name: Checks on course packages
+area: courses
+integrations: false
+summary: "Every SCORM, cmi5 or xAPI package uploaded is checked, whatever tool made it, against rules an administrator can tune."
+roadmap: []
+code:
+  - app/routes/admin/course-checks.tsx
+  - app/routes/admin/package-rules.tsx
+  - "app/server/package-checks/**"
+  - app/config/package-checks.ts
+  - app/components/package-finding.tsx
+  - app/components/package-test-run.tsx
+  - app/components/live-say.tsx
+  - app/components/package-rules-list.tsx
+screens:
+  - { path: "/admin/courses/:courseId/checks", guides: [ADM-CRS-EX-03, ADM-CRS-RF-02] }
+  - { path: /admin/courses/package-rules, guides: [ADM-CRS-RF-02] }
+levels:
+  learners: not-applicable
+  staff:
+    pages:
+      - { guide: AUT-CRS-EX-02, published: [in-app, help-site] }
+  admins:
+    pages:
+      - { guide: ADM-CRS-RF-02, published: [in-app, help-site] }
+      - { guide: ADM-CRS-EX-03, published: [in-app, help-site] }
+  it: not-applicable
+  integrators: not-applicable
+  contributors:
+    pages:
+      - { doc: docs/features/package-checks.md, published: [github] }

@@ -1,0 +1,23 @@
+id: organisation-sign-in
+name: Organisation sign-in
+area: organisation-sign-in
+integrations: true
+summary: People sign in with their organisation's own login.
+roadmap: [2]
+code:
+  - app/integrations/sso/**
+screens:
+  - { path: /admin/integrations/sso, gap: A how-to for adding an organisation sign-in. }
+levels:
+  learners: not-applicable
+  staff: not-applicable
+  admins:
+    gap: A how-to for adding an organisation sign-in.
+  it: not-applicable
+  integrators:
+    pages:
+      - { api: listCourses, published: [api-reference, github] }
+      - { doc: docs/features/single-sign-on.md, published: [github] }
+  contributors:
+    pages:
+      - { doc: docs/features/single-sign-on.md, published: [github] }

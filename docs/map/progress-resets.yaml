@@ -1,0 +1,25 @@
+# Progress resets. The documentation map (docs/features/documentation.md): this feature's pages at each level.
+id: progress-resets
+name: Progress resets
+area: people
+integrations: false
+summary: "Starting someone's course again, alone or in bulk, with what they had done kept in the record."
+roadmap: [38]
+code:
+  - app/routes/admin/progress-resets.tsx
+  - app/routes/admin/progress-resets-file.ts
+  - app/server/resets.server.ts
+  - app/config/resets.ts
+screens:
+  - { path: /admin/progress-resets, guides: [ADM-PEO-HT-13] }
+levels:
+  learners: not-applicable
+  staff: not-applicable
+  admins:
+    pages:
+      - { guide: ADM-PEO-HT-13, published: [in-app, help-site] }
+  it: not-applicable
+  integrators: not-applicable
+  contributors:
+    pages:
+      - { doc: "docs/features/admin-completion.md#5-progress-resets", published: [github] }

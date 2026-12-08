@@ -1,0 +1,29 @@
+# Help in context: help hints and "Need help?". The documentation map (docs/features/documentation.md): this feature's
+# pages at each level.
+id: context-help
+name: Help in context
+area: help
+integrations: false
+summary: "Help hints beside the tricky parts of a page, from one registry, and Need help? at the foot of every page."
+code:
+  - "docs/hints/**"
+  - app/config/hints.ts
+  - app/lib/hints.ts
+  - app/lib/hints-virtual.d.ts
+  - app/components/help-hint.tsx
+  - app/integrations/hints.ts
+  - app/server/help-hints.server.ts
+  - scripts/hints-plugin.ts
+  - "scripts/docs/hints*.ts"
+screens: []
+levels:
+  learners:
+    pages:
+      - { guide: LRN-HLP-QA-03, published: [in-app, help-site] }
+  staff: not-applicable
+  admins: not-applicable
+  it: not-applicable
+  integrators: not-applicable
+  contributors:
+    pages:
+      - { doc: docs/features/context-help.md, published: [github] }

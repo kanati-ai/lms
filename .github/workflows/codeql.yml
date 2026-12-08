@@ -1,0 +1,36 @@
+name: Code scanning
+
+# GitHub's code scanning reads the JavaScript and TypeScript for security weaknesses. It runs only
+# while the repository is public, where these minutes are free; in a private repository the job is skipped and costs
+# nothing. Every action is fixed to a full commit id, with its version beside it.
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    # Mondays at 05:20 UTC, so new queries are run against the code even in a quiet week.
+    - cron: "20 5 * * 1"
+
+permissions: read-all
+
+jobs:
+  analyse:
+    name: Code scanning (JavaScript and TypeScript)
+    if: github.event.repository.private == false
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        with:
+          languages: javascript-typescript
+          build-mode: none
+          queries: security-extended
+      - uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        with:
+          category: /language:javascript-typescript

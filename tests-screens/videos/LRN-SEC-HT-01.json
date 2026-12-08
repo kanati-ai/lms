@@ -1,0 +1,48 @@
+{
+  "id": "LRN-SEC-HT-01",
+  "title": "Download your data or ask for your account to be deleted",
+  "sub": "Kanati LMS · Learners · Your account",
+  "version": 2,
+  "history": [
+    {
+      "version": 1,
+      "date": "2026-11-22",
+      "note": "First version, written for a first-time viewer."
+    },
+    {
+      "version": 2,
+      "date": "2026-11-26",
+      "note": "Recorded again on the new look; captions move to the top when they would cover what is outlined; room under Need help? at the end."
+    }
+  ],
+  "lines": [
+    [
+      "01-opening",
+      "In this video you'll download everything the site holds about you, or ask for your account to be deleted."
+    ],
+    [
+      "02-where",
+      "It's in the account menu at the bottom of the side menu. Open it, and choose “Privacy and my data”."
+    ],
+    [
+      "03-agreed",
+      "“What you have agreed to” shows the terms of use and privacy notice you've accepted, and when, once your site has published them."
+    ],
+    [
+      "04-download",
+      "Under “Your data”, select “Download my data”. You get one file with your account, your learning, your certificates, the emails you've been sent, and any notes your administrators keep about you."
+    ],
+    [
+      "05-delete",
+      "To leave the site, select “Ask for my account to be deleted”. Nothing's deleted straight away. Your administrator sees the request, and deletes the account."
+    ],
+    [
+      "06-warning",
+      "Once it's deleted, it can't be undone, and your certificates go with it. So download any you want to keep from “Record” first."
+    ],
+    [
+      "signoff",
+      "For more information and support on this topic, click “Need help?” at the bottom of the screen."
+    ]
+  ]
+}

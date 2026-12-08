@@ -1,0 +1,26 @@
+# Skins. The documentation map (docs/features/documentation.md): this feature's pages at each level.
+id: skins
+name: Skins
+area: addons
+integrations: false
+summary: A skin changes how the whole site looks and holds no code.
+roadmap: []
+code:
+  - app/routes/admin/skins.tsx
+  - app/routes/admin/skins-redirect.ts
+  - app/config/skins.ts
+  - app/lib/skin-preview.ts
+  - app/lib/until-next-step.ts
+screens:
+  - { path: /admin/add-ons/skins, guides: [ADM-SET-HT-03] }
+levels:
+  learners: not-applicable
+  staff: not-applicable
+  admins:
+    pages:
+      - { guide: ADM-SET-HT-03, published: [in-app, help-site] }
+  it: not-applicable
+  integrators: not-applicable
+  contributors:
+    pages:
+      - { doc: docs/features/skins.md, published: [github] }

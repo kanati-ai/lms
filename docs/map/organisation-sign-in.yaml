@@ -1,0 +1,37 @@
+# Organisation sign-in. The documentation map (docs/features/documentation.md): this feature's pages at each level.
+id: organisation-sign-in
+name: Organisation sign-in
+area: organisation-sign-in
+integrations: true
+summary: "People sign in with their organisation's own login (single sign-on through OpenID Connect or SAML)."
+roadmap: [68]
+code:
+  - "app/integrations/sso/**"
+  - app/components/route-popup.tsx
+  - app/config/next.ts
+  - app/config/section-hash.ts
+  - app/lib/outside/xml.ts
+  - app/lib/outside/zip.ts
+screens:
+  - { path: /admin/integrations/sso, guides: [ADM-INT-EX-02, ADM-INT-HT-04, ADM-INT-HT-05] }
+  - { path: /admin/integrations/sso/new, guides: [ADM-INT-HT-04, ADM-INT-RF-02] }
+  - { path: "/admin/integrations/sso/:connectionId", guides: [ADM-INT-HT-04, ADM-INT-RF-02] }
+  - { path: "/admin/integrations/sso/:connectionId/domains/:domain", guides: [ADM-INT-HT-05] }
+levels:
+  learners:
+    pages:
+      - { doc: docs/integrations/signing-in-with-your-organisation.md, published: [github, help-site] }
+  staff: not-applicable
+  admins:
+    pages:
+      - { guide: ADM-INT-HT-04, published: [help-site] }
+      - { guide: ADM-INT-HT-05, published: [help-site] }
+      - { guide: ADM-INT-EX-02, published: [help-site] }
+      - { guide: ADM-INT-RF-02, published: [help-site] }
+  it: not-applicable
+  integrators:
+    pages:
+      - { doc: docs/integrations/sign-in-set-up.md, published: [github, help-site] }
+  contributors:
+    pages:
+      - { doc: docs/features/single-sign-on.md, published: [github] }

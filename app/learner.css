@@ -1,0 +1,2457 @@
+/* The learner's pages in the next-gen look (docs/features/next-gen-look.md; docs/features/learner-design.md,
+   section 9): Home, Learning, Record, the Catalogue and the course home, with notifications, Help, search, the
+   guides, the account pages and the signed-out pages. Everything is neutral: a tile is the dashboard's own
+   (`k-dtile` in app.css), the accent is kept for the one main button, the place you are and links, red for what is
+   overdue or has run out, and a course's own colour for its icon. Sizes are the dense ones (text, labels, pane
+   headings and figures), in rem so the Text size setting scales them. Outside the layers, after app.css, so these
+   win over the shared parts they sit on. */
+
+/* ---------- the page ---------- */
+.k-page.k-lp {
+  max-width: 65rem;
+  margin-inline: auto;
+  font-size: var(--fs-text);
+  line-height: 1.35;
+  color: var(--ink);
+}
+.k-lp .k-n1 {
+  font-size: var(--fs-text);
+}
+.k-lp .k-n2 {
+  font-size: 0.75rem;
+  color: var(--ink2);
+}
+.k-lcap {
+  color: var(--ink2);
+}
+/* Overdue, or run out: red, always with the word. */
+.k-late {
+  color: var(--badt);
+  font-weight: 600;
+}
+/* A stack of tiles with the page's own rhythm. */
+.k-lstack,
+.k-stack {
+  display: grid;
+  gap: 12px;
+  align-content: start;
+  min-width: 0;
+}
+.k-lnarrow,
+.k-narrow {
+  max-width: 35rem;
+}
+.k-lhint {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 4px;
+}
+/* Two columns on wide screens (the second narrower), one below. */
+.k-lcols {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+}
+.k-hello {
+  margin: 4px 0 12px;
+}
+.k-lp .k-hello h1 {
+  font-size: 1.25rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.k-lp .k-hello .k-lead {
+  font-size: var(--fs-text);
+}
+
+/* ---------- tiles: what the learner's pages add to the dashboard's ---------- */
+.k-lth {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 1.5rem;
+}
+.k-ltile > p {
+  margin-top: 8px;
+}
+.k-lnone {
+  padding: 8px 0 2px;
+}
+/* A quiet link along the foot of a tile. */
+.k-lfoot {
+  display: flex;
+  align-items: center;
+  min-height: 1.875rem;
+  margin-top: auto;
+  padding-top: 8px;
+  color: var(--acct);
+  font-weight: 600;
+  text-decoration: none;
+}
+.k-dtb + .k-lfoot {
+  margin-top: 8px;
+  border-top: 1px solid var(--hair2);
+}
+.k-lfoot:hover {
+  text-decoration: underline;
+}
+/* A tile that says there is nothing, with the way on. */
+.k-lempty {
+  gap: 8px;
+  padding: 16px;
+}
+.k-lempty h2 {
+  font-size: var(--fs-title);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+html[data-k-corners] :is(.k-ccard, .k-so, .k-solo-card, .k-cfact) {
+  border-radius: var(--k-r-card);
+}
+
+/* ---------- rows inside a tile ---------- */
+/* The list reaches a little past its words on each side, so a row's ground under the pointer has room round it. */
+.k-lrows {
+  list-style: none;
+  margin: 8px -8px 0;
+  padding: 0;
+  display: grid;
+}
+.k-lrows > * + * {
+  border-top: 1px solid var(--hair2);
+}
+.k-lr {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 4px 8px;
+  border-radius: 8px;
+  color: var(--ink);
+  text-decoration: none;
+}
+a.k-lr:hover {
+  background: var(--sel);
+}
+a.k-lr:focus-visible {
+  outline-offset: -2.5px;
+}
+.k-lr-mark {
+  width: 22px;
+  height: 22px;
+  border-radius: 8px;
+  flex: none;
+}
+.k-lr-sym {
+  display: grid;
+  place-items: center;
+  background: var(--sel);
+  color: var(--ink2);
+}
+.k-lr-tx {
+  min-width: 0;
+}
+.k-lr-tx b {
+  display: block;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.k-lr-tx small {
+  display: block;
+  font-size: 0.75rem;
+  color: var(--ink2);
+}
+.k-lr em {
+  font-style: normal;
+  font-size: 0.75rem;
+  color: var(--ink2);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.k-lr em.k-late {
+  color: var(--badt);
+}
+/* A topic and its share: the name, a thin bar and the figure. */
+.k-lr-topic {
+  grid-template-columns: minmax(0, 1fr) minmax(2.5rem, 9rem) 2.75rem;
+}
+.k-lr-topic em {
+  font-size: var(--fs-text);
+  font-weight: 600;
+  color: var(--ink);
+}
+.k-ltopics-say {
+  padding-top: 8px;
+  border-top: 1px solid var(--hair2);
+}
+.k-ltopics-say b {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+/* ---------- a course's path as short marks, and a thin bar ---------- */
+.k-lpath {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  max-width: 100%;
+  margin-top: 12px;
+}
+.k-lpath > span {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  flex: 0 1 auto;
+}
+.k-lpath i {
+  flex: 0 1 auto;
+  width: 16px;
+  min-width: 2px;
+  height: 4px;
+  border-radius: 4px;
+  /* A page still to come: a pale mark, as the track of a ring. The words beside the path say the progress. */
+  background: var(--ink4);
+}
+.k-lpath i[data-mark="d"] {
+  background: var(--ink);
+}
+.k-lpath i[data-mark="h"] {
+  width: 26px;
+  background: var(--acc);
+}
+.k-lpath > span[data-test] {
+  flex: none;
+}
+.k-lpath > span[data-test] i {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+.k-lbar {
+  display: block;
+  height: 4px;
+  min-width: 0;
+  border-radius: 4px;
+  background: var(--ink4);
+  overflow: hidden;
+}
+.k-lbar > i {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+  background: var(--ink);
+}
+
+/* ---------- Home: one thing to carry on with, then identical tiles, then the courses as cards ---------- */
+/* What holds the tiles is measured, not the window: the menu and a right panel change the room there is. */
+.k-lwrap {
+  container-type: inline-size;
+  container-name: lpage;
+}
+.k-lhome {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+.k-lhome > * {
+  min-width: 0;
+}
+.k-lhero {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  padding: 16px;
+}
+.k-lhero-ic {
+  width: 56px;
+  height: 56px;
+}
+.k-lhero-tx {
+  min-width: 0;
+}
+.k-lhero :is(h1, h2) {
+  font-size: 1.25rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  margin: 2px 0 4px;
+  overflow-wrap: anywhere;
+}
+.k-lhero h2 a {
+  color: inherit;
+  text-decoration: none;
+  border-radius: 4px;
+}
+.k-lhero h2 a:hover {
+  text-decoration: underline;
+}
+.k-lhero-tx > .k-lbar {
+  max-width: 20rem;
+  margin-top: 12px;
+}
+.k-lhero-go {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+  min-width: 0;
+}
+/* The one main button, a little larger than a button in a row. */
+.k-btn.k-lgo {
+  min-height: 2.875rem;
+  padding-inline: 20px;
+  font-size: 0.875rem;
+}
+.k-lhero-due {
+  font-size: 0.75rem;
+  color: var(--ink2);
+  text-align: center;
+}
+.k-lhero-due.k-late {
+  color: var(--badt);
+}
+.k-lhero-none {
+  grid-template-columns: minmax(0, 1fr);
+}
+@container lpage (min-width: 35rem) {
+  .k-lhome {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .k-lhome > :is(.k-lhero, .k-lsect, .k-lhome-all, .k-lhome-last) {
+    grid-column: 1 / -1;
+  }
+  .k-lhero {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 16px;
+    padding: 20px;
+  }
+  .k-lhero-none {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .k-lhero-ic {
+    width: 76px;
+    height: 76px;
+  }
+  .k-lhero :is(h1, h2) {
+    font-size: 1.25rem;
+  }
+  .k-lhero-go {
+    grid-column: auto;
+    min-width: 8.5rem;
+    max-width: 16rem;
+  }
+  .k-btn.k-lgo {
+    min-height: 2.5rem;
+  }
+}
+@container lpage (min-width: 52.5rem) {
+  .k-lhome {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .k-lhome > .k-lhome-last {
+    grid-column: auto;
+  }
+}
+.k-lsect {
+  display: grid;
+  gap: 8px;
+  margin-top: 8px;
+}
+.k-lsech {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  padding: 0 4px;
+}
+.k-lsech :is(h2, h3) {
+  font-size: var(--fs-title);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.k-lsech-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+}
+.k-lsech-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 1.5rem;
+  color: var(--acct);
+  font-weight: 600;
+  text-decoration: none;
+}
+.k-lsech-links a:hover {
+  text-decoration: underline;
+}
+
+/* ---------- a course as a card: its icon, title, a thin bar and one line ---------- */
+.k-lcardsbox {
+  container-type: inline-size;
+  container-name: lcards;
+  position: relative;
+}
+.k-lcards {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+@container lcards (max-width: 17rem) {
+  .k-lcards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@container lcards (min-width: 52.5rem) {
+  .k-lcards {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+.k-lcards > li {
+  display: flex;
+  min-width: 0;
+}
+.k-lcard {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  justify-items: start;
+  gap: 8px;
+  width: 100%;
+  padding: 12px;
+  text-align: left;
+  cursor: pointer;
+}
+.k-lcard:hover {
+  border-color: var(--hair);
+}
+.k-lcard[aria-expanded="true"] {
+  border-color: var(--ink2);
+  box-shadow: inset 0 0 0 0.5px var(--ink2);
+}
+.k-lcard-t {
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.k-lcard > .k-lbar {
+  width: 100%;
+}
+.k-lcard-s {
+  font-size: 0.75rem;
+  color: var(--ink2);
+}
+.k-lcard-s.k-late {
+  color: var(--badt);
+}
+
+/* ---------- course details: a drawer from the bottom, or a panel beside the card ---------- */
+.k-drawer {
+  position: fixed;
+  inset: auto 0 0 0;
+  margin: 0 auto;
+  width: 100%;
+  max-width: 35rem;
+  max-height: 85dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--hair);
+  border-bottom: 0;
+  border-radius: 16px 16px 0 0;
+  padding: 10px 20px max(20px, env(safe-area-inset-bottom, 0px));
+  background: var(--tile);
+  color: var(--ink);
+  box-shadow: 0 -16px 40px rgba(0, 0, 0, 0.25);
+  font-size: var(--fs-text);
+  line-height: 1.35;
+}
+.k-drawer::backdrop {
+  background: rgba(10, 14, 30, 0.34);
+}
+.k-grab {
+  width: 36px;
+  height: 4px;
+  border-radius: 4px;
+  background: var(--ink4);
+  margin: 0 auto 12px;
+}
+.k-dx {
+  position: absolute;
+  right: 10px;
+  top: 10px;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  color: var(--ink2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.k-dx:hover {
+  background: var(--sel);
+  color: var(--ink);
+}
+.k-drawer .k-dx {
+  right: -6px;
+  top: 10px;
+  width: 44px;
+  height: 44px;
+}
+.k-dh {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin-bottom: 12px;
+  padding-right: 32px;
+}
+.k-dt {
+  font-size: var(--fs-title);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.k-dd {
+  color: var(--ink2);
+  font-size: 0.75rem;
+}
+.k-dd.k-late {
+  color: var(--badt);
+}
+.k-dbar {
+  height: 4px;
+  border-radius: 4px;
+  background: var(--ink4);
+  overflow: hidden;
+}
+.k-dbar > i {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+  background: var(--ink);
+}
+.k-dm {
+  font-size: 0.75rem;
+  color: var(--ink2);
+  margin: 8px 0 12px;
+}
+/* The main button of a course: Start, Continue or Buy. */
+.k-dgo {
+  min-height: 2.5rem;
+  width: 100%;
+  padding: 0.25rem 20px;
+  border-radius: 12px;
+  background: var(--accf);
+  color: var(--accon);
+  font-weight: 600;
+  font-size: 0.875rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  border: 0;
+}
+.k-dgo:hover {
+  filter: brightness(0.94);
+}
+.k-dgo:disabled {
+  background: var(--sel);
+  color: var(--ink2);
+  cursor: not-allowed;
+  filter: none;
+}
+.k-drawer .k-dgo {
+  min-height: 2.875rem;
+}
+/* With the place it opens at, or how the payment is taken, as a second line. */
+.k-dgo-two {
+  flex-direction: column;
+  gap: 1px;
+  min-height: 3rem;
+  line-height: 1.2;
+}
+.k-dgo-two b {
+  font-weight: 600;
+}
+.k-dgo-two small {
+  font-size: 0.75rem;
+  font-weight: 400;
+}
+.k-dl {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: max-content;
+  max-width: 100%;
+  min-height: 1.875rem;
+  margin: 8px auto 0;
+  padding: 0 8px;
+  color: var(--acct);
+  font-weight: 600;
+  border-radius: 8px;
+  text-decoration: none;
+}
+.k-dl:hover {
+  text-decoration: underline;
+}
+.k-drawer .k-dl {
+  min-height: 2.75rem;
+}
+.k-cpanel {
+  position: absolute;
+  width: 300px;
+  max-width: 100%;
+  border-radius: 16px;
+  padding: 12px 16px 8px;
+  z-index: 15;
+  background: var(--tile);
+  border: 1px solid var(--hair);
+  box-shadow: var(--gsh);
+  color: var(--ink);
+  font-size: var(--fs-text);
+  line-height: 1.35;
+  animation: k-pop-down 300ms var(--ease);
+}
+.k-cpanel .k-dh {
+  padding-right: 32px;
+}
+.k-cpanel .k-dt {
+  font-size: 0.875rem;
+}
+
+/* ---------- panes: a tile with a small label and what it holds ---------- */
+.k-pane {
+  background: var(--tile);
+  color: var(--ink);
+  border-radius: 16px;
+  border: 1px solid var(--tedge);
+  box-shadow: none;
+  overflow: hidden;
+  min-width: 0;
+}
+.k-pane > .k-sech {
+  margin: 0;
+  padding: 12px 16px 2px;
+  min-height: 2.375rem;
+  align-items: center;
+  font-size: var(--fs-label);
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--ink2);
+}
+.k-sech :is(h2, h3) {
+  font: inherit;
+  letter-spacing: inherit;
+}
+.k-pane > .k-sech .k-lnk,
+.k-pane > .k-sech > span:not(:first-child) {
+  font-size: var(--fs-text);
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.k-pane > .k-sech .k-lnk {
+  font-weight: 600;
+}
+.k-pane > .k-list {
+  background: none;
+  border: 0;
+  box-shadow: none;
+  border-radius: 0;
+}
+.k-pane .k-li {
+  min-height: 2.75rem;
+  padding: 8px 16px;
+  font-size: var(--fs-text);
+}
+.k-pane a.k-li:hover,
+.k-pane .k-li.k-hov:hover {
+  background: var(--sel);
+}
+.k-pane .k-li + .k-li::before,
+.k-pane .k-list > li + li > .k-li::before {
+  content: "";
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  top: 0;
+  height: 1px;
+  background: var(--hair2);
+}
+/* Words inside a pane that are not a list. */
+.k-pbody {
+  padding: 4px 16px 12px;
+}
+.k-lt {
+  flex: 1;
+  min-width: 0;
+}
+.k-lt strong {
+  font-weight: 600;
+}
+.k-lt small {
+  display: block;
+  font-size: 0.75rem;
+  color: var(--ink2);
+  margin-top: 1px;
+}
+.k-lv {
+  color: var(--ink2);
+  font-size: 0.75rem;
+  white-space: nowrap;
+}
+/* A row whose link is stretched over it: the row shows the pointer, and the focus ring goes round it. */
+.k-li.k-hov:has(a:focus-visible) {
+  outline: 2.5px solid var(--focus);
+  outline-offset: -2.5px;
+}
+.k-li.k-hov a:focus-visible {
+  outline: 0;
+}
+.k-chev {
+  /* Decoration: the whole row is the link. */
+  color: var(--ink3);
+  display: flex;
+  flex: none;
+}
+/* A list that stands by itself on a learner's page takes the tile's shape. */
+.k-lp .k-list.k-llist {
+  background: var(--tile);
+  border: 1px solid var(--tedge);
+  border-radius: 16px;
+  box-shadow: none;
+}
+.k-llist .k-li {
+  min-height: 2.75rem;
+  padding: 8px 16px;
+  font-size: var(--fs-text);
+}
+.k-llist > li + li > .k-li::before,
+.k-llist > .k-li + .k-li::before {
+  content: "";
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  top: 0;
+  height: 1px;
+  background: var(--hair2);
+}
+.k-lp .k-card.k-empty {
+  background: var(--tile);
+  border: 1px solid var(--tedge);
+  border-radius: 16px;
+  box-shadow: none;
+}
+/* Where something is new: a dot in the accent, with "New" said for a screen reader. */
+.k-ldot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex: none;
+  background: transparent;
+}
+.k-ldot[data-new] {
+  background: var(--acc);
+}
+
+/* ---------- Record: dense rows ---------- */
+.k-rr {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  min-height: 2.75rem;
+  padding: 8px 16px;
+}
+.k-rr + .k-rr::before {
+  content: "";
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  top: 0;
+  height: 1px;
+  background: var(--hair2);
+}
+.k-rtx {
+  flex: 1 1 14rem;
+  min-width: 0;
+}
+.k-rtx h3 {
+  font-size: var(--fs-text);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.k-rtx p {
+  font-size: 0.75rem;
+  color: var(--ink2);
+}
+/* Completed: said in words with a tick, in ink. Green is not one of the look's colours. */
+.k-okt {
+  color: var(--ink);
+  font-weight: 600;
+}
+.k-rbtns {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+  max-width: 100%;
+}
+.k-rnote {
+  padding: 0 16px 8px;
+  font-size: 0.75rem;
+  color: var(--ink2);
+}
+
+/* ---------- the Catalogue: a course as a card ---------- */
+.k-cards {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 14.5rem), 1fr));
+  gap: 12px;
+}
+.k-ccard {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  padding: 12px;
+  border-radius: 16px;
+  background: var(--tile);
+  border: 1px solid var(--tedge);
+  color: var(--ink);
+  font-size: var(--fs-text);
+  line-height: 1.35;
+}
+.k-ccard:hover {
+  border-color: var(--hair);
+}
+.k-ccard:has(.k-ctitle a:focus-visible) {
+  outline: 2.5px solid var(--focus);
+  outline-offset: 2px;
+}
+.k-ctop {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+}
+/* A course's category: a small label. */
+.k-ccat {
+  min-width: 0;
+  font-size: var(--fs-label);
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  line-height: 1.3;
+  text-transform: uppercase;
+  color: var(--ink2);
+  overflow-wrap: anywhere;
+}
+.k-ctitle {
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.k-ctitle a {
+  color: inherit;
+  text-decoration: none;
+}
+.k-ctitle a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+.k-ctitle a:focus-visible {
+  outline: 0;
+}
+.k-csum {
+  font-size: 0.75rem;
+  color: var(--ink2);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.k-cfoot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 4px;
+}
+.k-cmeta {
+  flex: 1 1 100%;
+  min-width: 0;
+  font-size: 0.75rem;
+  color: var(--ink2);
+}
+.k-cm1 {
+  color: var(--ink);
+}
+/* A card's button: quiet, as a card is one of many. The page's main button is the only one in the accent. */
+.k-cbtn {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  min-height: 1.875rem;
+  padding: 0.25rem 12px;
+  border-radius: 8px;
+  border: 0;
+  background: var(--sel);
+  color: var(--ink);
+  font-size: var(--fs-text);
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.k-cbtn:hover {
+  background: var(--ink4);
+}
+.k-cfoot form {
+  position: relative;
+  z-index: 1;
+  flex: none;
+}
+
+/* ---------- the course home ---------- */
+.k-chead .k-ccat {
+  margin-bottom: 2px;
+}
+.k-chead [data-course-summary] {
+  color: var(--ink2);
+}
+.k-chead .k-lpath {
+  margin-top: 12px;
+}
+.k-chead-prog {
+  margin-top: 8px;
+  font-size: 0.75rem;
+  color: var(--ink2);
+}
+.k-chead-prog strong {
+  font-weight: 600;
+  color: var(--ink);
+}
+.k-chgo {
+  text-align: center;
+}
+.k-chgo .k-note {
+  text-align: left;
+}
+.k-chd {
+  font-size: 0.75rem;
+  color: var(--ink2);
+}
+.k-chd.k-late {
+  color: var(--badt);
+}
+.k-cback {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 1.875rem;
+  margin-bottom: 8px;
+  color: var(--acct);
+  font-weight: 600;
+  text-decoration: none;
+}
+.k-cback:hover,
+.k-cagain:hover {
+  text-decoration: underline;
+}
+.k-cagain {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 1.875rem;
+  color: var(--acct);
+  font-weight: 600;
+  text-decoration: none;
+}
+/* The facts: one tile each, with the same parts in the same places as any other figure. */
+.k-cfacts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 6.5rem), 1fr));
+  gap: 12px;
+}
+/* Four tiles on a phone read as two rows of two, never three and one left alone. */
+@media (max-width: 480px) {
+  .k-cfacts:has(> :nth-child(4):last-child) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.k-cfact {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 12px 12px 12px;
+  border-radius: 16px;
+  background: var(--tile);
+  border: 1px solid var(--tedge);
+}
+.k-cfact dt {
+  display: flex;
+  align-items: center;
+  min-height: 1.5rem;
+  font-size: var(--fs-label);
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--ink2);
+}
+.k-cfact dd {
+  margin: 0;
+}
+.k-fv {
+  display: block;
+  margin-top: 8px;
+  font-size: var(--fs-figure);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+.k-fu {
+  display: block;
+  margin-top: 2px;
+  color: var(--ink2);
+}
+/* A word before a figure ("About 2"): on the figure's line, in the size of the words under it. */
+.k-fpre {
+  font-size: var(--fs-title);
+  font-weight: 400;
+  letter-spacing: 0;
+  color: var(--ink2);
+}
+.k-cgrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+}
+.k-outs {
+  padding: 4px 16px 12px;
+  display: grid;
+  gap: 8px;
+}
+.k-outs li {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  overflow-wrap: anywhere;
+}
+.k-tick {
+  width: 18px;
+  height: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  color: var(--ink2);
+}
+.k-cwhy {
+  padding: 2px 16px 8px;
+  color: var(--ink2);
+  max-width: 48rem;
+}
+.k-part {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 2.75rem;
+  padding: 8px 16px;
+}
+.k-part + .k-part::before {
+  content: "";
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  top: 0;
+  height: 1px;
+  background: var(--hair2);
+}
+/* A part's number: neutral, with a tick once it is done, and the accent for the one you are on. */
+.k-pn {
+  width: 24px;
+  height: 24px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  font-weight: 600;
+  font-size: 0.75rem;
+  background: var(--sel);
+  color: var(--ink2);
+}
+.k-part.done .k-pn {
+  color: var(--ink);
+}
+.k-part.next .k-pn {
+  background: var(--accf);
+  color: var(--accon);
+}
+.k-part .k-nt {
+  flex: 1;
+  min-width: 0;
+}
+.k-part h3 {
+  font-weight: 600;
+  font-size: var(--fs-text);
+  overflow-wrap: anywhere;
+}
+.k-part .k-n2 b {
+  font-weight: 600;
+  color: var(--ink);
+}
+.k-pst {
+  font-size: 0.75rem;
+  color: var(--ink2);
+  flex: none;
+}
+.k-certwrap {
+  padding: 8px 16px 16px;
+}
+/* The certificate as it will look. It is paper, so it stays white in dark mode too. */
+.k-cert {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  border-radius: 12px;
+  padding: 16px 16px 16px 20px;
+  border: 1px solid rgba(0, 0, 0, 0.14);
+  color: #1d1d1f;
+  background: #fff;
+}
+.k-certx {
+  flex: 1;
+  min-width: 0;
+  container-type: inline-size;
+}
+.k-ce1 {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #5e5e64;
+}
+/* The learner's name keeps whole words where it can: in a narrow column a long name gets smaller, rather than
+   breaking a word in two. */
+.k-ce2 {
+  font-size: clamp(0.9375rem, 10cqi, 1.375rem);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: #1d1d1f;
+  line-height: 1.25;
+  margin-top: 4px;
+  overflow-wrap: anywhere;
+}
+.k-ce3 {
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+.k-ce4 {
+  font-size: 0.75rem;
+  color: #5e5e64;
+  margin-top: 8px;
+}
+.k-qr {
+  flex: none;
+  text-align: center;
+  font-size: 0.75rem;
+  color: #5e5e64;
+}
+.k-qr svg {
+  width: 68px;
+  height: 68px;
+  margin: 0 auto 4px;
+  color: #1d1d1f;
+}
+.k-gtk {
+  padding: 0 16px 8px;
+}
+.k-gtk > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 2px 16px;
+  min-height: 2.25rem;
+  padding: 8px 0;
+}
+.k-gtk > div + div {
+  border-top: 1px solid var(--hair2);
+}
+.k-gtk dt {
+  color: var(--ink2);
+  flex: none;
+}
+.k-gtk dd {
+  margin: 0;
+  font-weight: 600;
+  text-align: right;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* ---------- questions and answers (Help), and plain reading (guides, policies) ---------- */
+.k-qa > details {
+  position: relative;
+}
+.k-qa > details + details::before {
+  content: "";
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  top: 0;
+  height: 1px;
+  background: var(--hair2);
+}
+.k-qa summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 2.75rem;
+  padding: 8px 16px;
+  cursor: pointer;
+  list-style: none;
+  font-weight: 600;
+}
+.k-qa summary::-webkit-details-marker {
+  display: none;
+}
+.k-qa summary:hover {
+  background: var(--sel);
+}
+.k-qa summary:focus-visible {
+  outline-offset: -2.5px;
+}
+.k-qa summary > .k-chev {
+  margin-left: auto;
+  transition: transform 300ms var(--ease);
+}
+.k-qa details[open] > summary > .k-chev {
+  transform: rotate(90deg);
+}
+.k-qa .k-ans {
+  padding: 0 16px 12px;
+  color: var(--ink2);
+  line-height: 1.5;
+}
+.k-prose {
+  font-size: 1rem;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.k-prose :where(h2) {
+  font-size: var(--fs-title);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  margin: 1.4em 0 0.4em;
+}
+.k-prose :where(h3) {
+  font-size: 1rem;
+  font-weight: 600;
+  margin: 1.2em 0 0.3em;
+}
+.k-prose :where(p, ul, ol) {
+  margin: 0 0 0.8em;
+}
+.k-prose :where(ul) {
+  list-style: disc;
+  padding-left: 1.4em;
+}
+.k-prose :where(ol) {
+  list-style: decimal;
+  padding-left: 1.4em;
+}
+.k-prose :where(a) {
+  color: var(--acct);
+  text-decoration: underline;
+}
+/* A guide: its summary, then each step in a tile of its own. */
+.k-gstep {
+  gap: 12px;
+  padding: 12px 16px;
+}
+.k-gstep-say {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  font-size: 1rem;
+  line-height: 1.5;
+}
+.k-gstep img {
+  width: 100%;
+  height: auto;
+  border-radius: 12px;
+  border: 1px solid var(--hair);
+}
+.k-gsum {
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.k-lguide,
+.k-lthread,
+.k-lsearch {
+  --k-lw: 48rem;
+}
+.k-page.k-lp:is(.k-lguide, .k-lthread, .k-lsearch) {
+  max-width: var(--k-lw);
+}
+.k-lthread .k-lead a {
+  color: var(--acct);
+  text-decoration: underline;
+}
+/* A message in a help request. */
+.k-hmsg {
+  gap: 4px;
+  padding: 12px 16px;
+}
+.k-hmsg-reply {
+  margin-left: 20px;
+  background: var(--pane2);
+  border-color: var(--hair);
+}
+
+/* ---------- Help ---------- */
+.k-help-more {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+.k-help-askhead {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  padding: 12px 16px 4px;
+}
+.k-help-askt {
+  font-size: var(--fs-title);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+}
+.k-help-asks {
+  color: var(--ink2);
+  margin-top: 2px;
+}
+.k-help-askform {
+  padding: 8px 16px 16px;
+  display: grid;
+  gap: 8px;
+}
+.k-help-askform .k-field {
+  min-height: 6.5rem;
+}
+.k-help-askfoot {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+.k-help-asknote {
+  font-size: 0.75rem;
+  color: var(--ink2);
+  flex: 1 1 12rem;
+}
+.k-pane .k-li.k-help-q {
+  align-items: flex-start;
+  padding-top: 8px;
+  padding-bottom: 8px;
+}
+.k-help-q .k-chev {
+  align-self: center;
+}
+.k-help-q1 {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+.k-help-q1 strong {
+  min-width: 0;
+}
+.k-help-reply {
+  display: block;
+  margin-top: 8px;
+  padding: 8px 8px;
+  border-radius: 8px;
+  background: var(--sel);
+  font-size: 0.75rem;
+  line-height: 1.4;
+  color: var(--ink);
+}
+.k-help-reply b {
+  font-weight: 600;
+}
+.k-help-other {
+  padding: 4px 4px 0;
+}
+.k-help-othert {
+  font-size: var(--fs-label);
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--ink2);
+  margin: 0 0 8px;
+}
+.k-help-about {
+  padding: 8px 16px 12px;
+  font-size: 0.75rem;
+  color: var(--ink2);
+}
+.k-help-about a {
+  color: var(--acct);
+  text-decoration: underline;
+}
+@media (max-width: 1199px) {
+  .k-help-left,
+  .k-help-right {
+    display: contents;
+  }
+  #help-faq {
+    order: 1;
+  }
+  #help-ask {
+    order: 2;
+  }
+  #help-mine {
+    order: 3;
+  }
+  #help-other {
+    order: 4;
+  }
+  .k-help-more {
+    order: 5;
+  }
+  #help-about {
+    order: 6;
+  }
+  .k-help[data-asking] #help-ask {
+    order: 0;
+  }
+}
+@media (min-width: 900px) {
+  .k-help-more {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .k-help-more > .k-pane {
+    height: 100%;
+  }
+}
+
+/* ---------- the account pages: a quiet list of the account's pages beside the form ---------- */
+.k-acc {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+.k-acc-nav ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 1px;
+}
+.k-acc-nav a {
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 4px 8px;
+  border-radius: 8px;
+  color: var(--ink2);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.k-acc-nav a:hover {
+  background: var(--sel);
+  color: var(--ink);
+}
+.k-acc-nav a[aria-current="page"] {
+  background: var(--sel);
+  color: var(--ink);
+  font-weight: 600;
+}
+.k-acc-nav a:focus-visible {
+  outline-offset: -2.5px;
+}
+.k-acc-body {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+/* A section of an account page: a tile with a small label, then its fields. */
+.k-acc-sec {
+  gap: 8px;
+  padding: 12px 16px 16px;
+  border: 1px solid var(--tedge);
+  min-inline-size: 0;
+  margin: 0;
+}
+.k-acc-sec > legend {
+  float: left;
+  width: 100%;
+  padding: 0;
+}
+.k-acc-sec > legend + * {
+  clear: both;
+}
+.k-acc-quiet {
+  color: var(--ink2);
+}
+.k-acc-fs {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.k-acc-sec > .k-btn {
+  align-self: flex-start;
+}
+.k-acc-sec :is(.k-field, .k-select) {
+  max-width: 28rem;
+}
+.k-acc-field,
+.k-acc-form {
+  display: grid;
+  gap: 8px;
+}
+.k-acc-form {
+  gap: 8px;
+}
+/* "Saved": said in words, in ink. */
+.k-acc-saved {
+  font-weight: 600;
+}
+.k-acc-small {
+  font-size: 0.75rem;
+  color: var(--ink2);
+}
+.k-acc-sec .k-label,
+.k-acc-sec label {
+  font-size: var(--fs-text);
+}
+.k-acc-kv {
+  display: grid;
+  gap: 4px;
+}
+.k-acc-kv > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+}
+.k-acc-kv dt {
+  color: var(--ink2);
+}
+.k-acc-kv dd {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+/* One choice to a row: its words, and the control at the right. */
+.k-acc-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 2.75rem;
+  padding: 8px 0;
+}
+.k-acc-row + .k-acc-row {
+  border-top: 1px solid var(--hair2);
+}
+.k-acc-row > span:first-child {
+  min-width: 0;
+}
+.k-acc-row b {
+  display: block;
+  font-weight: 600;
+}
+.k-acc-pick {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 1.875rem;
+}
+.k-acc-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.k-acc-table th {
+  padding: 8px 8px 8px 0;
+  text-align: left;
+  font-size: var(--fs-label);
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--ink2);
+}
+.k-acc-table td {
+  padding: 8px 8px 8px 0;
+  border-top: 1px solid var(--hair2);
+  vertical-align: middle;
+}
+.k-acc-table a,
+.k-acc-sec p a {
+  color: var(--acct);
+  text-decoration: underline;
+}
+.k-acc-out {
+  min-height: 1.875rem;
+  padding: 0 8px;
+  color: var(--badt);
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.k-acc-links {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.k-acc-links li + li {
+  border-top: 1px solid var(--hair2);
+}
+.k-acc-links a {
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
+  color: var(--ink);
+  text-decoration: none;
+}
+@media (min-width: 900px) {
+  .k-acc {
+    grid-template-columns: 13.5rem minmax(0, 1fr);
+    gap: 20px;
+  }
+  .k-acc-nav {
+    position: sticky;
+    top: calc(var(--k-bar-h) + 14px);
+  }
+}
+@media (min-width: 1024px) {
+  .k-acc-nav a {
+    min-height: 1.875rem;
+  }
+}
+
+/* ---------- signed-out pages: a centred pane on the neutral window ---------- */
+.k-so {
+  width: 100%;
+  background: var(--pane);
+  color: var(--ink);
+  border: 1px solid var(--hair);
+  border-radius: 16px;
+  padding: 24px;
+  font-size: var(--fs-text);
+  line-height: 1.45;
+  min-width: 0;
+}
+.k-so h1 {
+  font-size: 1.25rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+.k-so-quiet {
+  color: var(--ink2);
+}
+.k-so a:not(.k-btn, .k-lnk) {
+  color: var(--acct);
+  text-decoration: underline;
+}
+.k-so-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 20px;
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+/* Over the organisation's picture the pane is glass, with the same shape. */
+.k-signin-pic > .k-sicard.k-so {
+  border-radius: 16px;
+  border: 1px solid var(--hair);
+}
+.k-solo {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: max(48px, 9vh) 16px 24px;
+  font-size: var(--fs-text);
+}
+.k-solo-card {
+  width: 100%;
+  max-width: 30rem;
+  background: var(--pane);
+  color: var(--ink);
+  border: 1px solid var(--hair);
+  border-radius: 16px;
+  box-shadow: none;
+  padding: 24px;
+}
+.k-solo-card.wide {
+  max-width: 44rem;
+}
+.k-solo-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 20px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.k-solo-card h1 {
+  font-size: 1.25rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+.k-solo-p {
+  color: var(--ink);
+}
+/* A document to read before agreeing to it, folded until opened. */
+.k-solo-doc {
+  border-radius: 8px;
+  background: var(--sel);
+  padding: 8px 12px;
+}
+.k-solo-foot {
+  margin-top: auto;
+  padding-top: 24px;
+  font-size: var(--fs-label);
+  color: var(--ink2);
+  text-align: center;
+}
+/* A page for people who may not be signed in (a policy, a statement, a certificate check): one pane to read. */
+.k-plain-pane {
+  max-width: 48rem;
+  margin-inline: auto;
+}
+.k-plain-pane {
+  font-size: var(--fs-text);
+  color: var(--ink);
+}
+.k-so.k-prose {
+  font-size: 1rem;
+}
+/* The certificate check: what was found, then the box to check another. */
+.k-check-res,
+.k-check-form {
+  display: grid;
+  gap: 12px;
+}
+.k-check-res h2 {
+  font-size: var(--fs-title);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.k-plain-pane .k-hello h1 {
+  font-size: 1.25rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+.k-plain-pane .k-hello .k-lead {
+  font-size: var(--fs-text);
+}
+
+/* ---------- widths ---------- */
+@media (min-width: 1024px) {
+  .k-outs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 24px;
+  }
+}
+@media (min-width: 1200px) {
+  .k-cgrid,
+  .k-lcols {
+    grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr);
+  }
+  .k-lcols.k-help {
+    grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+  }
+}
+/* Tablets and phones: everything to press is at least 44 pixels. */
+@media (max-width: 1023px) {
+  .k-lsech-links a,
+  .k-lfoot,
+  .k-cbtn,
+  .k-cback,
+  .k-cagain,
+  .k-acc-pick,
+  .k-acc-out,
+  .k-dl,
+  .k-dgo,
+  .k-btn.k-lgo,
+  .k-lp .k-btn,
+  .k-lp .k-pill,
+  .k-lp .k-chip,
+  .k-lp .k-seg > :is(a, button),
+  .k-so .k-btn,
+  .k-solo-card .k-btn {
+    min-height: 2.75rem;
+  }
+  .k-dx {
+    width: 44px;
+    height: 44px;
+  }
+  .k-cpanel .k-dx {
+    right: 2px;
+    top: 2px;
+  }
+  .k-lp .k-lnk,
+  .k-help-about a,
+  .k-acc-sec p a,
+  .k-acc-table a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+  }
+}
+
+/* ---------- phones ---------- */
+@media (max-width: 699px) {
+  .k-hello {
+    margin: 0 0 12px;
+  }
+  .k-narrow,
+  .k-lnarrow {
+    max-width: none;
+  }
+  .k-pane > .k-sech.k-wide-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    min-height: 0;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    clip-path: inset(50%);
+  }
+  .k-rbtns {
+    width: 100%;
+  }
+  .k-solo {
+    padding-top: 24px;
+  }
+  .k-so,
+  .k-solo-card {
+    padding: 20px 16px;
+  }
+  .k-acc-table,
+  .k-acc-table tbody,
+  .k-acc-table tr,
+  .k-acc-table td {
+    display: block;
+  }
+  .k-acc-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    clip-path: inset(50%);
+  }
+  .k-acc-table tr {
+    padding: 8px 0;
+    border-top: 1px solid var(--hair2);
+  }
+  .k-acc-table td {
+    padding: 2px 0;
+    border: 0;
+  }
+}
+
+/* ---------- fallbacks ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .k-cpanel {
+    animation: none;
+  }
+  .k-qa summary > .k-chev {
+    transition: none;
+  }
+}
+html[data-motion="reduce"] :is(.k-cpanel) {
+  animation: none;
+}
+html[data-motion="reduce"] .k-qa summary > .k-chev {
+  transition: none;
+}
+@media (prefers-contrast: more) {
+  .k-lpath i,
+  .k-lbar,
+  .k-dbar {
+    background: var(--ink3);
+  }
+}
+
+/* ---------- starting a course, the plan and follow-up quizzes (docs/features/learner-plan.md, decision 0073) ---------- */
+/* One column the width of a phone, centred on a larger screen. The close button and the bar are at the top; the one
+   main action is at the foot, within a thumb's reach, and stays there while the questions scroll. */
+.lp {
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 520px;
+  margin: 0 auto;
+  min-height: 100%;
+  color: var(--ink);
+}
+.lp-top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px 0;
+  padding-top: max(12px, env(safe-area-inset-top, 0px));
+}
+.lp-x {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  color: var(--ink2);
+  flex: none;
+}
+.lp-x:hover {
+  background: var(--sel);
+  color: var(--ink);
+}
+.lp-bar {
+  flex: 1;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--sel);
+  overflow: hidden;
+}
+.lp-bar i {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+  background: var(--acc);
+  transition: width 300ms var(--ease);
+}
+.lp-body {
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 8px 20px 24px;
+  outline: none;
+}
+.lp-body h1,
+.lp-q legend h1 {
+  margin: 8px 0 0;
+  font-size: 1.75rem;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+.lp-kick {
+  margin: 8px 0 0;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--ink2);
+}
+.lp-lead {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.45;
+  color: var(--ink2);
+}
+.lp-note {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--ink2);
+}
+.lp-hint {
+  margin: 0 0 8px;
+  font-size: 0.8125rem;
+  color: var(--ink2);
+}
+/* What the course is for: the first thing a learner sees, before any question. */
+.lp-hero {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 20px;
+  border-radius: 20px;
+  background: var(--accs);
+  border: 1px solid color-mix(in srgb, var(--acc) 30%, transparent);
+}
+.lp-hero h1 {
+  margin: 0;
+}
+.lp-hero .lp-kick {
+  margin: 0;
+  color: var(--acct);
+}
+.lp-why {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.45;
+}
+.lp-facts {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--ink2);
+}
+.lp-hero-sm {
+  padding: 16px;
+}
+.lp-hero-sm b {
+  font-size: 1.25rem;
+  line-height: 1.25;
+}
+.lp-hero-sm span {
+  font-size: 0.875rem;
+  color: var(--ink2);
+}
+.lp-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px;
+  border-radius: 16px;
+  border: 1px solid var(--hair);
+  background: var(--pane);
+}
+.lp-card h2 {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.3;
+}
+/* A plan with no finish date says what to do next, with its buttons side by side (decision 0081). */
+.lp-acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 4px 0 0;
+}
+.lp-acts .k-btn {
+  min-height: 44px;
+}
+.lp-can {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.lp-can li {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  line-height: 1.4;
+}
+.lp-can li > svg {
+  margin-top: 2px;
+  color: var(--ok);
+  flex: none;
+}
+/* A question and its answers: large choices the width of the screen, one already chosen where there is a default. */
+.lp-q,
+.lp-cq {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.lp-q {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.lp-q legend {
+  padding: 0;
+  float: left;
+  width: 100%;
+}
+.lp-q legend + * {
+  clear: both;
+}
+.lp-cq legend {
+  padding: 0;
+  margin-bottom: 8px;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.lp-cq + .lp-cq {
+  margin-top: 12px;
+}
+.lp-card.lp-cq {
+  margin: 0;
+  padding: 16px;
+  border: 1px solid var(--hair);
+}
+.lp-n {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--ink2);
+}
+.lp-opts {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.lp-opt {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 12px 16px;
+  border-radius: 16px;
+  border: 2px solid var(--hair);
+  background: var(--pane);
+  cursor: pointer;
+}
+.lp-opt-sm {
+  min-height: 48px;
+  padding: 8px 12px;
+}
+.lp-opt input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--acc);
+}
+.lp-opt:has(input:checked) {
+  border-color: var(--acc);
+  background: var(--accs);
+}
+.lp-opt:has(input:focus-visible) {
+  outline: 2px solid var(--focus, var(--acc));
+  outline-offset: 2px;
+}
+.lp-optx {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.lp-optx b {
+  font-weight: 600;
+  line-height: 1.3;
+}
+.lp-optx small {
+  font-size: 0.8125rem;
+  color: var(--ink2);
+  line-height: 1.35;
+}
+.lp-ic {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  flex: none;
+  background: var(--accs);
+  color: var(--acct);
+}
+/* What the reminder will say, drawn as a notification on a phone's screen. */
+.lp-preview {
+  background: var(--side);
+}
+.lp-notif {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px;
+  border-radius: 16px;
+  background: var(--pane);
+  border: 1px solid var(--hair);
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+/* The plan: the modules in order, with a tick on any the learner already knows. */
+.lp-mods,
+.lp-days,
+.lp-fb {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.lp-mod {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--hair);
+}
+.lp-mod:last-child {
+  border-bottom: 0;
+}
+.lp-dot {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  flex: none;
+  background: var(--sel);
+  color: var(--ink2);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+.lp-dot.d {
+  background: var(--ok);
+  color: var(--pane);
+}
+.lp-modx {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.lp-modx small,
+.lp-days small {
+  font-size: 0.8125rem;
+  color: var(--ink2);
+  line-height: 1.35;
+}
+.lp-days li {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--hair);
+}
+.lp-days li:last-child {
+  border-bottom: 0;
+}
+/* A follow-up's feedback: the verdict in a line, then why. */
+.lp-fb {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.lp-fq {
+  margin: 0;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.lp-verdict {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0;
+  font-weight: 600;
+}
+.lp-verdict.ok {
+  color: var(--ok);
+}
+.lp-verdict.no {
+  color: var(--warn);
+}
+.lp-fb .lp-why {
+  font-size: 0.875rem;
+  color: var(--ink2);
+}
+/* The foot: the main action, large, and a quieter one under it. */
+.lp-foot {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 20px 24px;
+  padding-bottom: max(24px, env(safe-area-inset-bottom, 0px));
+  background: color-mix(in srgb, var(--pane) 92%, transparent);
+  backdrop-filter: blur(12px);
+  border-top: 1px solid var(--hair);
+}
+.lp-inline {
+  display: contents;
+}
+.lp-big {
+  width: 100%;
+  min-height: 56px;
+  justify-content: center;
+  gap: 8px;
+  border-radius: 16px;
+  font-size: 1rem;
+  font-weight: 600;
+}
+.lp-quiet {
+  width: 100%;
+  min-height: 44px;
+  border-radius: 12px;
+  color: var(--ink2);
+  font-weight: 600;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+}
+.lp-quiet:hover {
+  color: var(--ink);
+  background: var(--sel);
+}
+@media (min-width: 768px) {
+  .lp-body {
+    padding-top: 24px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lp-bar i {
+    transition: none;
+  }
+}
+html[data-motion="reduce"] .lp-bar i {
+  transition: none;
+}
+
+/* Home on a phone (docs/features/learner-plan.md, "Home"): the card's Continue is one large button the width of the
+   card. It is not pinned over the page: a button floating above the tab bar covered the links it passed over. */
+.k-lnext {
+  margin-top: 4px;
+}
+.k-lnext b {
+  font-weight: 600;
+  color: var(--ink);
+}
+@media (max-width: 699px) {
+  [data-learner-home] .k-lhero-go > .k-btn.k-lgo {
+    min-height: 56px;
+    border-radius: 16px;
+    font-size: 1rem;
+  }
+}
+
+/* Home on a phone (the agreed learner design): the greeting with days in a row, and the card headed Next up with the
+   lesson as its large line. On a computer the top bar names the page and the card is headed by its course. */
+.k-phead.k-lgreet {
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.k-lgreet p {
+  margin: 0;
+  color: var(--ink2);
+  font-size: var(--fs-text);
+  line-height: 1.3;
+}
+.k-lgreet p b {
+  color: var(--ink);
+  font-size: 1.75rem;
+  font-weight: 600;
+}
+.k-lstreak {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 32px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: var(--tile);
+  color: var(--ink);
+  font-size: var(--fs-label);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.k-lstreak span {
+  color: var(--acc);
+}
+.k-lnextup,
+.k-lofn {
+  display: none;
+}
+@media (max-width: 699px) {
+  .k-phead.k-lgreet {
+    display: flex;
+  }
+  .k-lhero-up .k-lhero-tx {
+    display: flex;
+    flex-direction: column;
+  }
+  .k-lhero-up .k-dth {
+    display: none;
+  }
+  .k-lhero-up .k-lnextup {
+    display: block;
+    order: 1;
+    font-size: var(--fs-label);
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--ink2);
+  }
+  .k-lhero-up .k-lnext {
+    order: 2;
+    margin: 2px 0 4px;
+  }
+  .k-lhero-up .k-lnext b {
+    font-size: 1.25rem;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+  }
+  .k-lhero-up .k-lnx,
+  .k-lhero-up .k-lnm {
+    display: none;
+  }
+  .k-lhero-up h2 {
+    order: 3;
+    font-size: var(--fs-text);
+    font-weight: 600;
+    letter-spacing: 0;
+    margin: 0;
+    color: var(--ink2);
+  }
+  .k-lhero-up .k-lofn {
+    display: block;
+    order: 4;
+  }
+  .k-lhero-up .k-lhero-tx > :not(.k-dth, .k-lnextup, .k-lnext, h2, .k-lofn) {
+    order: 5;
+  }
+}

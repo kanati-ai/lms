@@ -1,0 +1,24 @@
+# Search. The documentation map (docs/features/documentation.md): this feature's pages at each level.
+id: search
+name: Search
+area: learning
+integrations: false
+summary: "One search across courses, guides, Help answers and, for staff, people and groups."
+roadmap: [102]
+code:
+  - app/routes/app/search.tsx
+  - app/server/search.server.ts
+  - app/config/search.ts
+  - app/components/search-box.tsx
+screens: []
+levels:
+  learners:
+    pages:
+      - { guide: LRN-STA-QA-02, published: [in-app, help-site] }
+  staff: not-applicable
+  admins: not-applicable
+  it: not-applicable
+  integrators: not-applicable
+  contributors:
+    pages:
+      - { doc: "docs/features/learner-journey.md#2-search", published: [github] }

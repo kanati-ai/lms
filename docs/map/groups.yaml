@@ -1,0 +1,38 @@
+# Groups and membership. The documentation map (docs/features/documentation.md): this feature's pages at each level.
+id: groups
+name: Groups and membership
+area: people
+integrations: false
+summary: "Groups of people, by hand or filled by rules on their profile, and how people belong to several."
+roadmap: [25]
+code:
+  - app/routes/admin/groups.tsx
+  - app/routes/admin/group.tsx
+  - app/routes/admin/groups-settings.tsx
+  - app/routes/admin/groups-export.ts
+  - app/server/groups.server.ts
+  - app/server/groups-admin.server.ts
+  - app/server/group-rules.server.ts
+  - app/components/group-form.tsx
+  - app/components/group-rule-form.tsx
+  - app/components/live-say.tsx
+screens:
+  - { path: /admin/groups, guides: [ADM-PEO-HT-03] }
+  - { path: "/admin/groups/:groupId", guides: [ADM-PEO-HT-08, ADM-PEO-HT-09, ADM-PEO-HT-10] }
+  - { path: /admin/groups/settings, guides: [ADM-PEO-RF-01] }
+levels:
+  learners: not-applicable
+  staff: not-applicable
+  admins:
+    pages:
+      - { guide: ADM-PEO-HT-03, published: [in-app, help-site] }
+      - { guide: ADM-PEO-HT-08, published: [in-app, help-site] }
+      - { guide: ADM-PEO-HT-09, published: [in-app, help-site] }
+      - { guide: ADM-PEO-RF-01, published: [in-app, help-site] }
+  it: not-applicable
+  integrators: not-applicable
+  contributors:
+    pages:
+      - { doc: docs/features/groups.md, published: [github] }
+      - { doc: docs/features/group-membership.md, published: [github] }
+      - { doc: "docs/features/admin-completion.md#2-groups-filled-by-rules", published: [github] }

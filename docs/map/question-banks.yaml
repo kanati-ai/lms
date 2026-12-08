@@ -1,0 +1,41 @@
+# Questions and question banks. The documentation map (docs/features/documentation.md): this feature's pages at each level.
+id: question-banks
+name: Questions and question banks
+area: courses
+integrations: false
+summary: "Questions live in banks, shared by knowledge checks and exams, and can be imported from a spreadsheet."
+roadmap: [20, 112]
+code:
+  - app/routes/admin/banks.tsx
+  - app/routes/admin/bank.tsx
+  - app/routes/admin/bank-import.tsx
+  - app/routes/admin/bank-upload.ts
+  - app/routes/admin/question.tsx
+  - app/routes/admin/question-bring-back.ts
+  - app/server/questions.server.ts
+  - app/config/questions.ts
+  - app/components/question-view.tsx
+  - app/components/course-player.tsx
+  - app/components/course-text.tsx
+  - app/components/link-pop.tsx
+  - app/lib/outside/sheets.ts
+  - app/lib/page-titles.ts
+  - app/server/upload-quota.ts
+screens:
+  - { path: /admin/courses/banks, guides: [AUT-CRS-HT-05] }
+  - { path: "/admin/courses/banks/:bankId", guides: [AUT-CRS-HT-06, AUT-CRS-HT-07] }
+  - { path: "/admin/courses/banks/:bankId/import", guides: [AUT-CRS-HT-07] }
+  - { path: "/admin/courses/banks/:bankId/questions/:questionId", guides: [AUT-CRS-HT-06] }
+levels:
+  learners: not-applicable
+  staff:
+    pages:
+      - { guide: AUT-CRS-HT-05, published: [in-app, help-site] }
+      - { guide: AUT-CRS-HT-06, published: [in-app, help-site] }
+      - { guide: AUT-CRS-HT-07, published: [in-app, help-site] }
+  admins: not-applicable
+  it: not-applicable
+  integrators: not-applicable
+  contributors:
+    pages:
+      - { doc: "docs/features/courses.md#questions-and-question-banks", published: [github] }

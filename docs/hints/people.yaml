@@ -1,0 +1,56 @@
+# Help hints for People and importing from a spreadsheet (docs/features/context-help.md).
+#
+# Each hint: its id, the screens it shows on (addresses in app/routes.ts), the part of the screen it sits beside (the
+# icon is "Help: <part>"), two or three sentences in the standard words and the glossary's plain names, and the guide
+# "Read the guide" opens, when there is one. `npm run docs:check` holds the registry and the screens to each other.
+hints:
+  - id: people.add-email
+    screens: [/admin/people]
+    part: Email address
+    text: >-
+      Sign-in links are sent to this address, so use one the person reads. Each address can have only one
+      account, and imports match people by it.
+    guide: ADM-PEO-HT-01
+  - id: people.add-user-type
+    screens: [/admin/people]
+    part: User type
+    text: >-
+      The user type decides what the person can do on the site. You can give only user types with no more rights
+      than your own. People settings lists the user types and what each one may do.
+    guide: ADM-PEO-HT-01
+  - id: people.add-welcome
+    screens: [/admin/people]
+    part: Send them the welcome email
+    text: >-
+      The welcome email tells them the site is ready and links to the sign-in page, so it never expires. Leave it
+      unticked to add people now and send it later from the list, where Send welcome email skips anyone already
+      sent it.
+    guide: ADM-PEO-HT-01
+  - id: people.status
+    screens: [/admin/people]
+    part: Active and deactivated people
+    text: >-
+      Deactivated people cannot sign in: their sessions end at once and no sign-in link is sent to them. Their
+      records are kept, and Reactivate in the list lets them back in.
+    guide: ADM-PEO-HT-04
+  - id: import.choose
+    screens: [/admin/people/import, /admin/groups/import]
+    part: Choose what to import
+    text: >-
+      Import up to 5,000 rows at a time, from an Excel or CSV file or from rows pasted out of a spreadsheet. The
+      file is read in your browser and only its rows are sent to the site.
+    guide: ADM-PEO-HT-02
+  - id: import.match
+    screens: [/admin/people/import, /admin/groups/import]
+    part: Match your columns
+    text: >-
+      Each column is matched to a field from its heading. Change any match that is wrong, or choose Don't import
+      to leave a column out; each field takes one column only.
+    guide: ADM-PEO-HT-02
+  - id: import.check
+    screens: [/admin/people/import, /admin/groups/import]
+    part: Check before applying
+    text: >-
+      Rows with problems are skipped and every other row is checked again as it is applied. The whole import is
+      one entry in the change history, and it can be undone until someone it added has signed in.
+    guide: ADM-PEO-HT-02

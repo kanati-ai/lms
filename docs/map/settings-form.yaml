@@ -1,0 +1,22 @@
+# The settings form. The documentation map (docs/features/documentation.md): this feature's pages at each level.
+id: settings-form
+name: The settings form
+area: settings
+integrations: false
+summary: "The pattern a Settings page is built from: Settings' own list of pages, a row and a control for each setting, and the changes listed in words before they are saved."
+roadmap: []
+code:
+  - app/components/settings-form.tsx
+  - app/components/settings-column.tsx
+  - app/components/forms.tsx
+  - app/settings.css
+screens: []
+levels:
+  learners: not-applicable
+  staff: not-applicable
+  admins: not-applicable
+  it: not-applicable
+  integrators: not-applicable
+  contributors:
+    pages:
+      - { doc: "docs/features/next-gen-look.md#a-settings-form", published: [github] }

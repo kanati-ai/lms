@@ -1,0 +1,27 @@
+# Install statistics. The documentation map (docs/features/documentation.md): this feature's pages at each level.
+id: install-statistics
+name: Install statistics
+area: install
+integrations: false
+summary: "A weekly report of counts and versions to Kanati, open and in the administrator's control."
+roadmap: []
+code:
+  - app/server/statistics.server.ts
+  - app/server/statistics-samples.server.ts
+  - app/config/statistics.ts
+screens:
+  - { path: /admin/statistics, guides: [ADM-INS-QA-01] }
+levels:
+  learners: not-applicable
+  staff: not-applicable
+  admins:
+    pages:
+      - { guide: ADM-INS-QA-01, published: [in-app, help-site] }
+  it:
+    pages:
+      - { doc: docs/statistics.md, published: [github, help-site] }
+      - { website: /statistics/, published: [website] }
+  integrators: not-applicable
+  contributors:
+    pages:
+      - { doc: docs/features/install-statistics.md, published: [github] }

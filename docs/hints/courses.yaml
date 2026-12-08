@@ -1,0 +1,68 @@
+# Help hints for the course builder's stages (docs/features/context-help.md, docs/features/course-builder.md).
+hints:
+  - id: builder.brief-course
+    screens: [/admin/courses/:courseId]
+    part: The course
+    text: >-
+      The short name goes under the course's icon on Learning and Home, where a long title would be cut short.
+      The summary is the one line on the Catalogue card and at the top of the course home.
+    guide: ADM-CRS-HT-02
+  - id: builder.outcomes
+    screens: [/admin/courses/:courseId]
+    part: Learning outcomes
+    text: >-
+      Learners see these first on the course home, under You will be able to. Once items or questions are tied
+      to an outcome, it shows how many of each it has, so an outcome nothing teaches or tests stands out.
+    guide: ADM-CRS-HT-02
+  - id: builder.order
+    screens: [/admin/courses/:courseId]
+    part: Order
+    text: >-
+      Any order opens every module at once, apart from modules with an opening date. Module by module keeps a
+      module set to open after the previous one locked until that module is complete. Strictly in sequence also locks each
+      item until every required item before it is done.
+    guide: ADM-CRS-EX-01
+  - id: builder.page
+    screens: [/admin/courses/:courseId]
+    part: Writing a page
+    text: >-
+      The page is shown as the learner will see it, and each block is edited where it is. Type / in an empty
+      text block, or use the plus between blocks, to add a heading, picture, callout, steps or a quick question.
+    guide: ADM-CRS-EX-01
+  - id: builder.test
+    screens: [/admin/courses/:courseId]
+    part: Knowledge checks and exams
+    text: >-
+      Knowledge checks are practice and never count towards finishing the course. An exam draws its questions
+      from the question banks by its plan, and Review warns when a plan asks for more ready questions than a bank
+      holds.
+    guide: ADM-CRS-EX-01
+  - id: builder.icon
+    screens: [/admin/courses/:courseId]
+    part: Icon
+    text: >-
+      An automatic icon is used until you choose one, and the checks run on the icon you choose, listed under Icon
+      guidelines with advice and problems. An icon with a problem is shown here but not saved.
+    guide: ADM-CRS-EX-01
+  - id: builder.ready
+    screens: [/admin/courses/:courseId]
+    part: Ready to send
+    text: >-
+      This counts what Checks on the Design screen lists, which is the same list the site uses to decide whether the
+      course can go for review. Each has Fix, which takes you to the place that needs it.
+    guide: ADM-RVW-HT-01
+  - id: builder.completion
+    screens: [/admin/courses/:courseId]
+    part: Complete when
+    text: >-
+      The final exam is the course's last exam. A standard certificate carries a number anyone can check on the
+      site, with the CPD hours set in the Brief. Certificates last for sets when they expire; certificates already
+      issued keep the date they were issued with.
+    guide: ADM-RPT-HT-02
+  - id: builder.versions
+    screens: [/admin/courses/:courseId]
+    part: Published versions
+    text: >-
+      Every version published stays here to view, and any of them can be restored as the draft. Whether people
+      already on the course move to a new version is set under When a new version is published.
+    guide: ADM-CRS-EX-01

@@ -1,0 +1,44 @@
+# Help hints for Groups, group rules and group managers (docs/features/context-help.md).
+hints:
+  - id: groups.ref
+    screens: [/admin/groups]
+    part: Ref No
+    text: >-
+      Your own reference for the group, such as a membership or account number. An import from a spreadsheet
+      matches groups by Ref No first and then by name, so existing groups are updated rather than added twice.
+    guide: ADM-PEO-HT-03
+  - id: groups.lead
+    screens: [/admin/groups]
+    part: Group lead
+    text: >-
+      The group lead gets a welcome email of their own, sent when you choose. While Group leads manage their own
+      group is on in Group settings, they also manage this group's people without being added as a manager.
+    guide: ADM-PEO-HT-03
+  - id: groups.membership
+    screens: [/admin/groups/settings]
+    part: Group rules
+    text: >-
+      With One group only, joining a group takes a person out of any other group. Switching to it first asks you
+      to choose which group each person now in several keeps.
+    guide: ADM-PEO-RF-01
+  - id: group.join
+    screens: [/admin/groups/:groupId]
+    part: How people join
+    text: >-
+      A rule adds everyone who matches it when it is saved, then keeps the group up to date within 15 minutes as
+      people's profiles change or people are added. Check shows who would be added or taken out before you save.
+    guide: ADM-PEO-HT-09
+  - id: group.stop-matching
+    screens: [/admin/groups/:groupId]
+    part: When someone stops matching
+    text: >-
+      People added by hand, by an import or by the group lead stay in the group whatever you choose here.
+      Everyone the rule adds or takes out is recorded in the audit log.
+    guide: ADM-PEO-HT-09
+  - id: group.managers
+    screens: [/admin/groups/:groupId]
+    part: Who manages this group
+    text: >-
+      Managers reach the group from Your group in their menu, where they can add its people, enrol them on
+      courses and follow their progress and reports. They see no other group's people.
+    guide: ADM-PEO-HT-10

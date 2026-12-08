@@ -1,0 +1,33 @@
+{
+  "id": "examples/paper",
+  "name": "Paper",
+  "version": "1.0.0",
+  "kind": "skin",
+  "summary": "A warm paper page, serif headings and flat cards.",
+  "author": {
+    "name": "Kanati examples"
+  },
+  "licence": "MIT",
+  "worksWith": ">=0.6.0",
+  "skin": {
+    "light": {
+      "ground": "#f3efe6",
+      "card": "#fffdf8",
+      "ink": "#2b2a27",
+      "muted": "#676056",
+      "line": "#e2dccf"
+    },
+    "dark": {
+      "ground": "#1b1916",
+      "card": "#25221d",
+      "ink": "#efe9de",
+      "muted": "#b4ab9b",
+      "line": "#3a352d"
+    },
+    "panels": "solid",
+    "corners": "soft",
+    "shadows": "flat",
+    "headings": "serif",
+    "text": "system"
+  }
+}

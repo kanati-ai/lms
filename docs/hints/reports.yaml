@@ -1,0 +1,16 @@
+# Help hints for Reports (docs/features/context-help.md, docs/features/reports.md).
+hints:
+  - id: reports.filters
+    screens: [/admin/reports, /manage/:groupId/reports]
+    part: Choose what the report shows
+    text: >-
+      The filters are kept in the page's address, so a filtered report can be bookmarked or sent to someone else
+      who may see reports. The downloads use the same filters.
+    guide: ADM-RPT-HT-01
+  - id: reports.downloads
+    screens: [/admin/reports, /manage/:groupId/reports]
+    part: Export to spreadsheet and Download for AI
+    text: >-
+      Both hold every row, including any past the first page on screen. Download for AI adds what each column
+      means and its unit, so an AI assistant reads the figures as they are meant.
+    guide: ADM-RPT-HT-01

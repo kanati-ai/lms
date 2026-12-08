@@ -1,0 +1,49 @@
+{
+  "id": "LRN-HLP-HT-01",
+  "title": "Ask for help from a page",
+  "sub": "Kanati LMS · Learners · Help",
+  "version": 2,
+  "history": [
+    {
+      "version": 1,
+      "date": "2026-11-22",
+      "note": "First version, written for a first-time viewer."
+    },
+    {
+      "version": 2,
+      "date": "2026-11-26",
+      "note": "Recorded again on the new look; captions move to the top when they would cover what is outlined; room under Need help? at the end."
+    }
+  ],
+  "lines": [
+    ["01-opening", "In this video you'll ask a person for help, without leaving the page you're stuck on."],
+    [
+      "02-where",
+      "Help is always close by. In a course, it's the question mark at the top of the page. Everywhere else, it's “Need help?” at the bottom."
+    ],
+    [
+      "03-open",
+      "Select the question mark. The help panel opens beside the course, so you don't lose your place."
+    ],
+    [
+      "04-first",
+      "It starts with guides and common questions for this page, so your answer might already be here."
+    ],
+    [
+      "05-ask",
+      "If it isn't, write what you need under “Ask for help”, and select “Send”. The page you're on goes with it, so whoever answers knows what you mean."
+    ],
+    [
+      "06-who",
+      "Your question goes to the people who support you, such as your group's lead. You'll get the reply by email, and in your notifications."
+    ],
+    [
+      "07-back",
+      "Other ways to get in touch are listed below. When you're done, select “Back to the course”, and carry on where you were."
+    ],
+    [
+      "signoff",
+      "For more information and support on this topic, click “Need help?” at the bottom of the screen."
+    ]
+  ]
+}

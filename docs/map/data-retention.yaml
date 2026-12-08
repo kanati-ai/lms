@@ -1,0 +1,27 @@
+# Data retention. The documentation map (docs/features/documentation.md): this feature's pages at each level.
+id: data-retention
+name: Data retention
+area: privacy
+integrations: false
+summary: How long the site keeps each kind of record before clearing it away.
+roadmap: []
+code:
+  - app/routes/admin/retention.tsx
+  - app/server/retention.server.ts
+  - app/config/retention.ts
+screens:
+  - { path: /admin/retention, guides: [ADM-SEC-RF-02, ADM-SEC-HT-05] }
+levels:
+  learners: not-applicable
+  staff: not-applicable
+  admins:
+    pages:
+      - { guide: ADM-SEC-RF-02, published: [in-app, help-site] }
+      - { guide: ADM-SEC-HT-05, published: [in-app, help-site] }
+  it:
+    pages:
+      - { doc: docs/it/data-retention.md, published: [github, help-site] }
+  integrators: not-applicable
+  contributors:
+    pages:
+      - { doc: "docs/features/admin-completion.md#7-data-retention", published: [github] }

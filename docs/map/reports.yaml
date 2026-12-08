@@ -1,0 +1,33 @@
+# Reports. The documentation map (docs/features/documentation.md): this feature's pages at each level.
+id: reports
+name: Reports
+area: reports
+integrations: false
+summary: "Standard reports on enrolments, progress, completions and scores, filtered and exported to a spreadsheet."
+roadmap: [29, 30, 69, 72]
+code:
+  - app/routes/admin/reports.tsx
+  - app/routes/admin/report-file.ts
+  - app/server/reports.server.ts
+  - app/config/reports.ts
+  - app/components/report-view.tsx
+  - app/components/figure-strip.tsx
+  - app/lib/outside/sheets.ts
+screens:
+  - { path: /admin/reports, guides: [ADM-RPT-HT-01, ADM-RPT-RF-01, REP-RPT-HT-01, REP-RPT-EX-01] }
+levels:
+  learners: not-applicable
+  staff:
+    pages:
+      - { guide: LED-RPT-HT-01, published: [in-app, help-site] }
+      - { guide: REP-RPT-HT-01, published: [in-app, help-site] }
+      - { guide: REP-RPT-EX-01, published: [in-app, help-site] }
+  admins:
+    pages:
+      - { guide: ADM-RPT-HT-01, published: [in-app, help-site] }
+      - { guide: ADM-RPT-RF-01, published: [in-app, help-site] }
+  it: not-applicable
+  integrators: not-applicable
+  contributors:
+    pages:
+      - { doc: docs/features/reports.md, published: [github] }

@@ -1,0 +1,23 @@
+# The documentation system. The documentation map (docs/features/documentation.md): this feature's pages at each level.
+id: documentation
+name: The documentation system
+area: help
+integrations: false
+summary: "One source for every guide, reference and developer page, filed by feature and level, checked on every change."
+roadmap: []
+code:
+  - "docs/map/**"
+  - docs/glossary.yaml
+  - "scripts/docs/**"
+  - app/lib/frame.ts
+  - app/integrations/guides.ts
+screens: []
+levels:
+  learners: not-applicable
+  staff: not-applicable
+  admins: not-applicable
+  it: not-applicable
+  integrators: not-applicable
+  contributors:
+    pages:
+      - { doc: docs/features/documentation.md, published: [github] }

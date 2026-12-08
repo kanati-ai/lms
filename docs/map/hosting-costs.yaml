@@ -1,0 +1,25 @@
+# Hosting costs. The documentation map (docs/features/documentation.md): this feature's pages at each level.
+id: hosting-costs
+name: Hosting costs
+area: hosting-costs
+integrations: true
+summary: "The dashboard shows the site's hosting plans, use and cost, read daily from the organisation's own accounts."
+code:
+  - "app/integrations/hosting/**"
+  - app/integrations/dashboard-panel.ts
+  - app/components/dash-integration.tsx
+  - app/config/when.ts
+screens:
+  - { path: /admin/integrations/hosting, guides: [ADM-INT-HT-07, ADM-INT-EX-04] }
+levels:
+  learners: not-applicable
+  staff: not-applicable
+  admins:
+    pages:
+      - { guide: ADM-INT-HT-07, published: [help-site] }
+      - { guide: ADM-INT-EX-04, published: [help-site] }
+  it: not-applicable
+  integrators: not-applicable
+  contributors:
+    pages:
+      - { doc: docs/features/hosting-costs.md, published: [github] }

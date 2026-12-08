@@ -1,0 +1,55 @@
+# Your own Claude app. The documentation map (docs/features/documentation.md): this feature's pages at each level.
+id: connect-claude
+name: Your own Claude app
+area: ai
+integrations: false
+summary: "Each member of staff connects the Claude app they already use, signed in as themselves, with every change shown first."
+roadmap: [55, 81]
+code:
+  - app/routes/admin/claude.tsx
+  - app/routes/admin/claude-check.tsx
+  - app/routes/admin/claude-sent.tsx
+  - app/routes/mcp.ts
+  - app/routes/well-known.ts
+  - app/routes/connect-continue.ts
+  - app/routes/connect-approve.tsx
+  - app/routes/connect-refused.tsx
+  - app/routes/connect-problem.tsx
+  - "app/server/claude*.ts"
+  - app/server/mcp-tools.server.ts
+  - app/config/claude-settings.ts
+  - app/components/connect-claude.tsx
+  - app/components/claude-receives.tsx
+  - app/config/ai-privacy.ts
+  - "app/server/briefings.server.ts"
+  - "app/briefings/*.md"
+  - app/config/claude-link.ts
+  - app/config/course-look.ts
+  - app/config/course-schemes.ts
+  - app/config/section-hash.ts
+  - app/server/course-icons.server.ts
+  - app/server/icon-rules-text.ts
+  - public/brand/kanati-mark-ink.svg
+  - public/brand/kanati-mark-paper.svg
+screens:
+  - { path: /admin/claude, guides: [ADM-AIS-HT-02, ADM-AIS-EX-01] }
+  - { path: "/admin/claude/check/:proposalId", guides: [ADM-AIS-EX-02, ADM-AIS-EX-01] }
+  - { path: /admin/claude/sent, guides: [ADM-AIS-EX-01] }
+levels:
+  learners: not-applicable
+  staff:
+    pages:
+      - { guide: AUT-AIS-HT-01, published: [in-app, help-site] }
+  admins:
+    pages:
+      - { guide: ADM-AIS-HT-02, published: [in-app, help-site] }
+      - { guide: ADM-AIS-EX-01, published: [in-app, help-site] }
+      - { guide: ADM-AIS-EX-02, published: [in-app, help-site] }
+  it:
+    pages:
+      - { doc: docs/it/claude-connection.md, published: [github, help-site] }
+      - { doc: docs/claude-privacy.md, published: [github, help-site] }
+  integrators: not-applicable
+  contributors:
+    pages:
+      - { doc: docs/features/admin-assistant.md, published: [github] }

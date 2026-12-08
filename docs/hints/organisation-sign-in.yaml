@@ -1,0 +1,44 @@
+# Help hints for setting up an organisation sign-in (docs/features/context-help.md, docs/features/single-sign-on.md).
+#
+# Part of the Integrations package: these are built only into the package's own pages, which answer
+# "Page not found" while the hosting's release switch is off, so none of them shows on a site without the package.
+integrations: true
+hints:
+  - id: sso.choose
+    screens: [/admin/integrations/sso/new]
+    part: Which login do your people use?
+    text: >-
+      Choose the login your people already use at work. If it is not listed, Another login service takes any
+      login that offers OpenID Connect or SAML; your IT team will know which it offers.
+    guide: ADM-INT-HT-04
+  - id: sso.who
+    screens: [/admin/integrations/sso/new, /admin/integrations/sso/:connectionId]
+    part: Who it covers
+    text: >-
+      Email domains suit work accounts: everyone whose address ends in a proved domain signs in through the
+      organisation's login. Not tied to email domains suits a membership portal, where people use their own
+      addresses; it adds a Sign in with button to the sign-in page instead.
+    guide: ADM-INT-EX-02
+  - id: sso.domains
+    screens: [/admin/integrations/sso/new, /admin/integrations/sso/:connectionId]
+    part: Email domains
+    text: >-
+      After saving, the connection's card shows a DNS record to add for each domain, and the connection can be
+      switched on once every domain is proved. Leave the record in place: the site checks it daily and switches
+      the connection off if it is missing twice in a row.
+    guide: ADM-INT-HT-05
+  - id: sso.who-signs-in
+    screens: [/admin/integrations/sso/new, /admin/integrations/sso/:connectionId]
+    part: Who can sign in this way
+    text: >-
+      New people can never be made administrators, or given a user type that can change settings or manage
+      people. Deactivated people are never signed in this way.
+    guide: ADM-INT-RF-02
+  - id: sso.checks
+    screens: [/admin/integrations/sso/new, /admin/integrations/sso/:connectionId]
+    part: Checks
+    text: >-
+      The two-step setting applies only to people whose user type is asked for an authenticator code on
+      Sign-in and sessions. With emailed links off, people who leave the organisation lose their way in here
+      too, and their records here are kept.
+    guide: ADM-INT-RF-02

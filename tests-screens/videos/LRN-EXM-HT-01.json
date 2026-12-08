@@ -1,0 +1,50 @@
+{
+  "id": "LRN-EXM-HT-01",
+  "title": "Take an exam",
+  "sub": "Kanati LMS · Learners · Learning",
+  "version": 2,
+  "history": [
+    {
+      "version": 1,
+      "date": "2026-11-22",
+      "note": "First version, written for a first-time viewer."
+    },
+    {
+      "version": 2,
+      "date": "2026-11-26",
+      "note": "Recorded again on the new look; captions move to the top when they would cover what is outlined; room under Need help? at the end. Words changed for the new look: line 02-where."
+    }
+  ],
+  "lines": [
+    ["01-opening", "In this video you'll take an exam in a course, and see your result."],
+    [
+      "02-where",
+      "An exam is a page in the course, like any other. Open the course, and choose the exam in “Contents”, on the left."
+    ],
+    [
+      "03-rules",
+      "Before you start, it tells you how many questions there are, the time limit, the pass mark, and how many attempts you have."
+    ],
+    [
+      "04-start",
+      "Select “Start the exam”. Choose an answer for each question, then select “Next question”. Each answer's saved as you choose it."
+    ],
+    [
+      "05-time",
+      "A timed exam shows the time left. If you leave the page, the clock keeps running and your answers are kept. When time runs out, it's handed in for you."
+    ],
+    [
+      "06-hand-in",
+      "When you've answered every question, select “Hand in”. If you've missed any, it asks before handing in."
+    ],
+    [
+      "07-result",
+      "Your result's shown straight away, with how you did on each topic, so you know what to go over."
+    ],
+    ["08-again", "If you don't pass, you can try again, up to the number of attempts the exam allows."],
+    [
+      "signoff",
+      "For more information and support on this topic, click “Need help?” at the bottom of the screen."
+    ]
+  ]
+}

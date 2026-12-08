@@ -1,0 +1,27 @@
+# The add-on catalogue. The documentation map (docs/features/documentation.md): this feature's pages at each level.
+id: published-add-ons
+name: The add-on catalogue
+area: addons
+integrations: false
+summary: "Approved add-ons and skins, sealed and published on a signed list every site reads."
+roadmap: []
+code:
+  - app/routes/admin/add-ons-catalogue.tsx
+  - app/routes/admin/add-on-published.tsx
+  - app/routes/published-addons.ts
+  - app/server/addon-list.ts
+  - app/server/addon-publish.ts
+screens:
+  - { path: /admin/add-ons/catalogue, guides: [ADM-SET-EX-02] }
+  - { path: "/admin/add-ons/catalogue/:author/:name", guides: [ADM-SET-EX-02] }
+levels:
+  learners: not-applicable
+  staff: not-applicable
+  admins:
+    pages:
+      - { guide: ADM-SET-EX-02, published: [in-app, help-site] }
+  it: not-applicable
+  integrators: not-applicable
+  contributors:
+    pages:
+      - { doc: docs/features/published-add-ons.md, published: [github] }

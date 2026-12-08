@@ -1,0 +1,616 @@
+/* The learner's course view (docs/features/course-view.md, decisions 0022 and 0051): the course as an app round a
+   document. The frame fills the window and stays still, with Contents on the left, the page in the middle and Help
+   on the right; only the page's pane scrolls, under a glass bar at its top and another at its foot. The page is a
+   reading column. Colours are the neutral base of app.css, so light and dark, a skin and the organisation's accent
+   all apply; the course's own colour (--cv-course) is used for small marks only. Sizes that hold words are in rem. */
+
+:root{--cv-body:color-mix(in srgb,var(--ink) 90%,var(--pane));--cv-todo:var(--ink4);--cv-cw:17.5rem;--cv-hw:18.75rem;--cv-col:42.5rem;--cv-course:var(--acc)}
+/* The course builder's own editor still shades a fault callout with these, until it moves to the look. */
+:root{--cv-badbg:rgba(217,56,43,.08);--cv-badbd:rgba(217,56,43,.42)}
+html[data-theme="dark"]{--cv-badbg:rgba(255,107,94,.12);--cv-badbd:rgba(255,107,94,.5)}
+.cv-i{flex:none;display:block}
+
+/* ---------- the frame: three panes that meet edge to edge; the window never scrolls ---------- */
+/* What stands in the frame's place (a course that cannot be opened, the preview's device frame) scrolls in .cv. */
+/* A course's own look (decision 0089): the scheme's shades arrive as --ct-* on the page's outer element
+   (app/config/course-look.ts), and the accent's custom properties follow them, in each look. */
+.cv-themed{--acc:var(--ct-acc-l);--acct:var(--ct-acct-l);--accs:var(--ct-accs-l);--accf:var(--ct-accf-l);--accon:var(--ct-accon);--accsh:var(--ct-accsh);--focus:var(--ct-focus-l);--ring2:var(--ct-acc-l);--cv-course:var(--ct-acc-l);--cv-head:var(--ct-head-l)}
+html[data-theme="dark"] .cv-themed{--acc:var(--ct-acc-d);--acct:var(--ct-acct-d);--accs:var(--ct-accs-d);--accf:var(--ct-accf-d);--focus:var(--ct-focus-d);--ring2:var(--ct-acc-d);--cv-course:var(--ct-acc-d);--cv-head:var(--ct-head-d)}
+.cv-themed .cv-rule.key .cv-mk{background:var(--accf);color:var(--accon)}
+.cv-themed .cv-h1,.cv-themed .cv-h2,.cv-themed .cv-body h2.cv-bh,.cv-themed.k-lp h1,.cv-themed.k-lp h2{color:var(--cv-head)}
+/* The course's logo (decision 0089): small in the top bar, larger on the course home. In the dark look it sits on
+   a white plate, as a logo drawn for a light page would vanish on a dark one. */
+.cv-logo{flex:none;display:block;width:auto;height:auto;max-height:28px;max-width:132px;object-fit:contain;box-sizing:content-box}
+.cv-logo.k-clogo{max-height:40px;max-width:200px;margin:0 0 8px}
+html[data-theme="dark"] .cv-logo{background:#fff;padding:2px 8px;border-radius:8px}
+@media (max-width:699px){.cv-bar .cv-logo{max-height:24px;max-width:72px}}
+/* The course's background (decision 0089): a soft tint of the main colour, or a picture under a veil of the
+   page's own colour, strong enough that every word keeps its contrast in both looks. */
+.cv-main.cv-bgc,.b-lookpv.cv-bgc,.b-livepage.cv-bgc,.rv-card.cv-bgc{background:color-mix(in srgb,var(--acc) 8%,var(--pane))}
+.cv-main.cv-bgp,.b-lookpv.cv-bgp,.b-livepage.cv-bgp,.rv-card.cv-bgp{background:linear-gradient(color-mix(in srgb,var(--pane) 90%,transparent),color-mix(in srgb,var(--pane) 90%,transparent)),var(--cv-bgimg) center/cover no-repeat,var(--pane)}
+.cv{position:fixed;inset:0;display:flex;flex-direction:column;overflow:auto;background:var(--pane);color:var(--ink);font-family:var(--font);font-size:var(--fs-text);line-height:1.35}
+.cv a{text-underline-offset:2px}
+.cv-viewing,.cv-demo{flex:none}
+.cv-viewing{margin:8px 12px}
+.cv-frame{position:relative;flex:1 1 auto;min-height:0;overflow:hidden;overflow:clip;display:grid;grid-template-columns:var(--cv-c1,var(--cv-cw)) minmax(0,1fr) var(--cv-c3,0px);grid-template-rows:minmax(0,1fr);transition:grid-template-columns 300ms var(--ease)}
+.cv-frame[data-help="open"]{--cv-c3:var(--cv-hw)}
+
+/* The square buttons of the top bar, and of a panel's own heading. */
+.cv-ib{position:relative;width:30px;height:30px;border-radius:8px;display:grid;place-items:center;color:var(--ink2);flex:none;cursor:pointer}
+.cv-ib:hover{background:var(--sel);color:var(--ink)}
+
+/* ---------- Contents: a panel beside the page that folds away ---------- */
+/* What is inside keeps its width while the panel folds, so nothing in it re-wraps on the way. */
+.cv-toc{grid-column:1;min-width:0;min-height:0;overflow:hidden;background:var(--base);border-right:1px solid var(--hair);color:var(--ink);outline:none}
+.cv-toc-in{width:calc(var(--cv-cw) - 1px);height:100%;display:flex;flex-direction:column;padding-left:env(safe-area-inset-left,0px)}
+.cv-thead{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:var(--k-bar-h);padding:0 8px 0 12px;flex:none}
+.cv-out{display:inline-flex;align-items:center;gap:4px;min-height:30px;padding:0 8px 0 2px;border-radius:8px;color:var(--ink2);font-weight:600;text-decoration:none}
+.cv-out:hover{color:var(--ink);background:var(--sel)}
+.cv-tclose{display:none}
+.cv-cinfo{padding:4px 16px 12px;border-bottom:1px solid var(--hair);flex:none}
+.cv-cname{display:flex;align-items:center;gap:8px;margin:0;font-size:1rem;font-weight:600;letter-spacing:-.01em;line-height:1.25;min-width:0}
+.cv-cname>span:last-child{min-width:0;overflow-wrap:anywhere}
+.cv-cbar{height:4px;border-radius:4px;background:var(--ink4);margin:12px 0 8px;overflow:hidden}
+.cv-cbar i{display:block;height:100%;background:var(--ink);border-radius:4px;transition:width 300ms var(--ease)}
+.cv-csum{margin:0;font-size:.75rem;color:var(--ink2)}
+.cv-tlist{position:relative;flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:8px 8px 12px}
+.cv-tp ol{margin:0;padding:0;list-style:none}
+.cv-th{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:0;padding:12px 8px 4px;font-size:var(--fs-label);font-weight:600;color:var(--ink2)}
+.cv-th>span:first-child{min-width:0}
+.cv-th b{display:block;margin-top:1px;font-size:var(--fs-text);font-weight:600;color:var(--ink);overflow-wrap:anywhere}
+.cv-tn{flex:none;font-weight:600}
+.cv-ti{display:grid;grid-template-columns:18px minmax(0,1fr) auto;gap:8px;align-items:center;width:100%;min-height:32px;padding:4px 8px;border-radius:8px;color:var(--ink);text-decoration:none}
+.cv-ti>.cv-i{color:var(--ink2)}
+.cv-ti:hover{background:var(--sel)}
+.cv-ti:focus-visible{outline-offset:-2.5px}
+.cv-tt{min-width:0;overflow-wrap:anywhere;line-height:1.3}
+.cv-ti.d .cv-tt{color:var(--ink2)}
+.cv-twhy{display:block;font-size:.75rem;color:var(--ink2)}
+.cv-te{display:flex;align-items:center;font-size:.75rem;color:var(--ink2);white-space:nowrap}
+.cv-ti.h{background:var(--accs);font-weight:600}
+/* The icon carries the accent; the words stay in ink, which is readable on the tinted row. */
+.cv-ti.h>.cv-i{color:var(--acct)}
+.cv-ti.h .cv-te{color:var(--ink);font-weight:600}
+.cv-ti.h .cv-twhy{color:var(--ink);font-weight:400}
+.cv-tfoot{flex:none;border-top:1px solid var(--hair);padding:8px 8px 8px}
+.cv-tfoot .k-theme{width:auto;padding:2px 4px 2px 8px}
+.cv-leave{display:flex;align-items:center;gap:8px;width:100%;min-height:32px;margin-top:4px;padding:0 8px;border-radius:8px;color:var(--ink2);font-weight:600;text-align:left;cursor:pointer}
+.cv-leave:hover{background:var(--sel);color:var(--ink)}
+
+/* Folded: it takes no room, and after it has slid away it cannot be reached or read out. Before scripts run the
+   panel is open on a computer, unless it was folded last time (root.tsx sets that on <html> before first paint). */
+.cv-frame[data-contents="closed"],html[data-cv-contents="closed"] .cv-frame[data-contents="auto"]{--cv-c1:0px}
+.cv-frame[data-contents="closed"] .cv-toc,html[data-cv-contents="closed"] .cv-frame[data-contents="auto"] .cv-toc{visibility:hidden;border-right-color:transparent;transition:visibility 0s 300ms}
+
+/* ---------- the page's pane: it alone scrolls, under its two glass bars ---------- */
+.cv-main{grid-column:2;position:relative;min-width:0;min-height:0;display:flex;flex-direction:column;overflow:hidden auto;overscroll-behavior:contain;background:var(--pane);container-type:inline-size;container-name:cvpane;scroll-padding:calc(var(--k-bar-h) + 16px) 0 84px}
+.cv-bar{position:sticky;top:0;z-index:5;flex:none;min-height:var(--k-bar-h);display:flex;align-items:center;gap:8px;padding:0 max(12px,env(safe-area-inset-right,0px)) 0 12px;background:var(--bar);-webkit-backdrop-filter:blur(30px) saturate(1.8);backdrop-filter:blur(30px) saturate(1.8);border-bottom:1px solid var(--hair);color:var(--ink)}
+.cv-where{display:flex;align-items:baseline;gap:8px;min-width:0;white-space:nowrap}
+.cv-wt{margin:0;min-width:0;font-weight:600;overflow:hidden;text-overflow:ellipsis}
+.cv-sub{flex:none;color:var(--ink2)}
+
+/* The path: one short mark for each page, grouped by part, the exam last as a dot. */
+.cv-path{flex:1;display:flex;justify-content:center;align-items:center;gap:8px;min-width:0}
+.cv-pg{display:flex;align-items:center;gap:4px;min-width:0}
+/* A mark has its width, and gives some up when a long course leaves the path too little room. */
+.cv-pm{flex:0 1 auto;width:14px;min-width:3px;height:4px;border-radius:4px;background:var(--cv-todo);transition:background-color 300ms var(--ease),width 300ms var(--ease)}
+.cv-pm.d{background:var(--ink)}
+.cv-pm.h{width:24px;background:var(--acc)}
+.cv-pt .cv-pm{flex:none;width:6px;height:6px;border-radius:50%}
+
+.cv-page{flex:1 0 auto;display:flex;flex-direction:column;min-width:0;font-size:1rem;line-height:1.5}
+.cv-page>.cv-preview,.cv-page>.k-note{width:min(100% - 32px,var(--cv-col) + 144px);margin:12px auto 0}
+.cv-page>.k-note+.k-note{margin-top:8px}
+
+/* Back, where you are, and Next: a glass bar at the foot of the pane, the same on every page. It sits inside the
+   page it belongs to and is drawn the whole width of the pane, so the page passes beneath it. */
+.cv-gap{flex:1 0 56px}
+.cv-nav{position:sticky;bottom:0;z-index:5;flex:none;width:100cqw;margin-inline:calc(50% - 50cqw);min-height:60px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px max(16px,env(safe-area-inset-right,0px)) max(8px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));background:var(--bar);-webkit-backdrop-filter:blur(30px) saturate(1.8);backdrop-filter:blur(30px) saturate(1.8);border-top:1px solid var(--hair);font-size:var(--fs-text);line-height:1.35;color:var(--ink)}
+.cv-nav .k-btn{min-height:36px;padding:4px 16px;border-radius:var(--k-r-ctl,12px);font-size:var(--fs-text);flex:0 1 auto;min-width:0}
+.cv-nav .k-btn-alt{background:var(--sel);color:var(--ink);box-shadow:none}
+.cv-nav .k-btn-alt:hover{box-shadow:none}
+.cv-nav .k-btn-pri{box-shadow:none}
+.cv-pos{flex:1 1 0;min-width:0;margin:0;text-align:center;color:var(--ink2)}
+.cv-nav .cv-spacer{min-width:72px}
+.cv-fm,.cv-nav.solo{display:none}
+
+/* ---------- Help: a panel on the right, the full height of the window ---------- */
+.cv-help{grid-column:3;min-width:0;min-height:0;overflow:hidden;background:var(--pane2);border-left:1px solid var(--hair);color:var(--ink)}
+.cv-frame:not([data-help="open"]) .cv-help{visibility:hidden;border-left-color:transparent;transition:visibility 0s 300ms}
+.cv-help-in{width:calc(var(--cv-hw) - 1px);height:100%;padding-right:env(safe-area-inset-right,0px)}
+.cv-helpd{display:flex;flex-direction:column;width:100%;height:100%;outline:none;font-size:var(--fs-text)}
+.cv-hh{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:var(--k-bar-h);padding:8px 8px 8px 16px;border-bottom:1px solid var(--hair);flex:none}
+.cv-hh h2{margin:0;font-size:1rem;font-weight:600}
+.cv-hh .k-btn{min-height:30px;border-radius:8px;padding:2px 8px;background:var(--sel);color:var(--ink);box-shadow:none}
+.cv-hb{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:12px 16px 16px}
+/* What Help holds is drawn flat, in the frame's own shapes. */
+.cv-hb .k-btn{border-radius:var(--k-r-ctl,12px);box-shadow:none}
+.cv-hb .k-list{box-shadow:none;border:1px solid var(--hair);border-radius:var(--k-r-panel,12px)}
+.cv-scrim{display:none}
+
+/* ---------- learning material: set for reading, larger than the frame round it ---------- */
+.cv-card{flex:1 0 auto;display:flex;flex-direction:column;width:100%;max-width:calc(var(--cv-col) + 64px);margin:0 auto;padding:40px 32px 0;min-width:0;outline:none}
+.cv-card>*{flex:none}
+.cv-card>.cv-gap{flex:1 0 56px}
+.cv-card>.cv-check{flex:1 0 auto}
+/* A screen with no Back and Next of its own (finished, carry on) ends with room under it. */
+.cv-card:not(:has(.cv-nav)){padding-bottom:48px}
+.cv-kick{font-size:.8125rem;font-weight:600;color:var(--ink2);margin:0 0 8px}
+.cv-h1{font-size:2.5rem;line-height:1.1;font-weight:600;letter-spacing:-.03em;margin:0;text-wrap:balance;overflow-wrap:anywhere;outline:none}
+.cv-lead{font-size:1.25rem;line-height:1.45;letter-spacing:-.01em;color:var(--ink);margin:16px 0 0;text-wrap:pretty}
+.cv-lead[data-page-lead]{padding-left:16px;border-left:3px solid var(--cv-course)}
+.cv-h2{font-size:1.25rem;font-weight:600;letter-spacing:-.02em;line-height:1.2;margin:0}
+.cv-p{font-size:1rem;line-height:1.62;color:var(--cv-body)}
+.cv-small{font-size:.875rem;color:var(--ink2);line-height:1.45}
+/* A small label saying what a thing is: a kind of media, a worked example, a quick question. */
+.cv-kind,.cv-tag{display:inline-flex;align-items:center;gap:8px;font-size:var(--fs-label);font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--ink2);line-height:1.3}
+/* A status the learner reads (evidence handed in, a session full or not attended): a plain sentence, never a label. */
+.cv-state{font-size:1rem;line-height:1.5;font-weight:600;color:var(--cv-body)}
+.cv-evacts .cv-state{flex-basis:100%}
+/* What a page holds is set at the reading size; each kind of block then sets its own. */
+.cv-body{margin-top:24px;display:grid;gap:16px;min-width:0;font-size:1rem;line-height:1.62;color:var(--cv-body)}
+.cv-body>*{min-width:0}
+.cv-text>*+*{margin-top:16px}
+.cv-text a,.cv-rule a{color:var(--acct)}
+.cv-body h2.cv-bh{font-size:1.25rem;font-weight:600;letter-spacing:-.02em;line-height:1.2;margin:20px 0 -8px;color:var(--ink)}
+.cv-body>h2.cv-bh:first-child{margin-top:0}
+.cv-missing{border-radius:12px;border:1px dashed var(--ink3);padding:12px 16px;font-size:1rem;color:var(--ink2)}
+
+/* ---------- one frame for every kind of media: a plate, then a line saying what it is and what you can do ---------- */
+.cv-media{margin:12px 0;min-width:0}
+.cv-plate{border-radius:var(--k-r-card,16px);background:var(--tile);border:1px solid var(--tedge);overflow:hidden}
+.cv-plate.v{background:#17171a;border-color:transparent}
+.cv-plate img{display:block;width:100%;height:auto;max-height:70vh;object-fit:contain}
+.cv-plate video{display:block;width:100%;max-height:70vh;aspect-ratio:16/9;background:#17171a}
+.cv-plate iframe{display:block;width:100%;border:0;background:#fff}
+.cv-plate.doc iframe{height:70vh;min-height:420px}
+.cv-plate.pack iframe{height:75vh;min-height:420px}
+.cv-plate-note{padding:20px;font-size:1rem;line-height:1.5;color:var(--cv-body)}
+.cv-mline{display:flex;align-items:center;gap:8px;padding:8px 4px 0;font-size:.8125rem;line-height:1.4;color:var(--ink2)}
+.cv-mline .cv-kind{white-space:nowrap;flex:none}
+.cv-capt{flex:1;min-width:0;overflow-wrap:anywhere}
+.cv-tbtn{display:inline-flex;align-items:center;justify-content:center;min-height:26px;padding:2px 8px;border-radius:8px;background:var(--sel);font-size:.75rem;font-weight:600;color:var(--ink);white-space:nowrap;flex:none;text-decoration:none;cursor:pointer}
+.cv-tbtn:hover{background:var(--ink4)}
+.cv-more{margin-top:8px;padding:12px 12px;border-radius:12px;background:var(--tile);font-size:.875rem;line-height:1.55;color:var(--ink2)}
+/* A document inside a page: one line on a plate, with the ways to open it and to download it. */
+.cv-docl{display:flex;align-items:center;gap:12px;margin:12px 0;padding:12px 12px;border-radius:var(--k-r-card,16px);background:var(--tile);border:1px solid var(--tedge);min-width:0}
+.cv-docpic{width:38px;height:46px;border-radius:8px;background:var(--pane);border:1px solid var(--hair);display:grid;place-items:center;color:var(--ink2);flex:none}
+.cv-docl>div{flex:1;min-width:0;font-size:1rem}
+.cv-docl b{display:block;font-weight:600;overflow-wrap:anywhere}
+.cv-docl small{display:block;font-size:.8125rem;color:var(--ink2);overflow-wrap:anywhere}
+/* Wider than the column where the pane has room; the whole pane for a course package. */
+@container cvpane (min-width:900px){.cv-media.wide,.cv-docl.wide,.cv-beside{margin-inline:-64px}}
+.cv-main .cv-docl.full{margin-inline:calc(50% - 50cqw + 16px)}
+/* Only inside the pane of a course's frame (a course, and a course under review): elsewhere it keeps to its column. */
+.cv-main .cv-media.full{width:100cqw;margin-inline:calc(50% - 50cqw)}
+.cv-main .cv-media.full .cv-plate{border-radius:0;border-inline:0}
+.cv-main .cv-media.full .cv-mline,.cv-main .cv-media.full .cv-more{margin-inline:16px}
+
+/* A picture beside the words it explains: side by side where the pane has room, above them otherwise. */
+.cv-beside{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:start}
+@container cvpane (min-width:900px){.cv-beside{grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:32px}.cv-beside .cv-media{margin:0}}
+/* Outside a course's own pane (the builder) the window's width decides. */
+@media (min-width:900px){.cv-beside:not(:is(.cv-main,.b-livepage,.rv-card) .cv-beside){grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:32px}.cv-beside:not(:is(.cv-main,.b-livepage,.rv-card) .cv-beside) .cv-media{margin:0}}
+
+/* The picture at full size, over the course. */
+.cv-viewer{position:fixed;inset:0;z-index:70;display:grid;grid-template-rows:auto minmax(0,1fr) auto;background:var(--pane);color:var(--ink);font-family:var(--font);font-size:var(--fs-text);animation:cv-rise 300ms var(--ease)}
+.cv-vh{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:var(--k-bar-h);padding:0 12px 0 16px;border-bottom:1px solid var(--hair);font-weight:600}
+.cv-vh h2{margin:0;font-size:inherit;font-weight:600}
+.cv-vb{display:grid;place-items:center;min-height:0;padding:24px}
+.cv-vb img{max-width:100%;max-height:100%;object-fit:contain}
+.cv-vc{margin:0;padding:12px 20px 20px;text-align:center;color:var(--ink2);font-size:.875rem}
+
+/* ---------- blocks ---------- */
+/* Steps: a tile for each. */
+.cv-checks{list-style:none;margin:8px 0;padding:0;display:grid;gap:8px}
+.cv-checks li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:baseline;padding:16px 16px;border-radius:var(--k-r-card,16px);background:var(--tile);border:1px solid var(--tedge)}
+.cv-num{font-size:.75rem;font-weight:600;letter-spacing:.04em;color:var(--ink2)}
+.cv-checks h3{font-size:1rem;font-weight:600;line-height:1.3;margin:0 0 4px}
+.cv-checks p{font-size:1rem;line-height:1.5;color:var(--cv-body);margin:0}
+/* A callout: a round mark, its kind in a small label, its words. */
+.cv-rule{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;margin:8px 0;padding:16px 16px;border-radius:var(--k-r-card,16px);border:1px solid var(--hair);font-size:1rem;line-height:1.55;color:var(--cv-body)}
+.cv-rule .cv-mk{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--sel);color:var(--ink)}
+.cv-rule.key .cv-mk{background:var(--cv-course);color:#fff}
+.cv-rule.fault{border-color:var(--ink2)}
+.cv-rule.fault .cv-mk{background:var(--ink);color:var(--pane)}
+.cv-rule .cv-kind{display:flex;margin-bottom:4px}
+.cv-rule b,.cv-rule strong{font-weight:600;color:var(--ink)}
+/* Worked example. */
+.cv-ex{margin:8px 0;border-radius:var(--k-r-card,16px);background:var(--tile);border:1px solid var(--tedge);padding:20px 20px}
+.cv-ex .cv-h2{margin-top:8px;font-size:1.25rem;line-height:1.3;letter-spacing:-.01em}
+.cv-exsteps{margin:12px 0 0;padding:0;list-style:none;display:grid;gap:8px}
+.cv-exsteps li{display:grid;grid-template-columns:26px minmax(0,1fr);gap:12px;font-size:1rem;line-height:1.5;color:var(--cv-body)}
+.cv-exn{width:26px;height:26px;border-radius:50%;background:var(--pane);border:1px solid var(--hair);color:var(--ink2);font-weight:600;font-size:.75rem;display:grid;place-items:center}
+.cv-exsteps li.key .cv-exn{background:var(--ink);border-color:var(--ink);color:var(--pane)}
+.cv-exsteps li.key>span:last-child{font-weight:600;color:var(--ink)}
+.cv-exout{margin-top:12px;padding-top:12px;border-top:1px solid var(--hair);font-size:1rem;line-height:1.5;color:var(--ink2)}
+/* A quick question inside a page, and the question from last time. */
+.cv-quick{margin:12px 0;padding:20px;border-radius:var(--k-r-card,16px);border:1px solid var(--hair)}
+.cv-quick h2,.cv-quick h3{margin:0}
+.cv-quick .cv-q{font-size:1.25rem;line-height:1.35;font-weight:600;letter-spacing:-.01em;margin:8px 0 12px;color:var(--ink)}
+.cv-wopts{display:flex;flex-direction:column;gap:8px}
+.cv-wopt{display:flex;align-items:center;gap:12px;width:100%;min-height:46px;padding:8px 12px;border-radius:var(--k-r-ctl,12px);border:1px solid var(--hair);font-size:1rem;line-height:1.35;color:var(--ink);text-align:left;cursor:pointer}
+.cv-wopt:hover{background:var(--sel)}
+.cv-wl{width:20px;height:20px;border-radius:50%;border:1.5px solid var(--ink2);display:grid;place-items:center;flex:none;font-size:.75rem;font-weight:600;line-height:1}
+.cv-wopt>span:nth-child(2){flex:1;min-width:0;overflow-wrap:anywhere}
+.cv-wopt.is-right,.cv-wopt.is-wrong{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+.cv-wopt.is-right .cv-wl,.cv-wopt.is-wrong .cv-wl{background:var(--ink);border-color:var(--ink);color:var(--pane)}
+.cv-wfb{margin-top:12px;font-size:1rem;line-height:1.5;color:var(--cv-body)}
+.cv-wfb:empty{display:none}
+.cv-wfb b{font-weight:600;color:var(--ink)}
+/* A block from an add-on, and the note in its place when the add-on is not available. */
+.cv-addon{min-width:0}
+.cv-addon-missing{font-size:1rem}
+
+/* ---------- the knowledge check ---------- */
+.cv-check{display:flex;flex-direction:column;min-width:0}
+.cv-check>*{flex:none}
+.cv-check>.cv-gap{flex:1 0 56px}
+.cv-qmeta{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:16px}
+.cv-qdots{display:flex;align-items:center;gap:4px}
+.cv-qd{width:8px;height:8px;border-radius:50%;background:var(--cv-todo)}
+.cv-qd.d{background:var(--ink)}
+.cv-qd.h{width:20px;border-radius:4px;background:var(--acc)}
+.cv-qn{font-size:.875rem;font-weight:600}
+.cv-check fieldset{border:0;margin:0;padding:0;min-width:0}
+.cv-check legend{padding:0;width:100%}
+.cv-q{font-size:1.25rem;font-weight:600;letter-spacing:-.02em;line-height:1.25;margin:8px 0 0}
+.cv-qtext{display:block;font-size:1.25rem;font-weight:600;line-height:1.4;letter-spacing:-.01em}
+.cv-qtext p{font-size:inherit;font-weight:inherit;line-height:inherit;color:var(--ink)}
+.cv-qimg{max-height:300px;border-radius:var(--k-r-card,16px);margin-top:12px}
+.cv-opts{display:grid;gap:8px;margin-top:16px}
+.cv-opt{position:relative;display:flex;align-items:center;gap:12px;min-height:52px;padding:8px 12px;border-radius:var(--k-r-ctl,12px);border:1px solid var(--hair);cursor:pointer;font-size:1rem;line-height:1.35}
+.cv-opt:hover{background:var(--sel)}
+.cv-opt input{position:absolute;opacity:0;width:1px;height:1px;margin:0}
+.cv-opt:has(input:focus-visible){outline:2.5px solid var(--focus);outline-offset:2px}
+.cv-let{width:26px;height:26px;border-radius:50%;border:1.5px solid var(--ink2);color:var(--ink);font-weight:600;font-size:.8125rem;display:grid;place-items:center;flex:none}
+.cv-ot{flex:1;min-width:0;overflow-wrap:anywhere}
+.cv-os{display:none;align-items:center;gap:4px;font-size:.8125rem;font-weight:600;white-space:nowrap;flex:none;color:var(--ink)}
+.cv-opt:has(input:checked),.cv-opts .cv-opt.is-wrong,.cv-opts .cv-opt.is-right,.cv-opts .cv-opt.is-shown{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+.cv-opt:has(input:checked) .cv-let,.cv-opts .cv-opt.is-right .cv-let,.cv-opts .cv-opt.is-shown .cv-let,.cv-opts .cv-opt.is-wrong .cv-let{background:var(--ink);border-color:var(--ink);color:var(--pane)}
+.cv-opt.is-wrong .cv-os.w,.cv-opt.is-right .cv-os.r,.cv-opt.is-shown .cv-os.r,.cv-wopt.is-wrong .cv-os.w,.cv-wopt.is-right .cv-os.r{display:flex}
+.cv-opt[aria-disabled="true"]{cursor:default}
+.cv-none{margin-top:12px;font-size:1rem;font-weight:600;color:var(--ink)}
+.cv-cact{display:flex;align-items:center;gap:12px;margin-top:20px;flex-wrap:wrap}
+.cv-cact .k-btn{min-height:36px;border-radius:var(--k-r-ctl,12px);padding:4px 16px}
+.cv-cact .k-btn-alt{background:var(--sel);color:var(--ink);box-shadow:none}
+.cv-cact .k-btn-pri,.cv-certact .k-btn-pri{box-shadow:none}
+/* One main button in the pane: where the bottom bar has it (Finish, after the exam), the result's own way
+   on is a quiet button beside it. */
+.cv-card:has(.cv-nav .k-btn-pri) .cv-result .cv-cact .k-btn-pri{background:var(--sel);color:var(--ink)}
+.cv-other{margin-top:16px}
+/* Explained feedback: a neutral tile with a tick or a cross and its heading. */
+.cv-fb{margin-top:16px}
+.cv-fbx{border-radius:var(--k-r-card,16px);padding:16px 16px;background:var(--tile);border:1px solid var(--tedge);animation:cv-rise 300ms var(--ease)}
+.cv-fbh{display:flex;align-items:center;gap:8px;font-size:1.25rem;font-weight:600;letter-spacing:-.01em;border-radius:8px;margin:0;outline:none}
+.cv-fbi{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;color:var(--pane);background:var(--ink);flex:none}
+.cv-fbx p{font-size:1rem;line-height:1.55;margin-top:8px;color:var(--cv-body)}
+.cv-fbx ul{margin:8px 0 0;padding:0;list-style:none;display:grid;gap:8px}
+.cv-fbx li{font-size:1rem;line-height:1.5;padding-left:16px;position:relative;color:var(--cv-body)}
+.cv-fbx li::before{content:"";position:absolute;left:3px;top:.62em;width:5px;height:5px;border-radius:50%;background:currentColor;opacity:.5}
+.cv-fbx li b{font-weight:600;color:var(--ink)}
+.cv-go{display:inline-flex;align-items:center;gap:8px;margin-top:12px;font-weight:600;font-size:1rem;color:var(--acct);border-radius:8px;min-height:24px;text-decoration:none}
+.cv-go:hover{text-decoration:underline}
+@keyframes cv-rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* ---------- carry on, or start again ---------- */
+.cv-rhead{display:flex;align-items:center;gap:16px}
+.cv-rhead .cv-ric{width:58px;height:58px;flex:none}
+.cv-rhead h1{font-size:1.75rem;font-weight:600;letter-spacing:-.025em;line-height:1.15;margin:0}
+.cv-rhead p{font-size:1rem;color:var(--ink2);margin-top:4px}
+.cv-choices{display:grid;gap:8px;margin-top:24px}
+.cv-choice{display:flex;align-items:center;gap:16px;width:100%;padding:16px 16px;border-radius:var(--k-r-card,16px);border:1px solid var(--hair);background:none;color:var(--ink);text-align:left;text-decoration:none;cursor:pointer}
+.cv-choice:hover{background:var(--sel)}
+/* The one main button of the screen. */
+.cv-choice.go{border-color:transparent;background:var(--accf);color:var(--accon);--tx2:var(--accon);--ink2:var(--accon)}
+.cv-choice.go:hover{background:var(--accf);filter:brightness(.94)}
+.cv-choice.go:focus-visible{outline-color:var(--focus);outline-offset:3px}
+.cv-cic{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;flex:none;background:var(--sel);color:var(--ink)}
+.cv-choice.go .cv-cic{background:rgba(255,255,255,.2);color:var(--accon)}
+.cv-ctx{flex:1;min-width:0}
+.cv-c1{display:block;font-size:1rem;font-weight:600;letter-spacing:-.01em;line-height:1.25}
+.cv-c2{display:block;font-size:1rem;margin-top:4px;color:var(--ink2)}
+.cv-choice.go .cv-c2,.cv-choice.go .cv-c3{font-weight:600}
+.cv-c3{display:flex;align-items:center;gap:12px;margin-top:8px;font-size:.8125rem;color:var(--ink2)}
+.cv-choice.go .cv-strip{width:200px}
+.cv-chev{flex:none;opacity:.85}
+.cv-choice-wrap{border-radius:var(--k-r-card,16px)}
+.cv-choice-wrap.open{background:var(--tile);box-shadow:inset 0 0 0 1px var(--tedge)}
+.cv-choice-wrap.open .cv-choice{border-color:var(--ink2)}
+.cv-confirm{padding:12px 16px 16px}
+.cv-keep{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.cv-keep div{border-radius:12px;background:var(--pane);border:1px solid var(--hair);padding:12px 12px}
+.cv-keep h3{display:flex;align-items:center;gap:8px;font-size:.875rem;font-weight:600;margin:0}
+.cv-keep h3 .cv-i{color:var(--ink2)}
+.cv-keep p{font-size:1rem;line-height:1.45;margin-top:4px;color:var(--cv-body)}
+.cv-confirm .cv-cact{margin-top:12px}
+.cv-warm{margin-top:24px;padding-top:20px;border-top:1px solid var(--hair)}
+.cv-warm h2{margin:0}
+.cv-warm .cv-quick{border:0;padding:0;margin:0}
+
+/* ---------- the end of a part ---------- */
+.cv-steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5rem,1fr));gap:8px;margin:20px 0 0;padding:0;list-style:none}
+.cv-step{border-radius:12px;padding:12px 12px 12px;background:var(--tile);border:1px solid var(--tedge);min-width:0}
+.cv-step .cv-sk{display:flex;align-items:center;gap:8px;font-size:.75rem;font-weight:600;color:var(--ink2)}
+.cv-step .cv-sn{font-size:1rem;font-weight:600;margin-top:4px;line-height:1.3;overflow-wrap:anywhere}
+.cv-step.n{background:none;border-color:var(--ink)}
+.cv-step.n .cv-sk{color:var(--acct)}
+.cv-sec{margin-top:24px}
+.cv-sec>h2{font-size:1.25rem;font-weight:600;letter-spacing:-.015em;margin:0}
+.cv-can{display:grid;gap:8px;margin:12px 0 0;padding:0;list-style:none}
+.cv-can li{display:flex;gap:12px;align-items:flex-start;font-size:1rem;line-height:1.4;color:var(--cv-body)}
+.cv-tick{width:24px;height:24px;border-radius:50%;background:var(--sel);color:var(--ink);display:grid;place-items:center;flex:none}
+.cv-box{margin-top:12px;border-radius:var(--k-r-card,16px);background:var(--tile);border:1px solid var(--tedge);padding:16px 16px}
+.cv-next{display:flex;gap:16px;align-items:flex-start}
+.cv-nn{width:44px;height:44px;border-radius:12px;background:var(--pane);border:1px solid var(--hair);color:var(--ink);font-weight:600;font-size:1.25rem;display:grid;place-items:center;flex:none}
+.cv-next h3{font-size:1rem;font-weight:600;margin:0}
+.cv-next ol{margin:8px 0 0;padding:0;list-style:none;display:grid;gap:4px}
+.cv-next li{font-size:1rem;color:var(--cv-body);display:flex;gap:8px}
+.cv-next li span{color:var(--ink2);min-width:18px}
+
+/* ---------- the exam's result ---------- */
+.cv-result .cv-h1{margin-top:8px}
+.cv-res{display:flex;align-items:center;gap:24px;margin-top:20px;padding:20px 20px;border-radius:var(--k-r-card,16px);background:var(--tile);border:1px solid var(--tedge)}
+.cv-score{font-size:2.5rem;font-weight:600;letter-spacing:-.04em;line-height:1;font-variant-numeric:tabular-nums}
+.cv-sdet{flex:1;min-width:0;font-size:1rem;line-height:1.5}
+.cv-sdet strong{font-weight:600}
+.cv-pass{display:inline-flex;align-items:center;gap:8px;min-height:28px;padding:0 12px 0 8px;border-radius:16px;background:var(--sel);color:var(--ink);font-weight:600;font-size:.875rem;margin-bottom:8px}
+/* Not passed: the one place in a course where red is used. */
+.cv-pass.no{background:color-mix(in srgb,var(--bad) 12%,transparent);color:var(--badt)}
+.cv-topics{margin:12px 0 0;padding:0;list-style:none;border-radius:var(--k-r-card,16px);border:1px solid var(--hair);overflow:hidden}
+.cv-topic{display:grid;grid-template-columns:minmax(0,1fr) auto 128px;gap:8px 16px;align-items:center;padding:12px 16px;position:relative}
+.cv-topic+.cv-topic{border-top:1px solid var(--hair)}
+.cv-topic h3{font-size:1rem;font-weight:600;line-height:1.3;margin:0}
+.cv-pips{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.cv-pips i{width:14px;height:14px;border-radius:4px;background:var(--ink)}
+.cv-pips i.n{background:none;box-shadow:inset 0 0 0 1.5px var(--ink2)}
+.cv-pips span{font-size:.875rem;font-weight:600;margin-left:8px;white-space:nowrap}
+.cv-verdict{display:flex;align-items:center;gap:8px;font-size:.875rem;font-weight:600;white-space:nowrap}
+.cv-verdict.good{color:var(--ink2)}
+.cv-verdict.revisit{color:var(--acct)}
+.cv-topic.weak{background:var(--tile)}
+.cv-revisit{grid-column:1/-1;display:grid;gap:8px;margin-top:4px}
+.cv-rv{display:flex;align-items:center;gap:12px;min-height:48px;padding:8px 12px;border-radius:var(--k-r-ctl,12px);background:var(--pane);border:1px solid var(--hair);color:var(--ink);text-decoration:none}
+.cv-rv:hover{background:var(--sel)}
+.cv-ri{width:30px;height:30px;border-radius:8px;background:var(--sel);color:var(--ink2);display:grid;place-items:center;flex:none}
+.cv-rt{flex:1;min-width:0}
+.cv-rv b{display:block;font-weight:600;font-size:1rem}
+.cv-rv small{display:block;font-size:.8125rem;color:var(--ink2)}
+.cv-rv>.cv-i:last-child{color:var(--ink2)}
+.cv-answers{margin:12px 0 0;padding:0;list-style:none;display:grid;gap:8px}
+.cv-answers li{border-radius:12px;border:1px solid var(--hair);padding:12px 12px;font-size:1rem;line-height:1.5}
+
+/* ---------- finished ---------- */
+.cv-done-head{display:flex;align-items:center;gap:16px}
+.cv-done-head .cv-dic{display:block;width:68px;height:68px;flex:none}
+.cv-certbox{margin-top:24px}
+.cv-cdl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0 0;padding-top:12px;border-top:.5px solid rgba(0,0,0,.12)}
+.cv-cdl dt{font-size:0.75rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#6e6e73}
+.cv-cdl dd{font-size:0.875rem;font-weight:600;margin:2px 0 0}
+.cv-example{position:absolute;right:14px;top:12px;font-size:0.75rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#8a4a06;background:#fff3e0;border-radius:8px;padding:4px 8px}
+.cv-certact{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;align-items:center}
+.cv-certact .k-btn{min-height:36px;border-radius:var(--k-r-ctl,12px);padding:4px 16px}
+.cv-certact .k-btn-alt{background:var(--sel);color:var(--ink);box-shadow:none}
+.cv-after{margin-top:12px;border-radius:var(--k-r-card,16px);border:1px solid var(--hair);overflow:hidden}
+.cv-arow{display:flex;align-items:flex-start;gap:12px;padding:16px 16px;position:relative}
+.cv-arow+.cv-arow{border-top:1px solid var(--hair)}
+.cv-ai{width:34px;height:34px;border-radius:var(--k-r-ctl,12px);background:var(--sel);color:var(--ink2);display:grid;place-items:center;flex:none}
+.cv-at{flex:1;min-width:0}
+.cv-at h3{font-size:1rem;font-weight:600;margin:0}
+.cv-at p{font-size:1rem;line-height:1.5;color:var(--cv-body);margin-top:2px}
+.cv-at .late{color:var(--badt);font-weight:600}
+/* The finished screen's certificate: the course home's certificate, larger. */
+.k-cert.cv-cert2{padding:24px 24px 24px 32px;gap:24px;align-items:stretch}
+.cv-cert2 .k-ce2{font-size:1.75rem}
+.cv-cert2 .k-ce3{font-size:1.25rem;font-weight:600;margin-top:2px}
+.cv-qr2{display:flex;flex-direction:column;justify-content:center}
+.cv-qr2 svg{width:92px;height:92px}
+.cv-qr2 b{display:block;white-space:nowrap;font-size:.8125rem;color:#1d1d1f;font-weight:600;letter-spacing:.04em;margin-top:2px}
+
+/* A course that cannot be opened here, or is offered: one column in the course's own ground. */
+.cv-notepage{padding:24px 0 48px}
+.cv-notepage .cv-card{flex:none;padding-bottom:0}
+
+/* ---------- the pane when it is narrow: a phone, or a computer with both panels open ---------- */
+@container cvpane (max-width:620px){
+  /* The title has the bar's first row and the path lies under it. */
+  .cv-bar{gap:4px;padding-bottom:8px}
+  .cv-where{flex:1}
+  .cv-sub{display:none}
+  .cv-path{position:absolute;left:16px;right:16px;bottom:5px;gap:4px}
+  .cv-pg{flex:1;gap:2px}
+  .cv-pg.cv-pt{flex:none}
+  .cv-pm,.cv-pm.h{flex:1 1 0;width:auto;height:3px}
+  .cv-pt .cv-pm{flex:none;width:5px;height:5px}
+  .cv-card{padding:24px 20px 0}
+  .cv-h1{font-size:1.75rem}
+  .cv-lead{font-size:1.25rem}
+  /* Media runs edge to edge. */
+  .cv-media{width:100cqw;margin-inline:calc(50% - 50cqw)}
+  .cv-plate{border-radius:0;border-inline:0}
+  .cv-mline,.cv-more{margin-inline:16px}
+  .cv-mline{flex-wrap:wrap;padding-inline:0}
+  .cv-docl,.cv-main .cv-docl.full{flex-wrap:wrap;width:100cqw;margin-inline:calc(50% - 50cqw);border-radius:0;border-inline:0;padding-inline:16px}
+  .cv-docl>div{flex-basis:calc(100% - 50px)}
+  .cv-capt{flex-basis:100%;order:3}
+  .cv-checks li{padding:12px;gap:12px}
+  .cv-ex,.cv-quick{padding:16px}
+  .cv-keep{grid-template-columns:minmax(0,1fr)}
+  .cv-res{gap:16px;padding:16px}
+  .cv-score{font-size:2.5rem}
+  .cv-topic{grid-template-columns:minmax(0,1fr) auto;padding:12px 16px}
+  .cv-topic .cv-pips{grid-column:1;grid-row:2}
+  .cv-topic .cv-verdict{grid-column:2;grid-row:1/3;align-self:center}
+  .cv-done-head{flex-direction:column;align-items:flex-start;gap:12px}
+  .k-cert.cv-cert2{flex-direction:column;padding:20px 16px;gap:16px}
+  .cv-cert2 .k-ce2{font-size:1.75rem}
+  .cv-qr2{flex-direction:row;align-items:center;gap:12px;text-align:left}
+  .cv-qr2 svg{width:76px;height:76px;margin:0}
+  .cv-certact .k-btn{flex:1}
+  .cv-choice{padding:12px;gap:12px;align-items:flex-start}
+  .cv-choice.go .cv-strip{width:100%}
+  .cv-c3{flex-direction:column;align-items:stretch;gap:8px}
+  .cv-chev{align-self:center}
+  .cv-opt{flex-wrap:wrap;row-gap:2px}
+  .cv-opt .cv-os{flex-basis:100%;padding-left:40px}
+  .cv-pos{font-size:.75rem}
+}
+
+/* ---------- tablets: Contents and Help slide over the page, which dims behind them ---------- */
+@media (max-width:1023px){
+  .cv-frame{grid-template-columns:minmax(0,1fr)}
+  .cv-main{grid-column:1}
+  .cv-toc,.cv-help{position:absolute;top:0;bottom:0;z-index:8;width:min(20rem,86%);border:0;box-shadow:0 0 60px rgba(0,0,0,.25);transition:transform 300ms var(--ease)}
+  .cv-toc-in,.cv-help-in{width:100%}
+  .cv-toc{left:0;transform:translateX(-104%)}
+  .cv-help{right:0;transform:translateX(104%)}
+  .cv-frame:not([data-contents="open"]) .cv-toc,.cv-frame:not([data-help="open"]) .cv-help{visibility:hidden;box-shadow:none;transition:transform 300ms var(--ease),visibility 0s 300ms}
+  .cv-frame[data-contents="open"] .cv-toc,.cv-frame[data-help="open"] .cv-help{transform:none}
+  .cv-scrim{display:block;position:absolute;inset:0;z-index:7;background:rgba(0,0,0,.3);opacity:0;pointer-events:none;transition:opacity 300ms}
+  .cv-frame[data-contents="open"] .cv-scrim,.cv-frame[data-help="open"] .cv-scrim{opacity:1;pointer-events:auto}
+  /* Everything to press is at least 44 pixels. */
+  .cv-ib{width:44px;height:44px}
+  .cv-tclose{display:grid}
+  .cv-out,.cv-leave{min-height:44px}
+  .cv-ti{min-height:44px}
+  .cv-tfoot .k-seg3 button{height:44px;min-width:44px}
+  .cv-nav .k-btn,.cv-cact .k-btn,.cv-certact .k-btn{min-height:44px;padding-inline:20px}
+  .cv-tbtn{min-height:44px;padding-inline:12px}
+  .cv-hh .k-btn{min-height:44px}
+  .cv-helpd .k-btn{min-height:44px}
+  .cv-helpd .k-qa summary{min-height:44px}
+  .cv-go{min-height:44px}
+  .cv-bar{padding-left:8px;padding-right:max(8px,env(safe-area-inset-right,0px))}
+}
+
+/* ---------- phones: the panels come up from the bottom, and the Contents button is at the bottom centre ---------- */
+@media (max-width:699px){
+  .cv-toc,.cv-help{top:auto;left:0;right:0;width:100%;height:80%;border-radius:20px 20px 0 0;transform:translateY(104%)}
+  .cv-toc{transform-origin:50% 100%;transform:translateY(104%) scale(.92)}
+  .cv-toc-in,.cv-help-in{position:relative;padding-top:12px;padding-bottom:env(safe-area-inset-bottom,0px)}
+  .cv-toc-in::before,.cv-help-in::before{content:"";position:absolute;top:6px;left:50%;width:36px;height:4px;margin-left:-16px;border-radius:4px;background:var(--ink4)}
+  .cv-btoc,.cv-nav .cv-pos{display:none}
+  .cv-where{padding-left:8px}
+  .cv-nav .cv-fm{display:inline-flex;gap:8px;border-radius:20px}
+  .cv-nav.solo{display:flex;justify-content:center}
+  .cv-nav .cv-spacer{min-width:0}
+  /* The end of a module has three buttons: Done for today and Contents on one row, the next lesson the width of the
+     bar beneath them, so no button's words break up on a narrow phone. The order on screen is the order read. */
+  .cv-nav.two{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+  .cv-nav.two .k-btn{white-space:nowrap;justify-content:center}
+  .cv-nav.two .k-btn-pri{grid-column:1/-1}
+  /* The end of a module says the lessons done and the time left above its buttons, as on a computer. */
+  .cv-nav.two .cv-endpos{display:block;grid-column:1/-1;grid-row:1;font-size:.8125rem}
+  /* A page's bar keeps each button's words on one line: "3 of 3", "Finish Module 2". */
+  .cv-nav .k-btn,.cv-nav .cv-fm span{white-space:nowrap}
+}
+@media (max-width:419px){
+  /* On the narrowest phones Back is its arrow alone (its name still says Back), so Finish Module 2 fits whole. */
+  .cv-nav .cv-bk{padding-inline:12px;min-width:44px;justify-content:center}
+  .cv-nav .cv-bk .cv-lbl{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+}
+
+/* ---------- fallbacks ---------- */
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  .cv-bar,.cv-nav{background:var(--pane)}
+}
+@media (prefers-contrast:more){
+  /* More contrast keeps the glass, with more of its own colour behind the words, clearer edges and darker marks. */
+  .cv-bar,.cv-nav{background:var(--glasst);border-color:var(--gbc)}
+  .cv-toc,.cv-help{border-color:var(--gbc)}
+  .cv-opt,.cv-wopt,.cv-rule,.cv-quick{border-color:var(--ink2)}
+  :root{--cv-todo:var(--ink2)}
+  .cv-pm:not(.d):not(.h){background:none;box-shadow:inset 0 0 0 1px var(--ink2)}
+}
+/* With reduced motion nothing in a course slides, fades or springs: its panels, its marks and its buttons. */
+@media (prefers-reduced-motion:reduce){
+  .cv-frame,.cv-frame *,.cv-viewer{transition:none!important;animation:none!important}
+}
+@media print{
+  .cv{position:static;overflow:visible}
+  .cv-frame{display:block;overflow:visible}
+  .cv-main{overflow:visible;container-type:normal}
+  .cv-toc,.cv-help,.cv-bar,.cv-nav,.cv-scrim{display:none}
+}
+
+/* ---------- progress as a strip of marks: the course home and the carry-on screen ---------- */
+.cv-strip{display:flex;align-items:center;gap:8px;width:236px;flex:none}
+.cv-grp{display:flex;align-items:center;gap:2px;min-width:0}
+.cv-seg{flex:1;height:5px;border-radius:4px;background:rgba(118,118,128,.3);transition:background-color 300ms var(--k-ease)}
+.cv-seg.d{background:var(--acc)}
+.cv-seg.h{height:9px;background:var(--acc);box-shadow:0 0 0 2.5px var(--accs)}
+.cv-tseg{border-radius:4px}
+.cv-tseg.t{background:none;box-shadow:inset 0 0 0 1.5px rgba(118,118,128,.3);height:7px}
+.cv-choice.go .cv-seg{background:rgba(255,255,255,.32)}
+.cv-choice.go .cv-seg.d,.cv-choice.go .cv-seg.h{background:var(--accon)}
+.cv-choice.go .cv-tseg.t{background:none;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.5)}
+@media (max-width:1023px){.cv-strip{width:170px}}
+@media (prefers-contrast:more){.cv-seg{background:rgba(60,60,67,.55)}html[data-theme="dark"] .cv-seg{background:rgba(200,200,210,.55)}}
+
+/* ---------- the course home: additions (docs/features/course-view.md, section 2) ---------- */
+.cv-cont{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;line-height:1.2;height:auto!important;min-height:62px;padding:8px 16px!important}
+.cv-cont b{font-weight:600;font-size:16px}
+.cv-cont small{font-size:14px;font-weight:600}
+.k-chgo .cv-strip{width:220px;max-width:100%}
+.cv-again{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;margin-top:4px;padding:0 12px;border-radius:20px;color:var(--acct);font-weight:600;font-size:14px;text-decoration:none}
+.cv-again:hover{background:var(--fill)}
+.cv-why{padding:0 16px 4px;font-size:14px;color:var(--tx2g);line-height:1.5;max-width:780px;margin:0}
+.cv-ns{font-size:13px;color:var(--tx2);flex:none}
+.cv-n2b{font-weight:600;color:var(--acct)}
+.cv-hold{margin-top:12px}
+@media (min-width:1024px){.k-outs.cv-outs{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:24px}}
+.cv-chp{display:flex;flex-direction:column;align-items:center;gap:8px}
+.cv-chp .cv-strip{width:220px;max-width:100%}
+.k-chgo .cv-again{align-self:center}
+.k-cfact dd{overflow-wrap:anywhere}
+@media (max-width:699px){
+  .cv-chp .cv-strip{width:100%;max-width:300px}
+  .cv-why{padding:0 2px 8px;font-size:16px}
+}
+
+/* The switch to the audio-described version of a video (WCAG 1.2.5), under the player. */
+.cv-audesc{margin-top:8px;min-height:32px}
+
+/* The kinds of item added with editing in pop-ups (decision 0074). */
+.cv-exstep{display:block}
+.cv-exwhy{display:block;color:var(--ink2);font-size:1rem}
+.cv-audio{width:100%}
+.cv-endsay{margin:16px 0 20px;font-weight:600;color:var(--ink)}
+.cv-facts{display:grid;gap:8px;margin:0}
+.cv-facts>div{display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px}
+.cv-facts dt{font-weight:600}
+.cv-facts dd{margin:0}
+.cv-facts>div[data-live-bring]{grid-template-columns:minmax(0,1fr);gap:4px}
+.cv-transcript summary{cursor:pointer;font-weight:600;min-height:24px}
+
+/* Evidence tasks and live sessions for learners (decision 0077): the files handed in, the form, and the actions. */
+.cv-evfiles{display:grid;gap:8px;margin:12px 0 0;padding:0;list-style:none}
+.cv-evfiles li{display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-height:44px;overflow-wrap:anywhere}
+.cv-evform{display:grid;gap:8px;margin-top:16px}
+.cv-evlabel{font-weight:600;margin-top:8px}
+.cv-evacts{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:12px}
+.cv-evacts .k-btn{min-height:44px}
+/* A main button that is a link (Ask for help beside a full session) keeps the button's own colours, not a link's. */
+.cv-text a.k-btn-pri{color:var(--accon)}
+.cv-body h3.cv-bh3{font-size:1rem;font-weight:600;letter-spacing:-.01em;line-height:1.3;margin:16px 0 -8px;color:var(--ink)}
+.cv-table{overflow-x:auto;border-radius:12px;border:1px solid var(--hair);background:var(--card)}
+.cv-table:focus-visible{outline:2px solid var(--acct);outline-offset:2px}
+.cv-table table{width:100%;border-collapse:collapse;font-size:1rem}
+.cv-table caption{caption-side:top;text-align:left;font-weight:600;padding:8px 12px 4px;color:var(--ink)}
+.cv-table :is(th,td){text-align:left;vertical-align:top;padding:8px 12px;border-top:1px solid var(--hair);min-width:8em}
+.cv-table th{font-weight:600;color:var(--ink);background:var(--tile)}
+.cv-tsw{width:10px;height:10px;margin-right:8px;vertical-align:baseline}
+
+/* After a lesson (the agreed learner design): done, what it taught, how the learner is doing, and what is next. */
+/* Its buttons keep the page's side gutter on a phone. */
+.cv-ld{display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px;padding:32px max(16px,env(safe-area-inset-right,0px)) 32px max(16px,env(safe-area-inset-left,0px))}
+.cv-ldtick{display:inline-flex;align-items:center;justify-content:center;width:72px;height:72px;border-radius:999px;background:var(--cv-done, #1b6e37);color:#fff}
+/* A lesson still waiting on staff: no green tick. */
+.cv-ldtick.cv-ldwait{background:var(--sel);color:var(--ink)}
+.cv-ldp{margin:0;max-width:36rem;color:var(--ink2);font-size:var(--fs-text)}
+.cv-ldst{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin:8px 0 0}
+.cv-ldst div{display:flex;flex-direction:column-reverse;align-items:center;min-width:96px;padding:12px;border-radius:12px;background:var(--tile)}
+.cv-ldst dt{font-size:var(--fs-label);color:var(--ink2)}
+.cv-ldst dd{margin:0;font-size:1.25rem;font-weight:600}
+.cv-ldst dd.cv-ldsm{font-size:var(--fs-label);font-weight:600;max-width:14rem}
+.cv-ldgo{display:flex;flex-direction:column;align-items:stretch;gap:8px;width:100%;max-width:28rem;margin-top:8px}

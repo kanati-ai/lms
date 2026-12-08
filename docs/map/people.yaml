@@ -1,0 +1,39 @@
+# People. The documentation map (docs/features/documentation.md): this feature's pages at each level.
+id: people
+name: People
+area: people
+integrations: false
+summary: "The People list, adding and changing people, bulk actions, welcome emails and viewing the site as a learner."
+roadmap: [24, 91, 93]
+code:
+  - app/routes/admin/people.tsx
+  - app/routes/admin/people-export.ts
+  - app/server/people-admin.server.ts
+  - app/server/people.server.ts
+  - app/server/members.server.ts
+  - app/server/view-as.server.ts
+  - app/server/selection.server.ts
+  - app/components/admin-list.tsx
+  - app/components/list-parts.tsx
+  - app/lib/list-selection.ts
+  - app/server/accounts.server.ts
+  - app/components/deletion-notice.tsx
+  - app/config/next.ts
+screens:
+  - { path: /admin/people, guides: [ADM-PEO-HT-01, ADM-PEO-HT-02, ADM-PEO-HT-04, ADM-PEO-HT-05] }
+levels:
+  learners: not-applicable
+  staff: not-applicable
+  admins:
+    pages:
+      - { guide: ADM-PEO-HT-01, published: [in-app, help-site] }
+      - { guide: ADM-PEO-HT-04, published: [in-app, help-site] }
+      - { guide: ADM-PEO-HT-05, published: [in-app, help-site] }
+      - { guide: ADM-PEO-HT-06, published: [in-app, help-site] }
+  it: not-applicable
+  integrators: not-applicable
+  contributors:
+    pages:
+      - { doc: docs/features/people-list.md, published: [github] }
+      - { doc: docs/features/people-and-groups-lists.md, published: [github] }
+      - { doc: "docs/features/admin-completion.md#1-view-as-learner", published: [github] }

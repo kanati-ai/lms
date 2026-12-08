@@ -1,0 +1,53 @@
+{
+  "id": "LRN-REC-HT-01",
+  "title": "Download a certificate or your record",
+  "sub": "Kanati LMS · Learners · Record",
+  "version": 2,
+  "history": [
+    {
+      "version": 1,
+      "date": "2026-11-22",
+      "note": "First version, written for a first-time viewer."
+    },
+    {
+      "version": 2,
+      "date": "2026-11-26",
+      "note": "Recorded again on the new look; captions move to the top when they would cover what is outlined; room under Need help? at the end."
+    }
+  ],
+  "lines": [
+    [
+      "01-opening",
+      "In this video you'll download a certificate, or your whole learning record, to keep or to show your employer."
+    ],
+    [
+      "02-where",
+      "Your record is under “Record” in the menu, where everything you've completed and earned is kept. Select “Record”."
+    ],
+    [
+      "03-summary",
+      "The top shows how many courses you've completed, how many certificates you have, and your C-P-D hours."
+    ],
+    [
+      "04-certificate",
+      "Each completed course has its certificate beside it. Select “Certificate” to download it."
+    ],
+    [
+      "05-genuine",
+      "Every certificate has its own number and a Q-R code, so anyone can check it's genuine online, without signing in."
+    ],
+    [
+      "06-everything",
+      "To keep everything, go to “Take it with you”, and choose a P-D-F or a spreadsheet. It includes courses you've started, and your exam results."
+    ],
+    [
+      "07-safe",
+      "Downloading doesn't change anything. Your administrators and your group's managers can see your record too."
+    ],
+    ["08-name", "A certificate keeps the name it was issued with, even if you change your name later."],
+    [
+      "signoff",
+      "For more information and support on this topic, click “Need help?” at the bottom of the screen."
+    ]
+  ]
+}

@@ -1,0 +1,45 @@
+# Evidence, live sessions and branching scenarios. The documentation map (docs/features/documentation.md): this feature's pages at each level.
+id: evidence-and-sessions
+name: Evidence, live sessions and branching scenarios
+area: learning
+integrations: false
+summary: "Learners hand in evidence that is marked, book live sessions whose attendance is recorded, and take scenarios that branch."
+roadmap: []
+code:
+  - app/routes/learn/evidence-api.ts
+  - app/routes/learn/session-api.ts
+  - app/routes/evidence-file.ts
+  - app/routes/admin/evidence.tsx
+  - app/routes/admin/evidence-mark.tsx
+  - app/routes/admin/sessions.tsx
+  - app/routes/admin/session.tsx
+  - app/server/evidence.server.ts
+  - app/server/live-sessions.server.ts
+  - app/config/live.ts
+  - app/config/scenario.ts
+  - app/config/done-rule.ts
+  - app/config/evidence.ts
+  - app/config/file-kind.ts
+  - app/config/progress.ts
+  - app/server/upload-quota.ts
+screens:
+  - { path: /admin/evidence, guides: [ADM-CRS-EX-04] }
+  - { path: "/admin/evidence/:submissionId", guides: [ADM-CRS-EX-04] }
+  - { path: /admin/sessions, guides: [ADM-CRS-EX-04] }
+  - { path: "/admin/sessions/:courseId/:itemId", guides: [ADM-CRS-EX-04] }
+levels:
+  learners:
+    pages:
+      - { guide: LRN-LRN-QA-04, published: [in-app, help-site] }
+  staff: not-applicable
+  admins:
+    pages:
+      - { guide: ADM-CRS-EX-04, published: [in-app, help-site] }
+  it: not-applicable
+  integrators: not-applicable
+  contributors:
+    pages:
+      - {
+          doc: "docs/features/course-view.md#13-evidence-live-sessions-and-branching-scenarios",
+          published: [github],
+        }

@@ -1,0 +1,23 @@
+# Sending add-ons in. The documentation map (docs/features/documentation.md): this feature's pages at each level.
+id: sending-add-ons-in
+name: Sending add-ons in
+area: addons
+integrations: false
+summary: "Anyone can make an add-on or skin and send it to the catalogue, where it is checked and reviewed before it reaches a site."
+roadmap: []
+code:
+  - app/server/addon-sent-in.ts
+  - app/server/addon-check.ts
+  - "scripts/addon-retest/**"
+screens: []
+levels:
+  learners: not-applicable
+  staff: not-applicable
+  admins: not-applicable
+  it: not-applicable
+  integrators:
+    pages:
+      - { doc: docs/add-ons/contributing.md, published: [github] }
+  contributors:
+    pages:
+      - { doc: docs/features/sending-add-ons-in.md, published: [github] }

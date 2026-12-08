@@ -1,0 +1,41 @@
+{
+  "extends": "./tsconfig.json",
+  "include": [
+    ".react-router/types/**/*",
+    "app/**/*",
+    "server/**/*",
+    "tests/**/*",
+    "vitest.config.ts",
+    "scripts/install-plan.ts",
+    "scripts/audit-production.ts",
+    "scripts/sbom.ts",
+    "scripts/third-party-notices.ts",
+    "scripts/planetscale.ts",
+    "scripts/dns-records.ts",
+    "scripts/installer-bundle.ts",
+    "scripts/addons-plugin.ts",
+    "scripts/hints-plugin.ts",
+    "scripts/static-headers-plugin.ts",
+    "scripts/addon-retest/**/*",
+    "scripts/docs/**/*"
+  ],
+  "compilerOptions": {
+    "composite": true,
+    "strict": true,
+    "lib": ["DOM", "DOM.Iterable", "ES2022"],
+    "types": ["vite/client", "node"],
+    "target": "ES2022",
+    "module": "ES2022",
+    "moduleResolution": "bundler",
+    "jsx": "react-jsx",
+    "rootDirs": [".", "./.react-router/types"],
+    "paths": {
+      "~/*": ["./app/*"],
+      "kanati-lms/add-on": ["./app/config/addon-interface.ts"],
+      "kanati-lms/screens": ["./app/components/kanati.tsx"]
+    },
+    "allowImportingTsExtensions": true,
+    "esModuleInterop": true,
+    "resolveJsonModule": true
+  }
+}

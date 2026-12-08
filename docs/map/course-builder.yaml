@@ -1,0 +1,100 @@
+# The course builder. The documentation map (docs/features/documentation.md): this feature's pages at each level.
+id: course-builder
+name: The course builder
+area: courses
+integrations: false
+summary: "Every course is built in one staged workflow, from the brief to publishing, with a preview as learners see it."
+roadmap: [15, 16, 17, 78, 80, 147, 159]
+code:
+  - app/routes/admin/course.tsx
+  - app/routes/admin/course-start.tsx
+  - app/routes/admin/course-build.tsx
+  - app/routes/admin/course-save.ts
+  - app/routes/admin/course-upload.ts
+  - app/routes/admin/course-schemes.ts
+  - app/routes/admin/course-questions.ts
+  - app/config/markup.ts
+  - app/config/icon-upload.ts
+  - app/routes/admin/course-preview.tsx
+  - "app/components/builder/**"
+  - app/server/course-builder.server.ts
+  - app/server/course-preview.server.ts
+  - app/config/course-stages.ts
+  - app/config/course-size.ts
+  - app/config/course-preview.ts
+  - app/config/outcome-map.ts
+  - app/builder.css
+  - app/components/course-art.tsx
+  - app/components/course-player.tsx
+  - app/components/course-text.tsx
+  - app/components/link-pop.tsx
+  - app/components/outcome-map.tsx
+  - app/components/picture-box.ts
+  - app/components/role-menu.tsx
+  - app/components/role-tour.tsx
+  - app/components/rule-editor.tsx
+  - app/config/builder-way.ts
+  - app/config/certificate-expiry.ts
+  - app/config/claude-link.ts
+  - app/config/course-coach.ts
+  - app/config/course-compare.ts
+  - app/config/course-look.ts
+  - app/config/course-schemes.ts
+  - app/config/course-settings.ts
+  - app/config/course-storage.ts
+  - app/config/course-wording.ts
+  - app/config/done-rule.ts
+  - app/config/find-replace.ts
+  - app/config/number-field.ts
+  - app/config/picture-rules.ts
+  - app/config/progress.ts
+  - app/config/role-tours.ts
+  - app/config/text-colour.ts
+  - app/config/when.ts
+  - app/lib/page-titles.ts
+  - app/server/course-icons.server.ts
+  - app/server/course-storage.server.ts
+  - app/server/upload-quota.ts
+screens:
+  - {
+      path: "/admin/courses/:courseId",
+      guides:
+        [
+          ADM-CRS-EX-01,
+          ADM-RVW-HT-01,
+          ADM-RVW-EX-02,
+          ADM-EXM-HT-01,
+          ADM-CRS-HT-06,
+          ADM-CRS-HT-01,
+          ADM-RPT-HT-02,
+        ],
+    }
+  - { path: /admin/courses/new, guides: [ADM-CRS-HT-02, ADM-CRS-HT-03, ADM-CRS-EX-01, ADM-CRS-EX-02] }
+  - { path: "/admin/courses/:courseId/build", guides: [ADM-CRS-EX-02] }
+  - {
+      path: "/admin/courses/:courseId/preview",
+      none: "An older address that only forwards to the learner's preview of the course; it has no page of its own.",
+    }
+levels:
+  learners: not-applicable
+  staff:
+    pages:
+      - { guide: AUT-CRS-HT-01, published: [in-app, help-site] }
+      - { guide: AUT-CRS-HT-02, published: [in-app, help-site] }
+      - { guide: AUT-CRS-HT-03, published: [in-app, help-site] }
+      - { guide: AUT-CRS-HT-04, published: [in-app, help-site] }
+      - { guide: AUT-CRS-HT-08, published: [in-app, help-site] }
+      - { guide: AUT-CRS-HT-09, published: [in-app, help-site] }
+      - { guide: AUT-CRS-HT-10, published: [in-app, help-site] }
+      - { guide: AUT-CRS-HT-11, published: [in-app, help-site] }
+  admins:
+    pages:
+      - { guide: ADM-CRS-EX-01, published: [in-app, help-site] }
+      - { guide: ADM-CRS-HT-02, published: [in-app, help-site] }
+      - { guide: ADM-CRS-HT-06, published: [in-app, help-site] }
+      - { guide: ADM-CRS-EX-02, published: [in-app, help-site] }
+  it: not-applicable
+  integrators: not-applicable
+  contributors:
+    pages:
+      - { doc: docs/features/course-builder.md, published: [github] }

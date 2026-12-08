@@ -1,0 +1,49 @@
+# Sign-in and sessions. The documentation map (docs/features/documentation.md): this feature's pages at each level.
+id: sign-in
+name: Sign-in and sessions
+area: sign-in
+integrations: false
+summary: People sign in with a link emailed to them; administrators choose how long sessions last and who may get a link.
+roadmap: [2, 49, 154]
+code:
+  - app/routes/home.tsx
+  - app/routes/sign-in.tsx
+  - app/routes/api.auth.ts
+  - app/routes/welcome.tsx
+  - app/routes/admin/sign-in.tsx
+  - app/server/auth.ts
+  - app/server/auth-paths.ts
+  - app/server/sign-in.server.ts
+  - app/server/session.server.ts
+  - app/server/devices.server.ts
+  - app/server/welcome.server.ts
+  - app/server/totp.ts
+  - app/components/course-text.tsx
+  - app/components/field-input.tsx
+  - app/components/link-pop.tsx
+  - app/config/device.ts
+  - app/config/next.ts
+  - app/server/signing-keys.server.ts
+  - app/server/test-sign-ins.ts
+  - public/brand/kanati-mark-ink.svg
+  - public/brand/kanati-mark-paper.svg
+screens:
+  - { path: /admin/sign-in, guides: [ADM-SEC-RF-01, ADM-SEC-HT-02, ADM-SEC-HT-03, ADM-SEC-HT-04] }
+levels:
+  learners:
+    pages:
+      - { guide: LRN-STA-QA-01, published: [in-app, help-site] }
+      - { guide: LRN-STA-HT-01, published: [in-app, help-site] }
+  staff: not-applicable
+  admins:
+    pages:
+      - { guide: ADM-SEC-RF-01, published: [in-app, help-site] }
+      - { guide: ADM-SEC-HT-02, published: [in-app, help-site] }
+      - { guide: ADM-SEC-HT-03, published: [in-app, help-site] }
+  it: not-applicable
+  integrators: not-applicable
+  contributors:
+    pages:
+      - { doc: docs/features/sign-in-and-sessions.md, published: [github] }
+      - { doc: "docs/features/learner-journey.md#1-one-welcome-screen-at-first-sign-in", published: [github] }
+      - { doc: "docs/features/learner-journey.md#3-waiting-for-the-sign-in-email", published: [github] }

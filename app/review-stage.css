@@ -1,0 +1,118 @@
+/*
+ * The course builder's Review stage (decision 0075): the rounds, the site's rule, the reviewers' cards with their
+ * comments as conversations, the questions tray and the "are you sure" boxes. Drawn with the builder's own tokens, so
+ * light and dark follow the builder.
+ */
+
+.rs-tl{list-style:none;margin:0;padding:4px 0 0;display:flex;flex-direction:column;gap:2px}
+.rs-tlr{position:relative;padding:8px 0 8px 20px;font-size:var(--fs-text);color:var(--ink)}
+.rs-tlr::before{content:"";position:absolute;left:5px;top:13px;width:9px;height:9px;border-radius:50%;background:var(--ink3)}
+.rs-tlr:not(:last-child)::after{content:"";position:absolute;left:9px;top:24px;bottom:-6px;width:1px;background:var(--hair)}
+.rs-tlr.cur::before{background:var(--acc);box-shadow:0 0 0 3px var(--accs)}
+.rs-tlr.next{color:var(--ink2)}
+.rs-tlr.next::before{background:transparent;border:1px solid var(--ink3)}
+.rs-tlr>b{display:block;font-weight:600}
+.rs-tlr>span{display:block;color:var(--ink2);font-size:.8125rem}
+.rs-strip{list-style:none;display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 0;padding:0}
+.rs-strip li{min-height:28px;display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;border:1px solid var(--hair);font-size:var(--fs-label);color:var(--ink2)}
+.rs-strip li.on{color:var(--ink);border-color:var(--ink3)}
+.rs-strip li.now{background:var(--ink);color:var(--pane);border-color:var(--ink);font-weight:600}
+.rs-rules{margin:8px 0 0;padding:0 0 0 16px;display:flex;flex-direction:column;gap:4px;font-size:var(--fs-text);color:var(--ink2)}
+
+.rs-rule{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px;border-radius:12px;background:var(--tile)}
+.rs-rule .b-t{flex:1;min-width:14rem;display:flex;flex-direction:column;gap:2px;font-size:var(--fs-text)}
+.rs-choices{list-style:none;margin:8px 0;padding:0;display:flex;flex-direction:column;gap:8px}
+.rs-choices li{display:flex;gap:8px;align-items:flex-start;padding:8px;border:1px solid var(--hair);border-radius:12px}
+.rs-choices li[aria-current]{border-color:var(--ink)}
+.rs-choices li>span{display:flex;flex-direction:column;gap:2px}
+.rs-choices small{color:var(--ink2);font-size:.8125rem}
+.rs-dot{width:16px;height:16px;flex:none;border-radius:50%;border:1px solid var(--ink3)}
+
+.rs-approver{display:flex;flex-direction:column;gap:4px;margin-bottom:12px}
+.rs-inline{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.rs-inline .k-field{max-width:20rem}
+
+.rs-claude{border-left:3px solid var(--acc);padding-left:12px}
+
+.rs-rvc{display:block;padding:12px 0;border-top:1px solid var(--hair2)}
+/* The builder's reviewer card is a block across the whole width, its comments under its heading line. */
+.rs-rvc.b-rev{display:block;min-height:0;padding:12px 0}
+.rs-rvc.gone{opacity:.7}
+.rs-rvh{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.rs-rvh .b-t{flex:1;min-width:10rem;display:flex;flex-direction:column;gap:2px}
+.rs-prog{width:96px;height:6px;border-radius:999px;background:var(--sel);overflow:hidden;flex:none}
+.rs-prog i{display:block;height:100%;background:var(--ink)}
+.rs-acts{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto}
+.rs-threads{list-style:none;margin:8px 0 0;padding:0 0 0 40px;display:flex;flex-direction:column;gap:8px}
+.rs-thr{padding:8px;border:1px solid var(--hair);border-radius:12px;display:flex;flex-direction:column;gap:8px;font-size:var(--fs-text)}
+.rs-thr.done{color:var(--ink2)}
+.rs-thh{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.rs-conv{display:flex;flex-direction:column;gap:4px}
+.rs-line{margin:0;padding:8px 8px;border-radius:8px;background:var(--sel)}
+.rs-line.me{margin-left:16px;background:var(--tile);border:1px solid var(--hair)}
+.rs-st{display:flex;gap:4px 12px;flex-wrap:wrap;align-items:center;margin:0}
+.rs-lnk{min-height:44px;display:inline-flex;align-items:center;background:none;border:0;padding:0;cursor:pointer;font:inherit;color:var(--acct);text-decoration:underline}
+.rs-ask{display:flex;flex-direction:column;gap:4px}
+
+.rs-tray{margin:8px 0;padding:8px 12px;border:1px solid var(--ink);border-radius:12px;background:var(--tile);display:flex;flex-direction:column;gap:8px}
+.rs-trayrow{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.rs-trayrow .b-t{flex:1;min-width:12rem;display:flex;flex-direction:column;gap:2px}
+
+.rs-sure{display:flex;flex-direction:column;gap:8px;font-size:0.875rem}
+.rs-sure select,.rs-sure textarea{width:100%}
+
+@media (max-width:699px){
+  .rs-threads{padding-left:0}
+  .rs-acts{margin-left:0}
+}
+
+/* The review screen's side of it: the whole course, the verdict, the reviewer's own Claude and their roles. */
+.rs-mode{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.rs-mode .k-seg a{min-height:44px;display:inline-flex;align-items:center;padding:0 12px;text-decoration:none;color:inherit}
+.rs-mode .k-seg a[aria-current]{font-weight:600}
+.rs-model{font-size:var(--fs-label);color:var(--ink2)}
+.rs-pagemode{margin:8px 0 0}
+.rs-home{display:flex;flex-direction:column;gap:8px}
+.rs-itemh{display:flex;align-items:center;gap:8px;justify-content:space-between}
+.rs-meta{color:var(--ink2);font-size:.875rem;margin:0}
+.rs-outs{margin:0;padding-left:20px}
+.rs-mods{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,18rem),1fr));gap:12px;margin-top:24px}
+.rs-mod{border:1px solid var(--hair);border-radius:12px;padding:12px;min-width:0}
+.rs-mod h2{display:flex;align-items:center;gap:8px;font-size:1rem;margin:0 0 8px}
+.rs-mod ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+.rs-num{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:8px;background:var(--ink);color:var(--pane);font-size:.75rem;font-weight:600;flex:none}
+.rs-it{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:4px 0;border-top:1px solid var(--hair2)}
+.rs-itt{flex:1;min-width:8rem;display:flex;flex-direction:column}
+.rs-itt small{color:var(--ink2)}
+.rs-verdict{margin:16px 0 0;padding:12px;border:1px solid var(--hair);border-radius:12px;display:flex;flex-direction:column;gap:8px}
+.rs-verdict h3,.rs-rcl h3{font-size:1rem;margin:0}
+.rs-verdict fieldset{border:0;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+.rs-opt{display:flex;align-items:center;gap:8px;min-height:44px}
+.rs-rcl{display:flex;flex-direction:column;gap:8px;padding:4px 0}
+.rs-rcl h4{font-size:0.875rem;margin:4px 0 0}
+.rs-private{padding:8px;border:1px solid var(--hair);border-left:3px solid var(--ink);border-radius:12px;font-size:.875rem}
+.rs-private p{margin:4px 0 0}
+.rs-drafts{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.rs-drafts li{padding:8px;border:1px solid var(--hair);border-radius:12px;display:flex;flex-direction:column;gap:8px;font-size:.875rem}
+.rs-drafts p{margin:0}
+.rs-tags{display:flex;gap:8px;flex-wrap:wrap}
+.rs-roles{display:flex;flex-direction:column;gap:4px;font-size:.8125rem;color:var(--ink2);margin:8px 0}
+.rs-roles .k-seg a{min-height:44px;display:inline-flex;align-items:center;padding:0 8px;text-decoration:none;color:inherit}
+.rs-roles .k-seg a[aria-current]{font-weight:600;color:var(--ink)}
+.rs-verdict .k-btn{min-height:44px}
+
+/* Reviewers as name tags (agreed design), with a box to find more by name. */
+.rs-tags{display:flex;flex-direction:column;gap:8px}
+.rs-tagl{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:0;padding:0}
+.rs-tagl:empty{display:none}
+.rs-tag{display:inline-flex;align-items:center;gap:4px;min-height:32px;padding:0 4px 0 12px;border-radius:999px;background:var(--sel);color:var(--ink);font-size:var(--fs-text);font-weight:600}
+.rs-tag button{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border:0;border-radius:999px;background:none;color:var(--ink2);cursor:pointer}
+.rs-tag button:hover{background:var(--tile);color:var(--ink)}
+.rs-offer{list-style:none;margin:0;padding:4px;border:1px solid var(--hair);border-radius:12px;background:var(--pane);max-height:240px;overflow:auto}
+.rs-opt{display:flex;align-items:baseline;gap:8px;width:100%;min-height:40px;padding:8px 12px;border:0;border-radius:8px;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.rs-opt:hover,.rs-opt:focus-visible{background:var(--sel)}
+.rs-notready{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+/* What is left to put right, on Review: closed until asked for. */
+.rs-left{margin:8px 0 16px}
+.rs-left>summary{display:inline-flex;align-items:center;min-height:32px;padding:0 12px;border-radius:8px;cursor:pointer;color:var(--ink);font-size:var(--fs-text);font-weight:600}
+.rs-left>summary:hover{background:var(--sel)}

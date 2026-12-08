@@ -1,0 +1,38 @@
+# Exams and knowledge checks. The documentation map (docs/features/documentation.md): this feature's pages at each level.
+id: exams
+name: Exams and knowledge checks
+area: exams
+integrations: false
+summary: "Knowledge checks and exams drawn from question banks, timed or not, with results by topic."
+roadmap: [19, 21, 22, 76]
+code:
+  - app/routes/learn/exam-api.ts
+  - app/server/exams.server.ts
+  - app/config/exam-engine.ts
+  - app/config/practice.ts
+  - app/server/practice.server.ts
+  - app/components/exam-view.tsx
+  - app/components/exam-live.tsx
+  - app/components/attempt-view.tsx
+  - app/components/check-view.tsx
+  - app/components/answer-view.tsx
+  - app/components/course-player.tsx
+  - app/components/course-text.tsx
+  - app/components/exam-confirm.tsx
+  - app/components/link-pop.tsx
+  - app/server/adjustment-notes.server.ts
+screens: []
+levels:
+  learners:
+    pages:
+      - { guide: LRN-EXM-QA-01, published: [in-app, help-site] }
+      - { guide: LRN-EXM-HT-01, published: [in-app, help-site] }
+  staff:
+    pages:
+      - { guide: AUT-EXM-HT-01, published: [in-app, help-site] }
+  admins: not-applicable
+  it: not-applicable
+  integrators: not-applicable
+  contributors:
+    pages:
+      - { doc: "docs/features/courses.md#knowledge-checks-and-exams-p1-unless-marked", published: [github] }

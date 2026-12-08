@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2400" height="1500" viewBox="0 0 2400 1500">
+  <title>A harbour at first light</title>
+  <!-- An abstract harbour at first light, drawn for the made-up Harbour Skills academy. -->
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#C9DCF2"/>
+      <stop offset="0.55" stop-color="#F3E2CF"/>
+      <stop offset="1" stop-color="#F7D9B5"/>
+    </linearGradient>
+    <linearGradient id="sea1" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5C86C2"/>
+      <stop offset="1" stop-color="#3D64A3"/>
+    </linearGradient>
+    <linearGradient id="sea2" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2E5491"/>
+      <stop offset="1" stop-color="#22457E"/>
+    </linearGradient>
+    <linearGradient id="sea3" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1E3A6E"/>
+      <stop offset="1" stop-color="#142A52"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#FFE9B8" stop-opacity="0.9"/>
+      <stop offset="1" stop-color="#FFE9B8" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="2400" height="1500" fill="url(#sky)"/>
+  <circle cx="1700" cy="640" r="420" fill="url(#glow)"/>
+  <circle cx="1700" cy="660" r="170" fill="#F4C76B"/>
+  <!-- Far headland -->
+  <path d="M1150 820 C1300 740 1420 720 1560 760 C1700 800 1820 760 1960 700 C2100 640 2260 650 2400 700 L2400 900 L1150 900 Z" fill="#A3B7D8"/>
+  <!-- Sails -->
+  <path d="M1420 860 L1420 600 L1290 860 Z" fill="#FFFFFF" opacity="0.95"/>
+  <path d="M1440 860 L1440 650 L1540 860 Z" fill="#E7EEF8" opacity="0.95"/>
+  <path d="M1960 880 L1960 700 L1870 880 Z" fill="#FFFFFF" opacity="0.85"/>
+  <!-- Sea, in bands -->
+  <path d="M0 880 C300 840 600 900 900 870 C1200 840 1500 900 1800 870 C2050 846 2250 870 2400 860 L2400 1500 L0 1500 Z" fill="url(#sea1)"/>
+  <path d="M0 1040 C350 990 650 1080 1000 1030 C1350 980 1650 1070 2000 1020 C2180 996 2300 1010 2400 1000 L2400 1500 L0 1500 Z" fill="url(#sea2)"/>
+  <path d="M0 1230 C400 1170 750 1280 1150 1220 C1550 1160 1900 1270 2400 1200 L2400 1500 L0 1500 Z" fill="url(#sea3)"/>
+  <!-- Light on the water -->
+  <g stroke="#FFE3A6" stroke-linecap="round" opacity="0.7">
+    <path d="M1560 920 L1840 920" stroke-width="10"/>
+    <path d="M1600 960 L1800 960" stroke-width="8"/>
+    <path d="M1630 1000 L1770 1000" stroke-width="7"/>
+    <path d="M1650 1090 L1750 1090" stroke-width="6" opacity="0.6"/>
+  </g>
+</svg>

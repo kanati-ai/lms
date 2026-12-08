@@ -1,0 +1,33 @@
+# Exam integrity. The documentation map (docs/features/documentation.md): this feature's pages at each level.
+id: exam-integrity
+name: Exam integrity
+area: exams
+integrations: false
+summary: "Fair exams without supervision: what an exam watches, what it allows, and the integrity report."
+roadmap: [151]
+code:
+  - app/routes/admin/report-integrity.tsx
+  - app/routes/manage/integrity.tsx
+  - app/server/integrity.server.ts
+  - app/config/integrity.ts
+  - app/components/integrity-report.tsx
+  - app/components/integrity-settings.tsx
+  - app/server/adjustment-notes.server.ts
+screens:
+  - { path: /admin/reports/integrity, guides: [ADM-EXM-EX-01, ADM-EXM-HT-01] }
+levels:
+  learners:
+    pages:
+      - { guide: LRN-EXM-QA-02, published: [in-app, help-site] }
+  staff:
+    pages:
+      - { guide: LED-EXM-EX-01, published: [in-app, help-site] }
+  admins:
+    pages:
+      - { guide: ADM-EXM-HT-01, published: [in-app, help-site] }
+      - { guide: ADM-EXM-EX-01, published: [in-app, help-site] }
+  it: not-applicable
+  integrators: not-applicable
+  contributors:
+    pages:
+      - { doc: docs/features/exam-integrity.md, published: [github] }

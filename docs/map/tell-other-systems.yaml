@@ -1,0 +1,38 @@
+# Tell other systems. The documentation map (docs/features/documentation.md): this feature's pages at each level.
+id: tell-other-systems
+name: Tell other systems
+area: tell-other-systems
+integrations: true
+summary: "The site tells other systems what happens, by signed webhooks sent from a queue."
+roadmap: [161]
+code:
+  - "app/integrations/webhooks/**"
+  - app/components/route-popup.tsx
+  - app/config/section-hash.ts
+screens:
+  - { path: /admin/integrations/webhooks, guides: [ADM-INT-EX-03, ADM-INT-HT-06] }
+  - { path: /admin/integrations/webhooks/new, guides: [ADM-INT-HT-06, ADM-INT-RF-03] }
+  - { path: "/admin/integrations/webhooks/:webhookId", guides: [ADM-INT-HT-06, ADM-INT-RF-03] }
+levels:
+  learners: not-applicable
+  staff: not-applicable
+  admins:
+    pages:
+      - { guide: ADM-INT-HT-06, published: [help-site] }
+      - { guide: ADM-INT-EX-03, published: [help-site] }
+      - { guide: ADM-INT-RF-03, published: [help-site] }
+  it: not-applicable
+  integrators:
+    pages:
+      - { api: enrolment.created, published: [api-reference, github] }
+      - { api: course.completed, published: [api-reference, github] }
+      - { api: course.passed, published: [api-reference, github] }
+      - { api: course.failed, published: [api-reference, github] }
+      - { api: certificate.issued, published: [api-reference, github] }
+      - { api: certificate.expiring, published: [api-reference, github] }
+      - { api: person.created, published: [api-reference, github] }
+      - { api: person.deleted, published: [api-reference, github] }
+      - { doc: docs/integrations/webhook-signatures.md, published: [github, help-site] }
+  contributors:
+    pages:
+      - { doc: docs/features/webhooks.md, published: [github] }

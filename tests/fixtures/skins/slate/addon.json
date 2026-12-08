@@ -1,0 +1,33 @@
+{
+  "id": "examples/slate",
+  "name": "Slate",
+  "version": "1.0.0",
+  "kind": "skin",
+  "summary": "Cool greys, square corners and solid panels.",
+  "author": {
+    "name": "Kanati examples"
+  },
+  "licence": "MIT",
+  "worksWith": ">=0.6.0",
+  "skin": {
+    "light": {
+      "ground": "#eef1f4",
+      "card": "#ffffff",
+      "ink": "#1c2530",
+      "muted": "#4f5b67",
+      "line": "#d5dbe1"
+    },
+    "dark": {
+      "ground": "#12171d",
+      "card": "#1b222a",
+      "ink": "#e8edf2",
+      "muted": "#a9b4bf",
+      "line": "#2c3642"
+    },
+    "panels": "solid",
+    "corners": "square",
+    "shadows": "flat",
+    "headings": "system",
+    "text": "system"
+  }
+}

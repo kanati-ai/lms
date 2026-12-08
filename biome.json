@@ -1,0 +1,79 @@
+{
+  "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
+  "files": {
+    "includes": [
+      "**",
+      "!build",
+      "!dist",
+      "!ci-results",
+      "!.react-router",
+      "!drizzle",
+      "!node_modules",
+      "!.wrangler",
+      "!.claude",
+      "!**/*.css",
+      "!**/*.md",
+      "!docs/testing/runs",
+      "!test-results",
+      "!tests-e2e/fixtures",
+      "!public/brand",
+      "!public/releases.json",
+      "!public/favicon.svg"
+    ]
+  },
+  "formatter": {
+    "indentStyle": "space",
+    "indentWidth": 2,
+    "lineWidth": 110
+  },
+  "linter": {
+    "enabled": true,
+    "rules": {
+      "recommended": true
+    }
+  },
+  "assist": {
+    "actions": {
+      "source": {
+        "organizeImports": "on"
+      }
+    }
+  },
+  "overrides": [
+    {
+      "includes": ["tests-e2e/**"],
+      "linter": {
+        "rules": {
+          "suspicious": {
+            "noPlaywrightForceOption": "error",
+            "noPlaywrightNetworkidle": "error",
+            "noPlaywrightPagePause": "error",
+            "noPlaywrightWaitForNavigation": "error",
+            "noPlaywrightWaitForTimeout": "error"
+          },
+          "style": {
+            "noPlaywrightElementHandle": "error",
+            "noPlaywrightEval": "error",
+            "noPlaywrightWaitForSelector": "error"
+          },
+          "correctness": {
+            "noPlaywrightMissingAwait": "error"
+          },
+          "complexity": {
+            "noPlaywrightUselessAwait": "error"
+          }
+        }
+      }
+    },
+    {
+      "includes": ["tests/**", "tests-e2e/**", "tests-live/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noNonNullAssertion": "off"
+          }
+        }
+      }
+    }
+  ]
+}

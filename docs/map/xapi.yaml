@@ -1,0 +1,38 @@
+# Learning records (xAPI and cmi5). The documentation map (docs/features/documentation.md): this feature's pages at each level.
+id: xapi
+name: Learning records (xAPI and cmi5)
+area: learning-records
+integrations: false
+summary: "A built-in xAPI record store, cmi5 and xAPI courses beside SCORM, and forwarding to the organisation's own store."
+roadmap: [74, 105]
+code:
+  - app/routes/xapi.ts
+  - app/routes/xapi-session.ts
+  - app/routes/admin/learning-records.tsx
+  - app/routes/admin/learning-records-file.ts
+  - app/routes/admin/xapi-connections.tsx
+  - app/routes/admin/course-xapi-launch.ts
+  - "app/server/xapi/**"
+  - app/config/xapi-records.ts
+  - app/components/setting-plain-row.tsx
+  - app/lib/key-dates.ts
+  - app/server/outgoing.ts
+screens:
+  - { path: /admin/learning-records, guides: [ADM-RPT-EX-01] }
+  - { path: /admin/xapi-connections, guides: [ADM-RPT-HT-03] }
+levels:
+  learners: not-applicable
+  staff:
+    pages:
+      - { guide: AUT-CRS-HT-13, published: [in-app, help-site] }
+  admins:
+    pages:
+      - { guide: ADM-RPT-HT-03, published: [in-app, help-site] }
+      - { guide: ADM-RPT-EX-01, published: [in-app, help-site] }
+  it: not-applicable
+  integrators:
+    pages:
+      - { doc: docs/integrators/xapi-record-store.md, published: [github, help-site] }
+  contributors:
+    pages:
+      - { doc: docs/features/xapi-and-cmi5.md, published: [github] }

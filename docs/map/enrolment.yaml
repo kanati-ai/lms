@@ -1,0 +1,33 @@
+# Enrolment. The documentation map (docs/features/documentation.md): this feature's pages at each level.
+id: enrolment
+name: Enrolment
+area: courses
+integrations: false
+summary: "Putting people and groups on a course, with due dates, and people who join a group later enrolled too."
+roadmap: [27, 59, 92]
+code:
+  - app/routes/admin/course-learners.tsx
+  - app/server/learning.server.ts
+  - app/components/learning.tsx
+  - app/components/live-say.tsx
+  - app/config/certificate-expiry.ts
+  - app/config/course-look.ts
+  - app/config/done-rule.ts
+  - app/config/progress.ts
+  - app/lib/examples.ts
+  - app/server/adjustment-notes.server.ts
+screens:
+  - { path: "/admin/courses/:courseId/learners", guides: [ADM-CRS-HT-01] }
+levels:
+  learners: not-applicable
+  staff:
+    pages:
+      - { guide: LED-CRS-HT-01, published: [in-app, help-site] }
+  admins:
+    pages:
+      - { guide: ADM-CRS-HT-01, published: [in-app, help-site] }
+  it: not-applicable
+  integrators: not-applicable
+  contributors:
+    pages:
+      - { doc: "docs/features/courses.md#enrolment-p1-unless-marked", published: [github] }

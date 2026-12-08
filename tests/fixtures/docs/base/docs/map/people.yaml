@@ -1,0 +1,31 @@
+id: people
+name: People
+area: people
+summary: The People list and adding people.
+roadmap: [1, 3]
+code:
+  - app/routes/home.tsx
+  - app/routes/layout.tsx
+  - app/routes/admin/people*
+  - app/routes/admin/index.tsx
+screens:
+  - { path: /admin, gap: An explainer on the dashboard. }
+  - { path: /admin/people, guides: [ADM-PEO-HT-01] }
+levels:
+  learners:
+    pages:
+      - { guide: LRN-STA-QA-01, published: [in-app, help-site] }
+  staff: not-applicable
+  admins:
+    pages:
+      - { guide: ADM-PEO-HT-01, published: [in-app, help-site] }
+    gap: Reference for People settings.
+  it:
+    pages:
+      - { doc: "docs/install.md#what-every-installation-needs", published: [github, help-site] }
+      - { website: /install/, published: [website] }
+  integrators: not-applicable
+  contributors:
+    pages:
+      - { doc: docs/features/people.md, published: [github] }
+      - { tests: A, published: [github] }

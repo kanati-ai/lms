@@ -1,0 +1,37 @@
+# SCORM packages. The documentation map (docs/features/documentation.md): this feature's pages at each level.
+id: scorm-packages
+name: SCORM packages
+area: courses
+integrations: false
+summary: "SCORM 1.2 and 2004 packages run from a separate content address, with their progress saved."
+roadmap: [18]
+code:
+  - app/routes/learn/scorm-api.ts
+  - app/routes/admin/course-scorm.ts
+  - app/server/scorm.server.ts
+  - app/config/scorm-package.ts
+  - app/config/scorm-runtime.ts
+  - app/components/scorm-player.tsx
+  - app/components/scorm-upload.ts
+  - app/server/content.server.ts
+  - app/lib/outside/xml.ts
+  - app/lib/outside/zip.ts
+  - app/server/upload-quota.ts
+screens: []
+levels:
+  learners: not-applicable
+  staff:
+    pages:
+      - { guide: AUT-CRS-HT-12, published: [in-app, help-site] }
+  admins: not-applicable
+  it:
+    pages:
+      - {
+          doc: "docs/install.md#a-nodejs-server-or-container-aws-azure-any-host",
+          published: [github, help-site],
+        }
+      - { doc: docs/it/content-address.md, published: [github, help-site] }
+  integrators: not-applicable
+  contributors:
+    pages:
+      - { doc: "docs/features/courses.md#scorm-packages-p1-unless-marked", published: [github] }

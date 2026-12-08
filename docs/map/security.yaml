@@ -1,0 +1,55 @@
+# Security. The documentation map (docs/features/documentation.md): this feature's pages at each level.
+id: security
+name: Security
+area: install
+integrations: false
+summary: "Security that does not depend on the host: secure defaults, encrypted secrets that can be changed, and the dependency check."
+roadmap: [52, 100]
+code:
+  - app/server/security.ts
+  - app/server/crypto.server.ts
+  - app/server/reencrypt.server.ts
+  - app/server/rate-limit.server.ts
+  - app/server/request-body.ts
+  - app/routes/search-words.ts
+  - app/routes/session-state.ts
+  - app/server/search-address.server.ts
+  - server/hardening.ts
+  - server/logging.ts
+  - app/server/log.ts
+  - app/server/security-events.ts
+  - app/server/security-alerts.server.ts
+  - app/config/security-alerts.ts
+  - app/routes/admin/security-alerts.tsx
+  - scripts/reencrypt-secrets.ts
+  - scripts/audit-production.ts
+  - scripts/check-secrets.sh
+  - server/database-account.ts
+  - server/database-pool.ts
+  - server/tls-probe.ts
+  - scripts/db-account.ts
+  - scripts/tls-check.ts
+  - scripts/dns-check.ts
+  - scripts/dns-records.ts
+  - app/config/next.ts
+  - app/server/copy-places.ts
+screens:
+  - { path: /admin/security-alerts, guides: [ADM-SEC-HT-08, ADM-SEC-EX-02] }
+levels:
+  learners: not-applicable
+  staff: not-applicable
+  admins:
+    pages:
+      - { guide: ADM-SEC-HT-08, published: [in-app, help-site] }
+      - { guide: ADM-SEC-EX-02, published: [in-app, help-site] }
+  it:
+    pages:
+      - { doc: "docs/install.md#changing-the-sites-secret", published: [github, help-site] }
+      - { website: /security/, published: [website] }
+      - { website: /procurement/, published: [website] }
+      - { doc: docs/it/security.md, published: [github, help-site] }
+      - { doc: "docs/install.md#the-sites-database-account", published: [github, help-site] }
+      - { doc: docs/it/hosting-checks.md, published: [github, help-site] }
+      - { doc: docs/it/logs-and-alerts.md, published: [github, help-site] }
+  integrators: not-applicable
+  contributors: not-applicable

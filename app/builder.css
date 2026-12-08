@@ -1,0 +1,1527 @@
+/* The course builder in the next-gen look (docs/features/course-builder.md, section 16; docs/features/next-gen-look.md).
+   A workspace of its own that fills the window: a top bar for the course, then three panes that meet edge to edge
+   and scroll inside themselves. The left pane says where you are in the stage, the middle one holds the work (a
+   form or a list in one column, or a page on its pasteboard) and the right one holds the settings of what is
+   selected, or Claude's part. Colours are the neutral base of app.css, so light and dark, a skin and the
+   organisation's accent all apply; the accent is kept for the next step, the place you are and the focus ring.
+   Sizes that hold words are in rem. The start screen, the drafts page and the courses list are at the end. */
+:root{--b-lw:232px;--b-rw:320px}
+@media (max-width:1279px){:root{--b-lw:208px;--b-rw:288px}}
+.b-i{flex:none;display:block}
+
+/* ---------- the workspace: it fills the window, and only its panes scroll ---------- */
+.b-root{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
+.b-desk{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;background:var(--pane);color:var(--ink);font-size:var(--fs-text);line-height:1.35;container:builder / inline-size}
+.b-desk :where(a){text-decoration:none}
+.b-desk :where(a:not(.k-btn)){color:inherit}
+.b-desk :where(button,summary){cursor:pointer}
+.b-desk :where(h1,h2,h3,h4,p){margin:0}
+/* The site's own pop-ups keep the room under their heading inside the builder, so the words under it never run into it. */
+.b-desk .k-dlg-h{margin-bottom:12px}
+.b-desk :is(a,button,summary,select,[tabindex]):focus-visible{outline:2.5px solid var(--focus);outline-offset:1px}
+
+/* The square buttons of the top bar and of a row. */
+.b-ib{position:relative;width:30px;height:30px;border-radius:8px;display:grid;place-items:center;color:var(--ink2);flex:none;cursor:pointer;border:0;background:transparent;list-style:none}
+.b-ib::-webkit-details-marker{display:none}
+.b-ib:hover{background:var(--sel);color:var(--ink)}
+.b-ib:disabled{color:var(--ink3);background:none;cursor:default}
+
+/* ---------- the top bar: the course, its stages and the way on ---------- */
+.b-top{flex:none;position:relative;z-index:20;display:flex;align-items:center;gap:8px;min-height:var(--k-bar-h);min-width:0;padding:0 max(12px,env(safe-area-inset-right,0px)) 0 max(12px,env(safe-area-inset-left,0px));background:var(--bar);-webkit-backdrop-filter:blur(30px) saturate(1.8);backdrop-filter:blur(30px) saturate(1.8);border-bottom:1px solid var(--hair)}
+.b-crs{display:flex;align-items:center;gap:8px;min-width:0;flex:1 1 0;margin-right:auto}
+.b-cmark{flex:none}
+.b-ctitle{font-size:.875rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:3.5rem}
+.b-state{font-size:.75rem;color:var(--ink2);white-space:nowrap;flex:none}
+.b-vbtn{display:inline-flex;align-items:center;min-height:26px;padding:0 8px;border-radius:8px;font-size:.75rem;color:var(--ink2);white-space:nowrap;flex:none}
+.b-vbtn:hover{background:var(--sel);color:var(--ink)}
+.b-cnt{min-width:17px;height:17px;padding:0 4px;border-radius:8px;background:var(--ink4);color:var(--ink);font-size:0.75rem;font-weight:600;display:inline-grid;place-items:center;font-variant-numeric:tabular-nums}
+.b-steps{display:flex;gap:1px;padding:2px;border-radius:12px;background:var(--sel);flex:none}
+.b-step{display:flex;align-items:center;gap:4px;min-height:28px;padding:0 8px 0 4px;border-radius:8px;color:var(--ink2);font-weight:600;white-space:nowrap}
+.b-step:hover{color:var(--ink)}
+/* A stage's mark: its number while it is not finished, a tick when done, an exclamation mark when it needs attention. */
+.b-n{width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font-size:0.75rem;font-weight:600;background:var(--ink4);color:var(--ink);flex:none;font-variant-numeric:tabular-nums}
+.b-step.done .b-n,.b-step.warn .b-n{background:var(--ink);color:var(--pane)}
+.b-step.on{background:var(--pane);color:var(--ink);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.12),0 0 0 .5px var(--hair)}
+.b-tools{display:flex;align-items:center;gap:8px;flex:none}
+.b-next{display:inline-flex;align-items:center;gap:8px;min-height:30px;padding:0 8px 0 12px;border-radius:8px;background:var(--accf);color:var(--accon);font-weight:600;white-space:nowrap;flex:none}
+.b-desk a.b-next{color:var(--accon)}
+.b-next:hover{filter:brightness(1.07)}
+.b-bd{position:absolute;top:-3px;right:-5px;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:var(--ink);color:var(--pane);font-size:0.75rem;font-weight:600;display:grid;place-items:center;font-variant-numeric:tabular-nums}
+/* Every stage keeps its name and its mark (its number, a tick or an exclamation mark) at every width, so the stages
+   read as steps in order; with less room they sit closer together and their names are a little smaller. */
+@container builder (max-width:1500px){.b-step:not(.on){padding:0 4px;gap:4px}.b-step.on{padding:0 8px 0 4px;gap:4px}.b-steps{gap:0}}
+@container builder (max-width:1300px){.b-step{font-size:.8125rem}.b-n{width:16px;height:16px}}
+/* At a laptop's width the stages close up, so the bar's tools keep their room (CZ42). */
+@container builder (max-width:1180px){.b-step{font-size:.75rem}.b-step:not(.on){padding:0 2px}}
+@container builder (max-width:1300px){.b-top,.b-tools{gap:4px}.b-nextto{display:none}}
+/* On the narrowest phones the stage's main button gives up a little room so Help fits beside it. */
+@container builder (max-width:360px){.b-next{padding:0 8px;font-size:var(--fs-label);gap:4px}.b-nextv{display:none}}
+/* Compare: its word and its mark with room; below 1440 pixels its mark, named in its tip and for a screen reader. */
+.b-cmpb{display:inline-flex;align-items:center;gap:8px}
+@container builder (max-width:1439px){.b-cmpb .b-cmpl{display:none}.b-tools .b-cmpb{width:32px;padding:0;justify-content:center}}
+/* The course's name, and under it one quiet line: its state, whether it is saved, and "Version n is live". The name
+   has the width of the bar it is given; one too long for it ends in an ellipsis and is whole in its tip and for a
+   screen reader. The line under it never shrinks, so nothing runs into Sources. */
+.b-crs{min-width:min-content}
+.b-cname{display:flex;flex-direction:column;align-items:stretch;gap:1px;min-width:0;flex:1 1 auto}
+.b-cname .b-ctitle{min-width:80px;line-height:1.25;contain:inline-size}
+.b-cline{display:flex;align-items:center;gap:4px;line-height:1.2;white-space:nowrap}
+.b-csep{font-size:.75rem;color:var(--ink2)}
+/* "Version n is live" is a target 24 pixels high (WCAG 2.5.8) that takes no more of the line than its words: its
+   words sit where they always did, under the name, and the rest of the target reaches down into the bar's margin. */
+.b-cline .b-vbtn{min-height:24px;padding:2px 4px 0;margin:-2px 0 -8px;align-items:flex-start;border-radius:4px}
+.b-cline .b-vers{flex:none}
+
+/* What the builder has to say about the whole course: an action's result, a save that failed, why it is locked. */
+.b-notes{flex:none;display:flex;flex-direction:column;gap:8px;padding:8px 12px;border-bottom:1px solid var(--hair);background:var(--pane2)}
+.b-notes:empty{display:none}
+.b-saveline{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ---------- the three panes ---------- */
+.b-work{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:var(--b-l,var(--b-lw)) minmax(0,1fr) var(--b-r,var(--b-rw));grid-template-rows:minmax(0,1fr);transition:grid-template-columns 300ms var(--ease)}
+/* What is inside a side pane keeps its width while the pane folds, so nothing in it re-wraps on the way. Folded,
+   a pane takes no room, and once it has slid away it cannot be reached or read out. */
+.b-left{grid-column:1;min-width:0;min-height:0;overflow:hidden;background:var(--pane2);border-right:1px solid var(--hair)}
+.b-desk[data-left="none"] .b-work{--b-l:0px}
+.b-rail{width:calc(var(--b-lw) - 1px);height:100%;overflow-y:auto;overscroll-behavior:contain;padding:4px 8px 12px;scrollbar-width:thin}
+.b-right{grid-column:3;min-width:0;min-height:0;overflow:hidden;background:var(--pane2);border-left:1px solid var(--hair)}
+.b-right-in{width:calc(var(--b-rw) - 1px);height:100%;display:flex;flex-direction:column}
+.b-pane,.b-stage{grid-column:2;min-width:0;min-height:0;outline:none}
+.b-pane{overflow:hidden auto;overscroll-behavior:contain;background:var(--pane);scroll-padding:16px 0 28px;container:bpane / inline-size}
+.b-wcol{max-width:800px;margin:0 auto;padding:24px 40px 64px;display:flex;flex-direction:column;gap:32px;min-width:0}
+/* Review and Publish are one broad column (the agreed design), with nothing beside it. */
+.b-wcol:has(>[data-one-column]){max-width:1100px}
+/* The pasteboard is the window's own shade, so the page on it stands out as the one white (or lighter) sheet. */
+.b-stage{position:relative;overflow:hidden;background:var(--base)}
+
+/* ---------- the left pane: where you are in the stage ---------- */
+.b-rh{margin:0;font-size:var(--fs-label);font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--ink2);padding:12px 8px 4px;display:flex;align-items:baseline;justify-content:space-between;gap:8px;overflow-wrap:anywhere}
+.b-rh span{font-weight:600;letter-spacing:0;text-transform:none;flex:none}
+.b-ri{display:flex;align-items:center;gap:8px;width:100%;min-height:30px;padding:4px 8px;border-radius:8px;border:0;background:transparent;font:inherit;font-size:var(--fs-text);line-height:1.3;color:var(--ink);text-align:left;text-decoration:none;cursor:pointer}
+a.b-ri{color:var(--ink)}
+.b-ri:hover{background:var(--sel)}
+.b-ri.on,.b-ri[data-here]{background:var(--accs);font-weight:600}
+.b-ri .b-i{color:var(--ink2)}
+.b-ri.on .b-i{color:var(--acct)}
+.b-ri .b-t{flex:1;min-width:0;overflow-wrap:anywhere}
+.b-ri .b-cnt{margin-left:auto}
+.b-ri:focus-visible{outline-offset:-2.5px}
+/* How far along a thing is: a ring for not started, half filled for under way, filled for done. The words are
+   there for a screen reader, and the key under the list says them once for everyone. */
+.b-dot{margin-left:auto;width:9px;height:9px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--ink2);flex:none}
+.b-dot.wip{box-shadow:inset 0 0 0 1.5px var(--ink);background:linear-gradient(90deg,var(--ink) 50%,transparent 50%)}
+.b-dot.ok{box-shadow:none;background:var(--ink)}
+.b-dot.tick{width:15px;height:15px;display:grid;place-items:center;color:var(--pane)}
+.b-rsep{height:1px;background:var(--hair);margin:8px}
+.b-key{display:flex;flex-wrap:wrap;gap:4px 12px;padding:8px 8px;font-size:var(--fs-label);color:var(--ink2)}
+.b-key span{display:flex;align-items:center;gap:4px}
+.b-key .b-dot{margin:0}
+.b-railnote{padding:2px 8px 8px}
+
+/* ---------- the middle pane: sections, fields and lists in one column ---------- */
+.b-grp{min-width:0;scroll-margin-top:16px}
+.b-sec{padding:20px 20px 20px}
+.b-grp.b-sec,.b-grp .b-sec{padding:0}
+.b-flush{padding:0}
+.b-flush>.b-sec{padding:8px 0 0}
+.b-h{margin:0;font-size:var(--fs-title);font-weight:600;letter-spacing:-.012em}
+.b-p{font-size:var(--fs-text);color:var(--ink2);margin:4px 0 0;max-width:62ch}
+.b-sechead,.b-sech,.b-grp>.b-h{padding-bottom:8px;border-bottom:1px solid var(--hair);margin-bottom:8px}
+.b-sech{padding-top:0}
+.b-sechrow{display:flex;align-items:center;gap:12px}
+.b-sechrow .b-h{flex:1}
+.b-sectop{padding-bottom:0}
+.b-empty{font-size:var(--fs-text);color:var(--ink2);padding:8px 8px}
+.b-hint{font-size:.75rem;color:var(--ink2);margin:0}
+.b-hint a{color:inherit;text-decoration:underline;text-underline-offset:2px}
+.b-note{font-size:var(--fs-text);line-height:1.45;color:var(--ink2);margin:0}
+.b-note b{color:var(--ink);font-weight:600}
+.b-note.warn{color:var(--ink)}
+/* Advice under a field. Its name is spelt out: ad blockers hide short names that look like an advert's ("-adv", "-ad"). */
+.b-advice{font-size:.75rem;color:var(--ink);margin:2px 0 0}
+.b-lnk{color:var(--acct);font-weight:600}
+.b-lnk:hover{text-decoration:underline}
+.b-danger{color:var(--badt)}
+
+/* A field: its name, the count against its guideline, the field, then a hint and any advice. */
+.b-f{display:flex;flex-direction:column;gap:4px;margin-top:12px;min-width:0}
+.b-lrow{display:flex;align-items:baseline;gap:8px}
+.b-l{font-size:.75rem;font-weight:600;color:var(--ink);display:flex;align-items:baseline;gap:8px}
+.b-lc{margin-left:auto;font-size:0.75rem;color:var(--ink2);white-space:nowrap;font-variant-numeric:tabular-nums}
+/* In the middle pane's column a field is a row: its name on the left, the field on the right. */
+.b-wcol .b-sec>.b-f{display:grid;grid-template-columns:11.25rem minmax(0,1fr);gap:0 16px;align-items:start;margin-top:0;padding:8px 0}
+.b-wcol .b-sec>.b-f>.b-lrow,.b-wcol .b-sec>.b-f>.b-l{grid-column:1;grid-row:1 / span 8;flex-direction:column;align-items:flex-start;gap:2px;padding-top:8px}
+.b-wcol .b-sec>.b-f>:not(.b-lrow,.b-l){grid-column:2}
+.b-wcol .b-sec>.b-f>:not(.b-lrow,.b-l)+:not(.b-lrow,.b-l){margin-top:4px}
+.b-wcol .b-sec>.b-f .b-lc{margin-left:0}
+@container bpane (max-width:600px){
+  .b-wcol{padding:20px 24px 64px}
+  .b-wcol .b-sec>.b-f{display:flex;gap:4px}
+  .b-wcol .b-sec>.b-f>.b-lrow,.b-wcol .b-sec>.b-f>.b-l{flex-direction:row;align-items:baseline;padding-top:0}
+  .b-wcol .b-sec>.b-f>:not(.b-lrow,.b-l)+:not(.b-lrow,.b-l){margin-top:0}
+  .b-wcol .b-sec>.b-f .b-lc{margin-left:auto}
+}
+.b-in{min-height:32px;border-radius:8px;background:var(--pane);border:0;padding:8px 8px;font-size:var(--fs-text);line-height:1.4;color:var(--ink);width:100%}
+input.b-in,textarea.b-in,select.b-in{font:inherit;font-size:var(--fs-text);display:block;box-shadow:inset 0 0 0 1px var(--fline)}
+textarea.b-in{resize:vertical}
+select.b-in{appearance:auto}
+.b-in:focus{outline:2.5px solid var(--focus);outline-offset:1px}
+.b-in:disabled{opacity:.6}
+.b-in[aria-invalid="true"]{box-shadow:inset 0 0 0 1.5px var(--bad)}
+.b-ta{min-height:96px;height:auto;padding-top:8px;padding-bottom:8px;line-height:1.45;resize:vertical}
+.b-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px}
+.b-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 16px}
+@container bpane (max-width:600px){.b-3{grid-template-columns:minmax(0,1fr)}}
+/* A file field: one line saying which file is in use, and a button to choose or replace it. The browser's own control
+   is kept (for the keyboard and screen readers) but not drawn; its focus shows on the button. */
+.b-file{position:relative;display:flex;align-items:center;gap:8px;min-height:40px;padding:4px 4px 4px 12px;border-radius:12px;background:var(--pane);border:1px solid var(--hair);font-size:var(--fs-text);color:var(--ink)}
+.b-fnow{flex:1;min-width:0;display:flex;align-items:center;gap:8px;overflow-wrap:anywhere}
+.b-fnow .b-i{color:var(--ink2);flex:none}
+.b-fin{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.b-fbtn{flex:none;cursor:pointer}
+.b-fin:focus-visible+.b-fbtn{outline:2.5px solid var(--focus);outline-offset:2px}
+.b-fin:disabled+.b-fbtn{opacity:.5;cursor:default}
+.b-fbad{color:var(--badt)}
+.b-lc.b-lc-over{color:var(--badt);font-weight:600}
+.b-f>.b-fbad{font-size:.75rem;margin:2px 0 0}
+
+/* A small label on a row: quiet by default, filled where it asks for attention. */
+.b-tag{display:inline-flex;align-items:center;gap:4px;min-height:20px;padding:1px 8px;border-radius:8px;background:var(--sel);font-size:var(--fs-label);font-weight:600;color:var(--ink2);white-space:nowrap;flex:none}
+.b-tag.ok,.b-tag.vi,.b-tag.acc{color:var(--ink)}
+.b-tag.warn{background:var(--ink);color:var(--pane);white-space:normal}
+
+/* A list in the column: rows 44 pixels high with a fine line between them. */
+.b-outs{list-style:none;margin:8px 0 0;padding:0}
+.b-out{list-style:none;display:flex;align-items:center;gap:8px;min-height:44px;padding:4px 4px 4px 8px;border-top:1px solid var(--hair2)}
+.b-out:first-child{border-top:0}
+.b-out .b-t{flex:1;min-width:0}
+.b-out input{flex:1;min-width:0;background:transparent;border:0;font:inherit;color:var(--ink);min-height:32px;border-radius:8px;padding:0 8px}
+.b-out input:hover{box-shadow:inset 0 0 0 1px var(--hair)}
+.b-out input:focus{outline:2.5px solid var(--focus);outline-offset:1px;background:var(--pane)}
+.b-grip{color:var(--ink2);cursor:grab;flex:none}
+.b-addrow{display:flex;align-items:center;gap:8px;width:100%;min-height:32px;margin-top:4px;padding:0 8px;border-radius:8px;border:0;background:transparent;font:inherit;font-size:var(--fs-text);font-weight:600;color:var(--ink2);cursor:pointer}
+.b-addrow:hover{background:var(--sel);color:var(--ink)}
+.b-dots{width:28px;height:28px;border-radius:8px;border:0;background:transparent;display:grid;place-items:center;color:var(--ink2);flex:none;cursor:pointer;list-style:none}
+.b-dots::-webkit-details-marker{display:none}
+.b-dots:hover{background:var(--sel);color:var(--ink)}
+.b-dots:disabled{color:var(--ink3);background:none;cursor:default}
+.b-dots[aria-pressed="true"]{background:var(--ink);color:var(--pane)}
+.b-tagset{display:flex;flex-wrap:wrap;gap:8px}
+/* A course's states side by side, apart, such as Draft and Live: version 1. */
+.b-tags{display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px 12px}
+.b-tagpick{display:inline-flex;align-items:center;gap:8px;min-height:30px;padding:0 12px;border-radius:16px;border:1px solid var(--hair);font-size:var(--fs-text);cursor:pointer}
+.b-tagpick.on{background:var(--sel);border-color:var(--ink2);font-weight:600}
+
+/* A setting in a list: its name and a line about it on the left, its control on the right. */
+.b-set{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;min-height:40px;padding:8px 0;border-top:1px solid var(--hair2)}
+.b-set:first-of-type{border-top:0}
+.b-sec>div:not([class]):first-child+.b-set,.b-sechead+.b-set{border-top:0}
+.b-set label{cursor:pointer}
+.b-set .b-t{flex:1;min-width:0}
+.b-set .b-t b{display:block;font-size:var(--fs-text);font-weight:600}
+.b-set span.b-d{display:block;font-size:.75rem;color:var(--ink2);margin-top:1px}
+/* A label keeps room to be read; a control too wide to sit beside it moves under it, at the right. */
+.b-set>.b-t{min-width:min(8rem,100%)}
+.b-val{font-size:var(--fs-text);font-weight:600;color:var(--ink);display:flex;align-items:center;gap:4px;white-space:nowrap}
+.b-set>.b-val{margin-left:auto;max-width:100%;min-width:0}
+.b-val select,.b-val input:not(.k-switch,.k-check){font:inherit;font-weight:600;color:var(--ink);background:var(--pane);border:0;box-shadow:inset 0 0 0 1px var(--fline);text-align:right;max-width:270px;border-radius:8px;padding:4px 8px;min-height:30px}
+.b-val input[type="number"]{width:64px}
+.b-val input[type="date"]{width:auto}
+.b-val :is(select,input:not(.k-switch,.k-check)):focus{outline:2.5px solid var(--focus);outline-offset:1px}
+.b-val :is(select,input):disabled{opacity:.6}
+.b-radios{border:0;padding:0;margin:12px 0 0;min-width:0;display:flex;flex-direction:column;gap:8px}
+.b-radios label{display:flex;gap:8px;align-items:flex-start;font-size:var(--fs-text);line-height:1.4;cursor:pointer}
+.b-send{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.b-send .k-btn{min-height:0;height:32px;padding:0 12px;font-size:var(--fs-text)}
+
+/* What the builder says back: done, went wrong, or cannot be changed. */
+.b-msg-ok,.b-msg-bad{border-radius:16px;padding:8px 12px;font-size:0.8125rem;line-height:1.4}
+.b-msg-ok{background:linear-gradient(var(--okbg),var(--okbg)),var(--card);color:var(--ok)}
+.b-msg-bad{background:rgba(217,56,43,.12);color:var(--badt)}
+:is(.b-desk,.b-draftspage,.b-start) :is(.b-msg-ok,.b-msg-bad,.b-banner){margin:0;border-radius:12px;padding:8px 12px;font-size:var(--fs-text);line-height:1.4}
+:is(.b-desk,.b-draftspage,.b-start) .b-msg-ok,.b-banner{background:var(--tile);border:1px solid var(--hair);color:var(--ink)}
+.b-msg-ok a,.b-banner a{color:inherit;text-decoration:underline}
+
+/* ---------- the right pane: the settings of what is selected, or Claude's part ---------- */
+.b-badge{min-width:17px;height:17px;border-radius:8px;background:var(--ink);color:var(--pane);font-size:0.75rem;font-weight:600;display:inline-grid;place-items:center;padding:0 4px;font-variant-numeric:tabular-nums}
+.b-panel{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:0;display:flex;flex-direction:column;scrollbar-width:thin;font-size:var(--fs-text)}
+.b-panel:focus-visible,.b-rail:focus-visible{outline-offset:-2.5px}
+.b-ph{padding:12px 12px 8px;display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 8px}
+.b-ph b{font-size:0.875rem;font-weight:600;letter-spacing:-.01em;flex:1;min-width:0;overflow-wrap:anywhere}
+.b-ph .b-sub{font-size:.75rem;color:var(--ink2);overflow-wrap:anywhere}
+.b-ph .b-mark{align-self:center}
+.b-pb{padding:12px 12px 12px}
+.b-ph+.b-pb{padding-top:2px}
+.b-pb+.b-pb{border-top:1px solid var(--hair2)}
+.b-pt{margin:0 0 8px;font-size:var(--fs-label);font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--ink2)}
+h2.b-pt,h3.b-pt,h4.b-pt{font-size:var(--fs-label);font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--ink2)}
+.b-rule{display:flex;gap:8px;align-items:flex-start;font-size:var(--fs-text);line-height:1.4;padding:4px 0}
+.b-rule .b-i{margin-top:1px;color:var(--ink)}
+.b-rule.no{font-weight:600}
+.b-rule.wait{color:var(--ink2)}
+.b-rule.wait .b-i{color:var(--ink2)}
+.b-rule.bad .b-i{color:var(--badt)}
+.b-bar{height:4px;border-radius:4px;background:var(--ink4);overflow:hidden;margin-top:4px}
+.b-bar i{display:block;height:100%;border-radius:4px;background:var(--ink)}
+.b-bar.low i{background:repeating-linear-gradient(135deg,var(--ink) 0 3px,transparent 3px 6px)}
+.b-cov{font-size:var(--fs-text);margin-top:8px}
+.b-cov:first-of-type{margin-top:0}
+.b-cov div:first-child{display:flex;justify-content:space-between;gap:8px}
+.b-cov span{color:var(--ink2);white-space:nowrap}
+.b-cov b{font-weight:600;overflow-wrap:anywhere}
+.b-covers{border:0;padding:8px 0 0;margin:0;border-top:1px solid var(--hair2);min-width:0}
+.b-covers legend{font-size:var(--fs-text);padding:0;float:left;width:100%;margin-bottom:8px}
+.b-cover{display:flex;gap:8px;align-items:flex-start;font-size:var(--fs-text);line-height:1.35;padding:4px 0;cursor:pointer;clear:both}
+.b-read{margin-top:12px;padding:12px 12px;border-radius:12px;background:var(--tile);border:1px solid var(--tedge)}
+.b-sum-note{padding:0 0 8px}
+.b-mini{border-radius:12px;background:var(--tile);border:1px solid var(--tedge);padding:12px;display:flex;gap:12px;align-items:center}
+.b-plab{font-size:var(--fs-label);font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--ink2);margin-bottom:8px}
+.b-shows-title{font-size:0.875rem;font-weight:600;letter-spacing:-.01em;overflow-wrap:anywhere}
+.b-shows-name{font-size:.75rem;font-weight:600;text-align:center;overflow-wrap:anywhere}
+.b-findings,.b-plainlist{list-style:none;margin:0;padding:0}
+.b-plainlist li{font-size:var(--fs-text);line-height:1.4;padding:4px 0 4px 12px;position:relative}
+.b-plainlist li::before{content:"";position:absolute;left:2px;top:.75em;width:4px;height:4px;border-radius:50%;background:var(--ink2)}
+
+/* Claude's part: the jobs to hand over and the drafts that came back. Drawn in the neutral shades like the rest. */
+.b-claude{display:flex;flex-direction:column;min-height:0;flex:1}
+.b-mark{width:22px;height:22px;border-radius:8px;display:grid;place-items:center;background:var(--sel);color:var(--ink);flex:none}
+.b-cx{font-size:.75rem;color:var(--ink2);padding:0 12px 12px;border-bottom:1px solid var(--hair2);display:flex;gap:8px;align-items:center}
+.b-cx b{color:var(--ink);font-weight:600}
+.b-ctx{margin-bottom:8px}
+.b-creq{display:flex;flex-direction:column;align-items:flex-start;gap:4px;margin-top:12px}
+.b-creq label{font-size:var(--fs-text);font-weight:600}
+.b-creq textarea{width:100%;min-height:72px}
+.b-creq .k-btn{margin-top:4px}
+.b-qi .b-t b{overflow-wrap:anywhere}
+.b-acts{display:flex;flex-direction:column;gap:4px}
+.b-act{display:flex;align-items:center;gap:8px;width:100%;min-height:34px;padding:4px 8px 4px 8px;border-radius:8px;border:1px solid var(--hair);background:var(--pane);color:var(--ink);font:inherit;font-size:var(--fs-text);font-weight:600;text-align:left;cursor:pointer}
+.b-act:hover{border-color:var(--ink3)}
+.b-act:disabled{opacity:.5;cursor:default}
+.b-act .b-i{color:var(--ink2)}
+.b-act span{flex:1;min-width:0}
+.b-plus{margin-left:auto;width:22px;height:22px;border-radius:50%;background:var(--sel);display:grid;place-items:center;flex:none;font-style:normal;transition:transform 300ms var(--ease),background-color 300ms}
+.b-act.added{background:var(--sel)}
+.b-act.added .b-plus{background:var(--ink);transform:rotate(45deg)}
+.b-act.added .b-plus .b-i{color:var(--pane)}
+#claude-list .b-pt{display:flex;align-items:center;gap:8px}
+.b-queue{list-style:none;margin:0;padding:0}
+.b-qi{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--hair2)}
+.b-qi:first-child{border-top:0;padding-top:0}
+.b-qi .b-t{flex:1;min-width:0}
+.b-qi b{display:block;font-size:var(--fs-text);font-weight:600;line-height:1.3}
+.b-qi .b-t span{display:block;font-size:.75rem;color:var(--ink2);line-height:1.35}
+.b-qi button{width:26px;height:26px;border-radius:8px;border:0;background:transparent;color:var(--ink2);display:grid;place-items:center;flex:none;cursor:pointer}
+.b-qi button:hover{background:var(--sel);color:var(--ink)}
+.b-wide{width:100%;min-height:34px;margin-top:12px;display:flex;align-items:center;justify-content:center;gap:8px}
+.b-wide[aria-disabled="true"]{opacity:.45;box-shadow:none;cursor:default}
+.b-qstate{text-align:center;margin-top:8px;min-height:1.2em}
+.b-thread{display:flex;flex-direction:column;gap:8px}
+/* A draft from Claude: a dashed edge says it is not part of the course until it is kept. */
+.b-prop{border:1px dashed var(--ink2);background:var(--tile);border-radius:12px;padding:12px 12px;font-size:var(--fs-text);line-height:1.45}
+.b-prop .b-pt{color:var(--ink2);display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.b-prop del{color:var(--ink2);text-decoration:line-through}
+.b-prop ins{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px;background:var(--sel);border-radius:4px;padding:0 2px;font-weight:600}
+.b-dnote{font-size:var(--fs-text);line-height:1.45;margin:0 0 4px}
+.b-dsum{list-style:disc;padding-left:1.2em;margin:4px 0 0;font-size:.75rem;color:var(--ink2);line-height:1.4}
+.b-yn{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.b-yn .k-btn{min-height:0;height:30px;padding:0 12px;font-size:var(--fs-text)}
+.b-promise{font-size:.75rem;color:var(--ink2);padding:0 12px 12px;text-align:center;margin:0}
+.b-req{margin-top:8px;padding:8px 12px;border-radius:12px;background:var(--pane);border:1px solid var(--hair)}
+.b-req span{display:block;font-size:var(--fs-label);font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--ink2);margin-bottom:4px}
+.b-req p{font-size:var(--fs-text);line-height:1.45}
+
+/* The hand-over sheet: a small panel that floats over the workspace. */
+dialog.b-sheet{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(560px,calc(100vw - 40px));max-height:calc(100dvh - 60px);overflow:auto;margin:0;border-radius:16px;padding:16px 20px 12px;background:var(--tile);border:1px solid var(--hair);color:var(--ink);box-shadow:var(--gsh);font-size:var(--fs-text);animation:b-rise 300ms var(--ease)}
+dialog.b-sheet::backdrop{background:rgba(10,10,14,.34)}
+.b-sheeth{display:flex;align-items:center;gap:8px}
+.b-sheeth h2{flex:1;margin:0;font-size:var(--fs-title);font-weight:600;letter-spacing:-.012em}
+.b-rnd{width:30px;height:30px;border-radius:8px;border:0;background:transparent;display:grid;place-items:center;color:var(--ink2);flex:none;cursor:pointer;text-decoration:none}
+.b-rnd:hover{background:var(--sel);color:var(--ink)}
+.b-rnd:disabled{opacity:.4;cursor:default}
+.b-hsteps{list-style:none;margin:8px 0 0;padding:0}
+.b-hsteps li{list-style:none;display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--hair2)}
+.b-hsteps .b-n{width:22px;height:22px;font-size:0.75rem}
+.b-hsteps li.did .b-n{background:var(--ink);color:var(--pane)}
+.b-hsteps .b-t{flex:1;min-width:0}
+.b-hsteps b{display:block;font-size:.875rem;font-weight:600}
+.b-hsteps .b-d{display:block;font-size:var(--fs-text);color:var(--ink2);margin-top:2px;line-height:1.45}
+.b-hsteps .b-req p{font-size:.875rem;font-weight:600}
+.b-hsteps #handover-list{margin-top:8px}
+.b-sheetf{display:flex;align-items:center;gap:12px;padding-top:12px;border-top:1px solid var(--hair2)}
+.b-sheetf .b-hint{flex:1}
+@keyframes b-rise{from{opacity:0;transform:translate(-50%,-48%)}to{opacity:1;transform:translate(-50%,-50%)}}
+@keyframes b-pop{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+/* ---------- a menu that drops from a button ---------- */
+.b-menuwrap{position:relative;flex:none}
+.b-menuwrap>summary{list-style:none;cursor:pointer}
+.b-menuwrap>summary::-webkit-details-marker{display:none}
+.b-menu{position:absolute;right:0;top:calc(100% + 6px);z-index:30;min-width:220px;border-radius:16px;padding:8px;background:var(--tile);border:1px solid var(--hair);box-shadow:var(--gsh);animation:b-pop 150ms var(--ease)}
+.b-menu.up{top:auto;bottom:calc(100% + 6px)}
+.b-menu :is(a,button){display:flex;align-items:center;gap:8px;width:100%;min-height:30px;padding:4px 8px;border-radius:8px;border:0;background:transparent;font:inherit;font-size:var(--fs-text);text-align:left;color:var(--ink);cursor:pointer;text-decoration:none}
+.b-menu :is(a,button):hover{background:var(--sel)}
+.b-menu :is(a,button):disabled{opacity:.4;cursor:default}
+.b-menu .b-i{color:var(--ink2)}
+.b-menu .b-mh{font-size:var(--fs-label);font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--ink2);padding:8px 8px 4px}
+.b-menu hr{border:0;height:1px;background:var(--hair);margin:4px 2px}
+
+/* ---------- Outline: parts, and the items in each ---------- */
+.b-part{position:relative}
+.b-parth{display:flex;align-items:center;gap:8px;padding:0 0 8px;border-bottom:1px solid var(--hair)}
+.b-parth .b-k{font-size:var(--fs-label);font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--ink2);white-space:nowrap}
+.b-parth h3{margin:0;font-size:0.875rem;font-weight:600;letter-spacing:-.01em;flex:1;min-width:0}
+.b-part.sel .b-parth{border-bottom-color:var(--acc);box-shadow:0 1px 0 var(--acc)}
+.b-parttitle{font:inherit;font-weight:600;letter-spacing:-.01em;text-align:left;background:transparent;border:0;color:var(--ink);padding:4px 8px;margin:-4px 0 -4px -8px;max-width:calc(100% + 6px);border-radius:8px;cursor:pointer;overflow-wrap:anywhere}
+.b-parttitle:hover{background:var(--sel)}
+.b-rows{list-style:none;margin:0;padding:0}
+.b-row{position:relative;display:flex;align-items:center;gap:8px;min-height:44px;padding:8px 8px 8px 8px;border-top:1px solid var(--hair2)}
+.b-rows>.b-row:first-child{border-top:0}
+.b-row:hover{background:var(--sel)}
+.b-row[draggable]{cursor:grab}
+.b-row.drag{opacity:.5}
+.b-row.sel,.b-row.sel:hover{background:var(--accs)}
+.b-row.sel .b-t b{font-weight:600}
+/* On the tinted row of the selected item the quiet ink is not readable enough, so its words are in the full ink. */
+.b-row.sel .b-t span,.b-row.sel .b-kt,.b-row.sel .b-grip,.b-row.sel .b-dots,.b-row.sel .b-tag,.b-q.open .b-tag,.b-q.open .b-qn{color:var(--ink)}
+.b-row:focus-visible,.b-rowbtn:focus-visible{outline:2.5px solid var(--focus);outline-offset:-2.5px}
+.b-kt{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;color:var(--ink2);flex:none}
+.b-row .b-t{flex:1;min-width:0}
+.b-row .b-t b{display:block;font-size:var(--fs-text);font-weight:600;overflow-wrap:anywhere}
+.b-row .b-t span{display:block;font-size:.75rem;color:var(--ink2);overflow-wrap:anywhere}
+.b-rowbtn{background:transparent;border:0;font:inherit;color:var(--ink);text-align:left;padding:4px 0;cursor:pointer;border-radius:8px;min-width:0}
+.b-row .b-tags{display:flex;gap:4px;flex:none;flex-wrap:wrap;justify-content:flex-end;max-width:46%}
+.b-dropline{height:2px;border-radius:1px;background:var(--acc);margin:0 8px}
+.b-kinds{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 0 0;border:0;margin:0;min-width:0}
+.b-kindsl{float:left;font-size:.75rem;font-weight:600;color:var(--ink2);margin-right:4px;padding:8px 0}
+.b-kind{display:flex;align-items:center;gap:4px;min-height:30px;padding:0 12px 0 4px;border-radius:8px;border:0;background:var(--sel);color:var(--ink);font:inherit;font-size:var(--fs-text);font-weight:600;cursor:pointer}
+.b-kind:hover{background:var(--ink4)}
+.b-kind .b-kt{width:24px;height:24px;color:var(--ink)}
+.b-kindmore{padding-left:8px;gap:8px;background:transparent;color:var(--ink2)}
+.b-kindmore:hover{background:var(--sel);color:var(--ink)}
+.b-kinds-plain{padding:12px 0 0}
+.b-drop{position:relative;display:flex;align-items:center;gap:8px;min-height:44px;padding:8px 12px;border-radius:12px;border:1px dashed var(--fline);font-size:var(--fs-text);color:var(--ink2)}
+.b-drop b{color:var(--ink);font-weight:600}
+.b-drop.over{border-color:var(--acc);background:var(--accs);color:var(--ink)}
+.b-choose{cursor:pointer}
+.b-choose b{text-decoration:underline}
+.b-choose:focus-within b{outline:2.5px solid var(--focus);outline-offset:2px;border-radius:4px}
+
+/* ---------- Content: what is open, then its editor ---------- */
+.b-ctop{display:flex;align-items:center;gap:8px;min-width:0}
+.b-ctop .b-t{flex:1;min-width:0}
+.b-ctop h2{font-size:var(--fs-text);font-weight:600;margin:0;overflow-wrap:anywhere}
+.b-ctop h2.b-h{font-size:var(--fs-title)}
+.b-ctop .b-t>span{display:block;font-size:.75rem;color:var(--ink2)}
+.b-flush>.b-ctop{padding-bottom:8px;border-bottom:1px solid var(--hair);margin-bottom:8px}
+.b-video{width:100%;border-radius:var(--k-r-card,16px);background:#17171a;margin-top:12px}
+.b-docframe{width:100%;height:420px;border-radius:12px;border:1px solid var(--hair);margin-top:12px;background:#fff}
+
+/* A page on its pasteboard: the page as a learner will see it, in the course view's reading column and blocks. */
+.b-board{height:100%;overflow:hidden auto;overscroll-behavior:contain;padding:12px 24px 16px;scroll-padding:20px 0 24px;display:flex;flex-direction:column}
+.b-board>*{flex:none}
+.b-board>.b-ctop{width:min(840px,100%);margin:0 auto 12px}
+.b-sheet{container-type:inline-size;container-name:cvpane;width:min(840px,100%);margin:0 auto 32px;background:var(--pane);border-radius:16px;box-shadow:0 0 0 1px var(--hair2),0 20px 50px -30px rgba(0,0,0,.3);transition:width 300ms var(--ease)}
+.b-board[data-w="tablet"] .b-sheet{width:min(640px,100%)}
+.b-board[data-w="phone"] .b-sheet{width:min(390px,100%);border-radius:20px}
+.b-page{font-size:0.875rem;line-height:1.5}
+.b-ptitle{display:block;width:100%;font:inherit;font-size:1.75rem;line-height:1.15;font-weight:600;letter-spacing:-.03em;color:var(--ink);background:transparent;border:0;border-radius:8px;padding:0;margin:0;outline:1.5px solid transparent;outline-offset:8px}
+.b-ptitle:hover{outline-color:var(--ink4)}
+.b-ptitle:focus{outline:2px solid var(--acc)}
+.b-ptitle::placeholder,.b-plead::placeholder,.b-hin::placeholder{color:var(--ink2);opacity:1}
+.b-plead{display:block;width:100%;font:inherit;font-size:1.25rem;line-height:1.45;letter-spacing:-.01em;color:var(--ink);background:transparent;border:0;border-left:3px solid var(--cv-course);border-radius:0 8px 8px 0;padding:0 0 0 16px;margin:16px 0 0;resize:vertical;min-height:2.9em;outline:1.5px solid transparent;outline-offset:8px}
+.b-plead:hover{outline-color:var(--ink4)}
+.b-plead:focus{outline:2px solid var(--acc)}
+@container cvpane (max-width:620px){.b-ptitle{font-size:1.75rem}.b-plead{font-size:1rem}}
+.b-bw{position:relative;min-width:0}
+.b-blk{position:relative;border-radius:8px;outline:1.5px solid transparent;outline-offset:8px;transition:outline-color 150ms;cursor:text}
+.b-blk:hover{outline-color:var(--ink4)}
+.b-blk.sel{outline-color:var(--acc)}
+/* The selected block's name sits over the plus line of the block above it (z-index 3), so the line never strikes it. */
+.b-blk.sel::before{content:attr(data-label);position:absolute;z-index:4;top:-19px;left:-9.5px;height:16px;padding:0 8px;border-radius:4px 4px 4px 0;background:var(--accf);color:var(--accon);font:600 .625rem/16px var(--font);letter-spacing:.02em;white-space:nowrap}
+.b-blk:focus-visible{outline:2.5px solid var(--focus)}
+.b-blk .cv-media,.b-blk .cv-rule,.b-blk .cv-checks,.b-blk .cv-ex{margin-block:0}
+.b-hin{display:block;width:100%;resize:none;overflow:hidden;overflow-wrap:break-word;font:inherit;font-size:1.25rem;font-weight:600;letter-spacing:-.02em;line-height:1.4;color:var(--ink);background:transparent;border:0;padding:0}
+.b-hin:focus{outline:0}
+.b-rt{min-height:1.62em;outline:0;overflow-wrap:anywhere}
+/* The words being typed need no ring of their own: the selected block round them is outlined in the accent. */
+.b-desk .b-blk .b-rt:focus-visible{outline:0}
+.b-rt:empty::before{content:attr(data-placeholder);color:var(--ink2)}
+/* An empty block holds an empty line for the cursor, so its words are laid over that line rather than before it. */
+.b-rt[data-empty]{position:relative}
+.b-rt[data-empty]::before{content:attr(data-placeholder);position:absolute;top:0;left:0;right:0;color:var(--ink2);pointer-events:none}
+.b-rt p{margin:0 0 .5em}
+.b-rt p:last-child{margin-bottom:0}
+.b-rt ul{list-style:disc;padding-left:1.5em;margin:.3em 0}
+.b-rt ol{list-style:decimal;padding-left:1.5em;margin:.3em 0}
+.b-rt a{color:var(--acct);text-decoration:underline}
+.b-call .b-rt{font-size:1rem;line-height:1.55}
+.b-bgrip{position:absolute;left:-36px;top:-2px;width:22px;height:26px;border-radius:8px;display:grid;place-items:center;color:var(--ink2);cursor:grab;background:var(--pane);box-shadow:0 0 0 1px var(--hair)}
+.b-imgblk figure{margin:0}
+.b-imgblk img{max-height:480px}
+.b-noimg{font-size:.875rem;color:var(--ink2);border:1.5px dashed var(--ink3);border-radius:var(--k-r-card,16px);padding:24px;text-align:center;margin:0}
+/* The parts of a block that are changed under it, when it is selected: a dense form in a tile. */
+.b-imgf,.b-blkf{margin-top:12px;padding:2px 12px 12px;border-radius:12px;background:var(--tile);border:1px solid var(--tedge);cursor:default;font-size:var(--fs-text);line-height:1.4;color:var(--ink)}
+.b-blkf{display:grid;gap:8px;padding-top:12px}
+.b-blkf>.b-l{padding:0}
+.b-newblk{cursor:default}
+.b-newblk .b-propview{pointer-events:auto}
+.b-propview{margin:0}
+.b-steprow{display:flex;align-items:flex-start;gap:8px}
+.b-stepn{width:22px;height:22px;border-radius:50%;background:var(--ink);color:var(--pane);font-weight:600;font-size:0.75rem;display:grid;place-items:center;flex:none;margin-top:8px}
+.b-stepf{flex:1;min-width:0;display:grid;gap:8px}
+.b-rowtools{display:flex;gap:2px;flex:none;margin-top:2px}
+.b-rowtools button{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;color:var(--ink2)}
+.b-rowtools button:hover:not(:disabled){background:var(--sel);color:var(--ink)}
+.b-rowtools button:disabled{color:var(--ink3)}
+.b-editblk{margin-top:8px;font-size:var(--fs-text);font-weight:600;color:var(--acct);min-height:28px;border-radius:8px;padding:0 8px;margin-left:-8px}
+.b-editblk:hover{background:var(--sel)}
+.b-addonblk{display:grid;gap:8px}
+.b-addonkeep{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin-top:8px;font-size:var(--fs-text)}
+.b-addonkeep .b-checkrow{min-height:32px}
+.b-addongone{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:8px;font-size:var(--fs-text)}
+.b-addongone li{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px}
+/* A draft from Claude for one block sits on the page, under the block it is for. */
+.b-blk.prop{cursor:default;margin-top:12px;outline:none}
+.b-blk.prop:hover{outline:none}
+.b-blk.prop .b-prop{font-size:var(--fs-text)}
+/* The way to add a block between two others: it shows in the gap as the pointer or the keyboard reaches it. */
+.b-ins{position:absolute;left:0;right:0;bottom:-21px;z-index:3;height:24px;display:flex;align-items:center;gap:8px;opacity:0;transition:opacity 150ms;pointer-events:none}
+.b-ins::before,.b-ins::after{content:"";flex:1;height:1px;background:var(--ink4)}
+.b-ins button{pointer-events:auto;width:24px;height:24px;border-radius:50%;border:0;background:var(--pane);box-shadow:0 0 0 1px var(--fline);color:var(--ink);display:grid;place-items:center;cursor:pointer}
+.b-ins button:hover{background:var(--ink);color:var(--pane)}
+.b-bw:hover>.b-ins,.b-ins:focus-within{opacity:1}
+.b-ins.show{position:static;margin-top:8px;opacity:1}
+.b-insmenu,.b-addmenu{border:0;margin:0;min-width:0;padding:8px;border-radius:16px;background:var(--tile);border:1px solid var(--hair);font-size:var(--fs-text);line-height:1.35;color:var(--ink)}
+.b-insmenu{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin-top:8px}
+.b-insmenu button,.b-addmenu button{display:flex;align-items:center;gap:8px;min-height:36px;padding:0 12px;border-radius:8px;border:0;background:transparent;font:inherit;font-weight:600;color:var(--ink);text-align:left;cursor:pointer}
+.b-insmenu button:hover,.b-addmenu button:hover{background:var(--sel)}
+.b-insmenu .b-i,.b-addmenu .b-i{color:var(--ink2)}
+
+.b-sepv{width:1px;height:22px;background:var(--hair);margin:0 4px;flex:none}
+.b-wseg{display:flex;gap:2px}
+.b-tbsel{font:inherit;font-weight:600;color:var(--ink);background:transparent;border:0;height:34px;border-radius:8px;padding:0 4px 0 8px;cursor:pointer}
+.b-tbsel:hover{background:var(--sel)}
+
+/* ---------- Test ---------- */
+.b-testh{display:flex;gap:8px;align-items:center}
+.b-facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0 0}
+.b-fact{background:var(--tile);border:1px solid var(--tedge);border-radius:12px;padding:8px 12px}
+.b-fact dt{font-size:var(--fs-label);font-weight:600;color:var(--ink2)}
+.b-fact dd{margin:2px 0 0;font-size:var(--fs-title);font-weight:600;letter-spacing:-.012em;font-variant-numeric:tabular-nums}
+@container bpane (max-width:600px){.b-facts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.b-qs{list-style:none;margin:0;padding:0}
+.b-q{border-top:1px solid var(--hair2);min-height:44px;padding:8px;display:flex;gap:8px;align-items:center}
+.b-qs>.b-q:first-child{border-top:0}
+.b-q.open{background:var(--accs);flex-direction:column;align-items:stretch;gap:0}
+.b-q .b-t{flex:1;min-width:0;font-size:var(--fs-text);line-height:1.4}
+.b-q .b-qn{font-size:.75rem;font-weight:600;color:var(--ink2);width:22px;flex:none;font-variant-numeric:tabular-nums}
+/* A question's tags sit on a line of their own under its words, so the words keep the width of the list. */
+.b-q .b-tags{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-start;flex-basis:100%;margin-left:32px}
+.b-legacy{margin-top:12px;font-size:var(--fs-text)}
+.b-legacy fieldset{border:0;padding:0;margin:0;min-width:0}
+
+/* ---------- Look ---------- */
+.b-icon{display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap;margin-top:12px}
+.b-iconl{display:flex;flex-direction:column;align-items:flex-start;flex:none}
+.b-iconl .b-sizes{margin-top:16px}
+.b-iconr{flex:1;min-width:260px}
+.b-iconr .b-pick:first-of-type{margin-top:0}
+.b-big{filter:drop-shadow(0 12px 24px var(--tilesh))}
+.b-pick{border:0;padding:0;margin:16px 0 0;min-width:0}
+.b-sws{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.b-colw,.b-symw{cursor:pointer;display:block;position:relative}
+.b-col{display:block;width:30px;height:30px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12);position:relative}
+.b-col.on{box-shadow:0 0 0 2.5px var(--pane),0 0 0 4.5px var(--ink)}
+.b-colw input:focus-visible+.b-col,.b-symw input:focus-visible+.b-sym{outline:2.5px solid var(--focus);outline-offset:3px}
+.b-syms{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:8px;margin-top:8px}
+.b-iconr .b-syms{grid-template-columns:repeat(auto-fill,46px)}
+.b-sym{aspect-ratio:1;border-radius:12px;background:var(--sel);display:grid;place-items:center;color:var(--ink)}
+.b-sym svg{width:26px;height:26px}
+.b-sym svg :is([stroke="#fff"],[stroke="#FFFFFF"],[stroke="#ffffff"],[stroke="white"]){stroke:currentColor}
+.b-sym svg :is([fill="#fff"],[fill="#FFFFFF"],[fill="#ffffff"],[fill="white"]){fill:currentColor}
+.b-sym.on{background:var(--ink);color:var(--pane)}
+.b-own{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin-top:12px;font-size:var(--fs-text)}
+.b-own label{display:inline-flex;align-items:center;gap:8px}
+.b-own input[type="color"]{width:44px;height:32px;border:0;border-radius:8px;background:transparent;cursor:pointer;padding:0}
+.b-sizes{display:flex;align-items:flex-end;gap:16px;margin-top:12px}
+.b-sizes div{display:flex;flex-direction:column;align-items:center;gap:8px;font-size:var(--fs-label);color:var(--ink2)}
+.b-coverrow{display:flex;flex-wrap:wrap;gap:16px;align-items:center;margin-top:12px}
+.b-coverbox{width:120px;height:144px;border-radius:16px;overflow:hidden;flex:none;box-shadow:var(--artsh)}
+.b-listimg{margin-top:8px;border-top:1px solid var(--hair2);padding-top:4px}
+.b-listimg img{max-height:160px;border-radius:12px;margin-top:12px}
+.b-prev{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:20px;margin-top:12px;align-items:start}
+@container bpane (max-width:700px){.b-prev{grid-template-columns:minmax(0,1fr)}}
+.b-cardprev{pointer-events:none}
+.b-words{margin:12px 0 8px;display:flex;flex-direction:column;gap:0}
+.b-words div{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--hair2);font-size:var(--fs-text)}
+.b-words dt{color:var(--ink2)}
+.b-words dd{margin:0;font-weight:600;text-align:right}
+.b-onlearn{display:flex;flex-direction:column;align-items:center;gap:8px;font-size:.75rem;font-weight:600;max-width:96px;text-align:center}
+
+/* ---------- Review and Publish ---------- */
+.b-score{display:flex;align-items:center;gap:12px;padding-bottom:8px;border-bottom:1px solid var(--hair)}
+.b-ringp{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;flex:none}
+.b-ringp b{width:46px;height:46px;border-radius:50%;background:var(--pane);display:grid;place-items:center;font-size:.8125rem;font-weight:600;font-variant-numeric:tabular-nums}
+.b-chks{list-style:none;margin:0;padding:0}
+.b-chk{display:flex;gap:8px;align-items:center;min-height:44px;padding:8px;border-top:1px solid var(--hair2);font-size:var(--fs-text)}
+.b-chks>.b-chk:first-child{border-top:0}
+.b-chk .b-t{flex:1;min-width:0}
+.b-chk .b-t b{font-weight:600}
+.b-chk .b-t span{display:block;font-size:.75rem;color:var(--ink2)}
+.b-chk .b-i{color:var(--ink2)}
+.b-chk.no .b-i{color:var(--ink)}
+.b-rev{display:flex;align-items:center;gap:8px;min-height:44px;padding:8px;border-top:1px solid var(--hair2)}
+.b-rev .k-avt{width:28px;height:28px;font-size:0.75rem}
+.b-rev .b-t b{font-size:var(--fs-text);font-weight:600}
+/* A reviewer's note with their decision, once the round has closed. */
+.b-rnote{display:block;margin-top:2px;font-size:var(--fs-text);line-height:1.45;color:var(--ink2);overflow-wrap:anywhere}
+.b-cm{padding:8px 0;border-top:1px solid var(--hair2);font-size:var(--fs-text);line-height:1.45}
+.b-cm:first-child{border-top:0;padding-top:0}
+.b-cm .b-who{display:flex;justify-content:space-between;gap:8px;font-size:.75rem;color:var(--ink2);margin-bottom:4px}
+.b-cm .b-who b{color:var(--ink)}
+/* A reviewer's comment as the author sees it here: Must fix and its label in words, a suggestion with the words now
+   struck through and the new words underlined, and what else it carries. */
+.b-cmt{display:flex;flex-wrap:wrap;gap:4px;margin:2px 0 4px}
+.b-tag.must{background:var(--ink);color:var(--pane)}
+.b-sg,.b-cmx{margin:0 0 4px;overflow-wrap:anywhere}
+.b-sgk{font-size:var(--fs-label);font-weight:600;color:var(--ink2)}
+.b-sg del{color:var(--ink2);text-decoration:line-through}
+.b-sg ins{color:var(--ink);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
+.b-cq{display:block;margin:0 0 4px;padding-left:8px;border-left:3px solid rgba(255,204,0,.62);color:var(--ink2);quotes:none}
+.b-sendform .b-h{font-size:0.875rem}
+.b-revpick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 16px}
+.b-revpick label{display:flex;gap:8px;align-items:center;min-height:32px;font-size:var(--fs-text);cursor:pointer}
+.b-sum{display:flex;gap:16px;align-items:center;padding-bottom:12px;border-bottom:1px solid var(--hair)}
+.b-go{display:flex;align-items:center;gap:12px;padding:12px 0 0;flex-wrap:wrap}
+.b-go .k-pill{flex:none}
+.b-groups{border:0;padding:8px 0 12px;margin:0;min-width:0;display:flex;flex-direction:column;gap:8px}
+.b-grouplist{max-height:200px;overflow:auto;border-radius:12px;border:1px solid var(--hair);padding:8px 12px}
+.b-grouplist label{display:flex;gap:8px;align-items:center;min-height:32px;font-size:var(--fs-text);cursor:pointer}
+.b-versions,.b-decided{list-style:none;margin:0;padding:0}
+
+/* ---------- Sources and Build with Claude ---------- */
+.b-srcfind{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.b-srcfind .k-field{flex:1 1 220px;min-width:0}
+.b-srcfind .k-select{flex:0 1 200px}
+.b-filetile{width:34px;font-size:0.75rem;font-weight:600;letter-spacing:.02em;background:var(--sel);color:var(--ink)}
+.b-srcname{display:block;font-size:var(--fs-text);font-weight:600;color:var(--ink);overflow-wrap:anywhere}
+.b-srcname:hover{text-decoration:underline}
+.b-build{display:flex;align-items:center;gap:8px;min-height:44px;padding:8px 12px;border-top:1px solid var(--hair2);font-size:var(--fs-text)}
+.b-build .b-t{flex:1;min-width:0}
+.b-build .b-t span{display:block;font-size:.75rem;color:var(--ink2)}
+.b-build .b-i{color:var(--ink2)}
+.b-build[data-arrived-stage] .b-t b{display:block;font-weight:600}
+.b-how{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--hair2)}
+.b-how:first-of-type{border-top:0}
+.b-how .b-n{width:22px;height:22px;font-size:0.75rem}
+.b-how .b-t{flex:1;min-width:0}
+.b-how b{display:block;font-size:.875rem;font-weight:600}
+.b-how .b-d{display:block;font-size:var(--fs-text);color:var(--ink2);margin-top:2px;max-width:62ch}
+.b-how .b-req p{font-size:.875rem}
+/* The example conversation: the person's words on the right, Claude's on the left. */
+.b-talk{display:flex;flex-direction:column;gap:8px;padding:12px 0 0}
+.b-msg{font-size:var(--fs-text);line-height:1.45;padding:8px 12px;border-radius:16px;max-width:82%;margin:0}
+.b-msg.me{background:var(--ink);color:var(--pane);align-self:flex-end;border-bottom-right-radius:4px}
+.b-msg.vi{background:var(--tile);border:1px solid var(--tedge);align-self:flex-start;border-bottom-left-radius:4px}
+
+/* More contrast, or no blur: the glass is solid. Reduced motion, from the device or the site's own setting:
+   nothing slides or fades. */
+@media (prefers-contrast:more){.b-top{background:var(--glass-solid);-webkit-backdrop-filter:none;backdrop-filter:none}}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.b-top{background:var(--glass-solid)}}
+@media (prefers-reduced-motion:reduce){.b-menu,dialog.b-sheet{animation:none}.b-work,.b-sheet,.b-blk,.b-ins,.b-plus,.b-left,.b-right,.b-poplive{transition:none!important}}
+html[data-motion="reduce"] :is(.b-menu,dialog.b-sheet){animation:none}
+html[data-motion="reduce"] :is(.b-work,.b-sheet,.b-blk,.b-ins,.b-plus,.b-left,.b-right,.b-poplive){transition:none!important}
+
+/* ================= pages in the site's own frame ================= */
+/* The start screen and the drafts page, in the same language: sections on the pane under a fine line, lists with
+   fine lines between rows, no cards. */
+.b-start,.b-draftspage{margin:0 auto;font-size:var(--fs-text);line-height:1.4;color:var(--ink)}
+.b-start{max-width:1100px}
+.b-start :where(h2,h3,p),.b-draftspage :where(h2,h3,p){margin:0}
+.b-draftspage{display:flex;flex-direction:column;gap:20px;max-width:760px}
+.b-dh1{font-size:1.25rem;font-weight:600;letter-spacing:-.025em;margin:0}
+.b-hero{padding:4px 0 16px}
+.b-hero h2{font-size:1.25rem;font-weight:600;letter-spacing:-.025em;line-height:1.15}
+.b-hero p{font-size:.875rem;color:var(--ink2);margin-top:4px;max-width:64ch}
+/* The four ways in: cells divided by fine lines. */
+.b-ways{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border:1px solid var(--hair);border-radius:var(--k-r-panel,12px);overflow:hidden}
+.b-way{position:relative;padding:16px 20px 20px;display:flex;flex-direction:column;gap:8px;min-height:190px;margin:-1px 0 0 -1px;border-top:1px solid var(--hair);border-left:1px solid var(--hair)}
+.b-way h2{font-size:var(--fs-title);font-weight:600;letter-spacing:-.012em;margin:8px 0 0}
+.b-way p{font-size:var(--fs-text);color:var(--ink2);line-height:1.45;max-width:58ch}
+.b-waychips{list-style:none;display:flex;flex-wrap:wrap;gap:4px;margin:0;padding:0}
+.b-wayact{margin-top:auto;display:flex;flex-direction:column;gap:8px;padding-top:8px}
+.b-wayact>.b-tag{align-self:flex-start}
+.b-wayform{display:flex;gap:8px;flex-wrap:wrap}
+.b-wayform :is(select,input){flex:1 1 200px;min-width:0}
+.b-stagescard,.b-drafts{margin-top:24px}
+.b-line{list-style:none;margin:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:0;padding:8px 0 8px}
+.b-ls{padding:8px 8px 0 0;position:relative}
+.b-ls .b-n{position:relative;display:grid;width:22px;height:22px;font-size:0.75rem}
+.b-ls b{display:block;font-size:var(--fs-text);font-weight:600;margin-top:8px}
+.b-ls span{display:block;font-size:.75rem;color:var(--ink2);line-height:1.35;margin-top:2px}
+.b-stagesnote{padding:0 0 4px}
+.b-drafts ul{list-style:none;margin:0;padding:0}
+.b-drafts .b-cr{display:flex;align-items:center;gap:12px;min-height:44px;padding:8px;border-top:1px solid var(--hair2)}
+.b-drafts li.b-cr:first-child{border-top:0}
+.b-drafts .b-cr b{font-size:var(--fs-text);font-weight:600}
+/* How far a draft has got, a mark for each of the seven stages: filled for done, half for needing attention. */
+.b-prog{display:flex;gap:4px;flex:none}
+.b-prog i{width:14px;height:4px;border-radius:4px;background:var(--ink4)}
+.b-prog i.d{background:var(--ink)}
+.b-prog i.c{background:var(--ink2)}
+@media (max-width:820px){.b-ways{grid-template-columns:minmax(0,1fr)}.b-line{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* The courses list, which has not moved to the look yet: as it was. */
+.b-listbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.b-listfind{display:flex;gap:8px;flex:0 1 380px}
+.b-listfind .k-field{flex:1;min-width:0}
+.b-courselist{list-style:none;margin:0;padding:0}
+.b-courserow{display:flex;align-items:center;gap:12px;min-height:68px;padding:8px 12px 8px 16px;border-top:.5px solid var(--sep)}
+.b-courserow:first-child{border-top:0}
+.b-courserow .b-t{flex:1;min-width:0}
+.b-courserow .b-t span{display:block;font-size:0.75rem;color:var(--tx2)}
+.b-coursename{display:block;font-size:0.875rem;font-weight:600;color:var(--tx);text-decoration:none;overflow-wrap:anywhere}
+.b-coursename:hover{text-decoration:underline}
+.b-courserow .b-tags{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+@media (max-width:699px){.b-courserow{flex-wrap:wrap}.b-courserow .b-tags{order:3;flex-basis:100%;justify-content:flex-start;padding-left:64px}}
+
+/* ---------- the builder's own functions (docs/features/course-builder.md, sections 17 and 18) ---------- */
+/* Compare in the top bar. */
+.b-cmpb{min-height:30px;padding:0 8px;border-radius:8px;border:0;background:var(--sel);font:inherit;font-weight:600;color:var(--ink2);white-space:nowrap;flex:none;cursor:pointer}
+.b-cmpb:hover{color:var(--ink)}
+.b-cmpb.on{background:var(--ink);color:var(--pane);font-weight:600}
+/* The versions, from "Version n is live". */
+.b-vers>summary{gap:4px}
+.b-vpop{left:0;right:auto;width:min(420px,calc(100vw - 40px))}
+.b-vrow{display:flex;align-items:center;gap:8px;padding:8px 8px 8px 8px;border-radius:8px}
+.b-vrow+.b-vrow{border-top:1px solid var(--hair2)}
+.b-vrow>div{flex:1;min-width:0}
+.b-vrow b{font-weight:600}
+.b-vrow small{display:block;font-size:.75rem;color:var(--ink2);margin-top:1px}
+.b-vrow em{font-style:normal;font-size:0.75rem;font-weight:600;letter-spacing:.04em;text-transform:uppercase;padding:1px 8px;border-radius:4px;background:var(--ink);color:var(--pane);margin-left:8px;vertical-align:1px}
+.b-menu .b-vrow :is(a,button).k-btn{width:auto;flex:none;justify-content:center}
+.b-menu .b-vrow form{flex:none}
+/* Cards in the right pane: what to put right, advice, and each change while comparing. */
+.b-cards{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:8px}
+.b-card{padding:12px 12px;border-radius:12px;background:var(--pane);border:1px solid var(--hair)}
+.b-card b{display:block;font-weight:600;margin-bottom:2px;overflow-wrap:anywhere}
+.b-card p{margin:0;color:var(--ink2);font-size:0.75rem;line-height:1.45;overflow-wrap:anywhere}
+.b-card.adv{background:none;border-style:dashed}
+.b-card.good{border-style:solid;border-color:var(--hair2)}
+.b-cacts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+/* The library, in the left pane of Content. */
+.b-lib{display:flex;flex-direction:column}
+.b-lib>.b-rh .b-ib{width:26px;height:26px;z-index:1}
+.b-lcap{display:flex;justify-content:space-between;margin:0;padding:12px 8px 2px;font-size:var(--fs-label);font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--ink2)}
+.b-lcap span{font-variant-numeric:tabular-nums}
+.b-lnote{margin:0;padding:2px 8px 8px;font-size:.75rem;line-height:1.4;color:var(--ink2)}
+/* The course's file storage (decision 0085): one bar of three parts, other files solid, this course striped and the
+   space left as the empty track, so the parts differ by pattern as well as colour, in light and dark alike. */
+.b-store{display:flex;flex-direction:column}
+.b-storebar{display:flex;height:12px;margin:4px 8px 8px;border-radius:4px;background:var(--sel);box-shadow:inset 0 0 0 1px var(--ink3);overflow:hidden}
+.b-storep{display:block;height:100%}
+.b-storep.some{min-width:2px}
+.b-storep.other,.b-storesw.other{background:var(--ink2)}
+.b-storep.course,.b-storesw.course{background:repeating-linear-gradient(135deg,var(--acct) 0 3px,var(--pane) 3px 5px)}
+.b-storesw.left{background:var(--sel);box-shadow:inset 0 0 0 1px var(--ink3)}
+.b-storebar.over{box-shadow:inset 0 0 0 2px var(--badt)}
+.b-storekey{list-style:none;display:flex;flex-wrap:wrap;gap:4px 12px;margin:0;padding:0 8px 4px;font-size:.75rem;color:var(--ink2)}
+.b-storekey li{display:inline-flex;align-items:center;gap:4px}
+.b-storekey b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+.b-storesw{display:inline-block;width:12px;height:12px;border-radius:4px;flex:none}
+.b-storewarn{display:flex;gap:8px;align-items:flex-start;margin:0 8px 8px;padding:8px;border-radius:8px;background:var(--sel);color:var(--ink);font-size:.75rem;line-height:1.4}
+.b-storewarn.over{color:var(--badt);font-weight:600}
+.b-llist{list-style:none;margin:0;padding:0}
+.b-librow{display:grid;grid-template-columns:18px minmax(0,1fr) auto;gap:8px;align-items:center;min-height:42px;padding:4px 4px 4px 8px;border-radius:8px;color:var(--ink)}
+a.b-librow:hover,.b-librow:hover{background:var(--sel)}
+.b-librow>.b-i{color:var(--ink2)}
+/* Each line reads in full: a long name or place wraps onto another line rather than being cut off. */
+.b-librow .b-t{min-width:0;overflow-wrap:anywhere;line-height:1.35;padding-block:4px}
+.b-librow small{display:block;font-size:0.75rem;color:var(--ink2);overflow-wrap:anywhere}
+.b-librow .b-ib{width:26px;height:26px}
+.b-libback{margin-top:8px}
+/* Guided: the page step by step. */
+.b-guided{display:flex;flex-direction:column;min-height:100%}
+.b-gsteps{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.b-gstep{display:grid;grid-template-columns:20px minmax(0,1fr);gap:8px;align-items:start;padding:8px;border-radius:8px;color:var(--ink)}
+.b-gstep small{display:block;font-size:.75rem;color:var(--ink2);margin-top:2px}
+.b-gstep .k-btn{margin-top:8px}
+.b-gtk{width:18px;height:18px;border-radius:50%;border:1.5px solid var(--ink3);display:grid;place-items:center;margin-top:1px}
+.b-gstep.ok{color:var(--ink2)}
+.b-gstep.ok .b-gtk{background:var(--ink2);border-color:var(--ink2);color:var(--pane2)}
+.b-gstep.now{background:var(--pane);box-shadow:0 0 0 1px var(--hair)}
+.b-gstep.now .b-gtk{border-color:var(--acc)}
+.b-gfoot{margin-top:auto;padding:12px 8px 4px;display:grid;gap:8px;font-size:.75rem;color:var(--ink2);font-variant-numeric:tabular-nums}
+.b-gfoot .k-btn{justify-self:start}
+/* Layouts to start a page from. */
+.b-lay{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:0 8px}
+.b-lay button{display:grid;gap:4px;padding:8px 8px;border-radius:8px;border:1px solid var(--hair);background:var(--pane);font:inherit;font-size:0.75rem;text-align:center;color:var(--ink2);cursor:pointer}
+.b-lay button:hover{border-color:var(--ink3);color:var(--ink)}
+.b-lay i{display:grid;gap:4px}
+.b-lay i u{display:block;height:4px;border-radius:4px;background:var(--ink4);text-decoration:none}
+.b-lay i u.b{height:16px;border-radius:4px}
+/* In Guided's narrow pane the layouts are rows, the sketch beside the name, so each name reads on one line. */
+.b-guided .b-lay{grid-template-columns:minmax(0,1fr)}
+.b-guided .b-lay button{grid-template-columns:40px minmax(0,1fr);align-items:center;gap:8px;text-align:left;font-size:.8125rem;padding:4px 8px}
+.b-lays{margin-top:16px;padding:12px 0 4px;border-top:1px dashed var(--ink4)}
+.b-lays .b-lay{padding:0;max-width:420px}
+.b-menucap{margin:0;padding:8px 8px 4px;font-size:var(--fs-label);font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--ink2)}
+.b-lays .b-menucap{padding:0 0 8px}
+/* Copy a block to another page, from the bar. */
+.b-copyto{position:relative}
+.b-fsum{min-width:34px;height:34px;padding:0 8px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;gap:1px;color:var(--ink);cursor:pointer}
+.b-fsum:hover{background:var(--sel)}
+.b-fsum:focus-visible{outline:2.5px solid var(--focus);outline-offset:1px}
+/* Media inside the page, at the width the author chose. */
+@container cvpane (min-width:700px){.b-page .cv-media.wide,.b-page .cv-docl.wide{margin-inline:-40px}}
+.b-page .cv-media.full,.b-page .cv-docl.full{width:100cqw;margin-inline:calc(50% - 50cqw)}
+.b-page .cv-media.full .cv-plate{border-radius:0;border-inline:0}
+.b-page .cv-media.full .cv-mline{margin-inline:16px}
+/* Comparing: the page marked up, or side by side. */
+.b-cblk{position:relative;margin:12px 0}
+.b-cblk.chg{outline:1.5px solid var(--ink);outline-offset:8px;border-radius:8px}
+.b-cblk.gone{opacity:.62}
+.b-what{position:absolute;z-index:2;top:-19px;left:-9px;height:16px;padding:0 8px;border-radius:4px 4px 4px 0;background:var(--ink);color:var(--pane);font:600 .625rem/16px var(--font);letter-spacing:.02em;white-space:nowrap}
+.b-desk ins{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px;background:var(--sel);border-radius:4px;padding:0 2px;font-weight:600}
+.b-desk del{text-decoration:line-through;color:var(--ink2)}
+.b-sxs{width:min(1180px,100%);margin:0 auto 32px;background:var(--pane);border-radius:16px;box-shadow:0 0 0 1px var(--hair2),0 20px 50px -30px rgba(0,0,0,.3);overflow:hidden}
+.b-sxh{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);font-size:.75rem;color:var(--ink2);border-bottom:1px solid var(--hair)}
+.b-sxh span{padding:8px 20px}
+.b-sxh span+span,.b-cell+.b-cell{border-left:1px solid var(--hair)}
+.b-sxh b{color:var(--ink)}
+.b-pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.b-pair+.b-pair .b-cell{border-top:1px solid var(--hair2)}
+.b-cell{position:relative;padding:16px 24px;min-width:0;font-size:0.875rem;line-height:1.5}
+.b-pair.chg .b-cell{background:var(--tile)}
+.b-cell .cv-media,.b-cell .cv-docl{margin:4px 0}
+.b-cell>.b-what{top:6px;left:auto;right:10px;border-radius:4px}
+.b-gapc{margin:0;color:var(--ink2);font-style:italic}
+/* Find and replace. */
+dialog.b-find{width:min(620px,calc(100vw - 40px))}
+.b-findf{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 12px;align-items:center;margin:12px 0 8px}
+.b-findo{grid-column:2;display:flex;flex-wrap:wrap;gap:8px 16px}
+.b-findo .b-checkrow{min-height:28px}
+/* A tick box with its words beside it: the box is drawn by .k-check on the input, the words are the label. */
+.b-checkrow{display:inline-flex;align-items:center;gap:8px;min-height:32px;cursor:pointer;font-size:var(--fs-text);color:var(--ink)}
+.b-findl{list-style:none;margin:8px 0 0;padding:0;max-height:40vh;overflow:auto;border-top:1px solid var(--hair2)}
+.b-findl li{display:flex;align-items:center;gap:8px;min-height:44px;padding:8px 0;border-bottom:1px solid var(--hair2)}
+.b-findl li>div{flex:1;min-width:0}
+.b-findl b{display:block;font-weight:600;overflow-wrap:anywhere}
+.b-findl small{display:block;color:var(--ink2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.b-findsaid{margin-top:8px}
+/* At a phone's width, media inside the page runs edge to edge, as on a phone. */
+@container cvpane (max-width:450px){.b-page .cv-media,.b-page .cv-docl{width:100cqw;margin-inline:calc(50% - 50cqw)}.b-page .cv-plate,.b-page .cv-docl{border-radius:0;border-inline:0}}
+/* A picture, video or document drawn wider than the column: its block is as wide, so the outline and its name
+   wrap what is shown, and the handle sits clear of it. */
+@container cvpane (min-width:700px){.b-blk[data-w="wide"]{margin-inline:-40px}}
+.b-blk[data-w="full"]{margin-inline:calc(50% - 50cqw)}
+.b-blk[data-w] :is(.cv-media,.cv-docl):is(.wide,.full){width:auto;margin-inline:0}
+.b-blk[data-w="full"] .b-imgf{margin-inline:16px}
+@container cvpane (max-width:450px){.b-blk[data-w]{margin-inline:calc(50% - 50cqw)}.b-blk[data-w] :is(.cv-media,.cv-docl){width:auto;margin-inline:0}.b-blk[data-w] .b-imgf{margin-inline:12px}}
+/* Edge to edge, the outline is drawn just inside the block, with its name and handle on its top edge. */
+.b-blk[data-w="full"]{outline-offset:-2px}
+.b-blk[data-w="full"].sel::before{left:0}
+.b-blk[data-w="full"] .b-bgrip{left:auto;right:6px;top:-30px}
+@container cvpane (max-width:450px){.b-blk[data-w]{outline-offset:-2px}.b-blk[data-w].sel::before{left:0}.b-blk[data-w] .b-bgrip{left:auto;right:6px;top:-30px}}
+[data-changes] .b-pt{margin-top:16px}
+.b-pb[data-coach]+.b-pb .b-pt{margin-top:0}
+.b-ctitle2{margin:0 0 8px;font-size:1.25rem;font-weight:600;letter-spacing:-.02em;color:var(--ink)}
+.b-pair.chg .b-cell:last-child{padding-top:24px}
+
+/* ---------- one column: below a laptop's width, zoomed in, and on a tablet or phone ---------- */
+/* The same width as NARROW in frame.tsx. The builder is one column that scrolls as a page in the window: the top
+   bar, the course map and the work, one after another, so nothing has to fit beside anything else. The top bar
+   wraps onto rows: the course and Sources, the stages, then the tools and the way on. Each side pane is a sheet
+   that slides over the page from its own side, opened by its button in the top bar, with its name and a way to
+   close it at its head; the page behind it dims and is out of reach until it closes. The bar under a page sticks to
+   the foot of the window, and the window keeps room for it, so nothing the keyboard reaches is ever under it. */
+.b-scrim,.b-shd{display:none}
+@media (max-width:1099px){
+  /* What the keyboard reaches is kept clear of the toolbar, held at the top, and of the bar at the foot. */
+  .cv:has(.b-desk){scroll-padding:60px 0 calc(72px + env(safe-area-inset-bottom,0px))}
+  .b-root,.b-desk{flex:1 0 auto;min-height:auto}
+  .b-top{flex-wrap:wrap;row-gap:8px;column-gap:8px;padding-block:8px;padding-inline:max(10px,env(safe-area-inset-left,0px)) max(10px,env(safe-area-inset-right,0px))}
+  .b-crs{flex:1 1 9rem;min-width:0;margin-right:0}
+  .b-cline{flex-wrap:wrap;white-space:normal;row-gap:0}
+  /* The line wraps here, so the dot between the state and "Version n is live" would start a line: each reads alone. */
+  .b-cline .b-csep{display:none}
+  /* The state and "Saved" (or the demo's longer "Not saved: this is the demo") wrap in the room beside Sources. */
+  .b-cline .b-state{white-space:normal;flex:1 1 auto;min-width:0}
+  /* The stages wrap under the course here, so "Version n is live" takes its full height in the line. */
+  .b-cline .b-vbtn{margin:-2px 0 0}
+  /* The stages: in one row where they fit, in two on a phone, each with its name and its mark. */
+  .b-steps{flex:1 1 100%;display:grid;grid-template-columns:repeat(auto-fill,minmax(4.5rem,1fr));gap:1px}
+  .b-step,.b-step:not(.on),.b-step.on{justify-content:center;padding:0 4px;gap:4px;font-size:.75rem;min-height:30px}
+  .b-tools{flex:none;justify-content:flex-end;flex-wrap:wrap;gap:4px;margin-left:auto}
+  .b-nextto{display:none}
+  /* The versions drop under the whole bar, as wide as it. */
+  .b-vers.b-menuwrap{position:static}
+  .b-vpop{left:10px;right:10px;width:auto;max-height:70dvh;overflow:auto}
+  .b-work{display:flex;flex-direction:column;flex:1 0 auto;min-height:auto;transition:none}
+  .b-pane,.b-stage{flex:1 0 auto;overflow:visible;overflow-x:clip}
+  .b-stage{display:flex;flex-direction:column}
+  .b-board{flex:1 0 auto;height:auto;overflow:visible;padding:12px 12px 12px}
+  .b-desk{padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))}
+  /* Where the bar at the foot shows (Review and Publish), the page scrolls above it, not under it: no control is
+     ever half covered by the bar's buttons, wherever the page has been scrolled to. */
+  .cv:has(.b-desk[data-left="none"]){bottom:calc(61px + env(safe-area-inset-bottom,0px))}
+  .b-desk[data-left="none"]{padding-bottom:0}
+  /* The side panes as sheets. */
+  /* The side panes as sheets that rise from the foot of the window. */
+  .b-left,.b-right{position:fixed;z-index:40;left:0;right:0;bottom:0;max-height:min(80dvh,720px);display:flex;flex-direction:column;visibility:hidden;border:0;border-radius:20px 20px 0 0;box-shadow:none;transform:translateY(100%);transition:transform 300ms var(--ease),visibility 0s 300ms;padding-bottom:env(safe-area-inset-bottom,0px)}
+  .b-desk[data-sheet="left"] .b-left,.b-desk[data-sheet="right"] .b-right{visibility:visible;transform:none;box-shadow:0 -12px 40px rgba(0,0,0,.2);transition:transform 300ms var(--ease),visibility 0s}
+  .b-rail{width:100%;height:auto;flex:1 1 auto;min-height:0}
+  .b-right-in{width:100%;flex:1 1 auto;min-height:0;height:auto}
+  .b-shd{display:flex;flex:none;align-items:center;gap:8px;min-height:52px;padding:8px 8px 8px 16px;border-bottom:1px solid var(--hair);background:var(--pane2);border-radius:20px 20px 0 0}
+  .b-shd h2{flex:1;min-width:0;margin:0;font-size:0.875rem;font-weight:600;letter-spacing:-.01em;overflow-wrap:anywhere}
+  .b-shd .b-ib{width:36px;height:36px}
+  .b-scrim{display:block;position:fixed;inset:0;z-index:39;background:rgba(10,10,14,.36);opacity:0;pointer-events:none;transition:opacity 300ms}
+  .b-desk[data-sheet] .b-scrim{opacity:1;pointer-events:auto}
+}
+/* On a phone: the work runs closer to the edges. */
+@container bpane (max-width:440px){.b-wcol{padding:16px 16px 48px;gap:24px}}
+@media (max-width:599px){.b-board{padding:8px 8px 12px}}
+/* A touch screen has no pointer to drag with, so the handle goes; Move up and Move down in the toolbar do the same. */
+@media (hover:none) and (pointer:coarse){.b-bgrip{display:none}}
+@media (prefers-reduced-motion:reduce){.b-left,.b-right,.b-scrim{transition:none!important}}
+html[data-motion="reduce"] :is(.b-scrim){transition:none!important}
+
+/* A block editor's fields: each name above its field (WCAG 3.3.2), the words of a radio button starting with a
+   capital where its full name runs on from words only a screen reader hears. */
+.b-stepf>.b-l{margin-top:4px}
+.b-stepf>.b-l:first-child{margin-top:0}
+.b-cap{display:inline-block}
+.b-cap::first-letter{text-transform:uppercase}
+/* Reviewers to choose, and fields side by side: one under another in a narrow column, a long address wrapping. */
+.b-revpick label>span{min-width:0;overflow-wrap:anywhere}
+@container bpane (max-width:600px){.b-revpick{grid-template-columns:minmax(0,1fr)}}
+@container bpane (max-width:440px){.b-2{grid-template-columns:minmax(0,1fr)}}
+
+/* The Key point field's name, kept on screen above it (WCAG 3.3.2). */
+.b-plead-l{display:block;margin-top:8px;font-size:.75rem;font-weight:600;color:var(--ink2);letter-spacing:.02em}
+
+/* ---------- the toolbar, the parts and Work with (decision 0068) ---------- */
+/* The toolbar under the top bar, like a word processor's: Undo and Redo, the stage's tools in named groups, then
+   View as and Help at its right. With less room the groups' names go (each group keeps its name for a screen
+   reader), then the tools' words (each keeps its name in its tip and for a screen reader); in one column the
+   stage's tools are one menu. */
+.b-tb{flex:none;position:relative;z-index:15;display:flex;align-items:center;gap:4px;min-height:48px;min-width:0;padding:4px max(12px,env(safe-area-inset-right,0px)) 4px max(12px,env(safe-area-inset-left,0px));background:var(--pane);border-bottom:1px solid var(--hair)}
+.b-tgw,.b-tg{display:flex;align-items:center;gap:2px;flex:none;min-width:0}
+.b-tsep{width:1px;height:24px;background:var(--hair);margin:0 8px;flex:none}
+.b-glab{font-size:var(--fs-label);font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--ink2);margin:0 4px 0 2px;white-space:nowrap}
+.b-tool{height:32px;min-width:32px;padding:0 8px;border-radius:8px;border:0;background:transparent;display:inline-flex;align-items:center;justify-content:center;gap:4px;font:inherit;font-size:var(--fs-text);font-weight:600;color:var(--ink);white-space:nowrap;cursor:pointer;list-style:none;text-decoration:none}
+.b-desk a.b-tool{color:var(--ink)}
+.b-tool::-webkit-details-marker{display:none}
+.b-tool:hover:not(:disabled){background:var(--sel)}
+.b-tool:disabled{color:var(--ink3);cursor:default}
+.b-tool[aria-pressed="true"],.b-tool[aria-pressed="true"]:hover{background:var(--ink);color:var(--pane)}
+.b-menuwrap[open]>summary.b-tool{background:var(--sel)}
+.b-thint{font-size:.75rem;color:var(--ink2);margin-left:4px;white-space:nowrap}
+.b-tsp{flex:1;min-width:8px}
+.b-tctl{display:inline-flex;align-items:center}
+.b-wseg{display:flex;gap:2px}
+.b-tb .b-mw button{height:32px;padding:0 8px;border-radius:8px;border:0;background:transparent;font:inherit;font-weight:600;color:var(--ink);cursor:pointer}
+.b-tb .b-mw button:hover{background:var(--sel)}
+.b-tb .b-mw button[aria-pressed="true"]{background:var(--ink);color:var(--pane)}
+.b-tb .b-fsum{height:32px;min-width:32px;padding:0 8px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;gap:1px;color:var(--ink);cursor:pointer;list-style:none}
+.b-tb .b-fsum:hover{background:var(--sel)}
+.b-tb .b-fsum::-webkit-details-marker{display:none}
+.b-tb .b-fsum:focus-visible{outline:2.5px solid var(--focus);outline-offset:1px}
+.b-tmenu,.b-copymenu{left:0;right:auto;max-height:min(420px,70dvh);overflow:auto;min-width:240px}
+.b-menu .b-thint{display:block;padding:4px 8px 8px;margin:0;white-space:normal}
+.b-menu :is(a,button)[aria-pressed="true"]{font-weight:600;background:var(--sel)}
+.b-copymenu button{font-weight:600}
+.b-tone{display:none}
+/* View as: Computer, Tablet or Phone, in words, at the toolbar's right. */
+.b-viewas{display:flex;align-items:center;gap:8px;flex:none}
+.b-vlab{font-size:.75rem;font-weight:600;color:var(--ink2);white-space:nowrap}
+.b-vseg{display:flex;gap:2px;padding:2px;border-radius:12px;background:var(--sel)}
+.b-vseg button{height:28px;padding:0 8px;border-radius:8px;border:0;background:transparent;display:inline-flex;align-items:center;gap:4px;font:inherit;font-weight:600;color:var(--ink2);white-space:nowrap;cursor:pointer}
+.b-vseg button:hover{color:var(--ink)}
+.b-vseg button[aria-pressed="true"]{background:var(--pane);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.12),0 0 0 .5px var(--hair)}
+.b-thelp{margin-left:4px}
+@container builder (max-width:1500px){.b-glab,.b-vlab{display:none}}
+@container builder (max-width:1300px){.b-tl{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}}
+@container builder (max-width:1180px){.b-thint{display:none}}
+.b-tb:is([data-fit="1"],[data-fit="2"],[data-fit="3"],[data-fit="4"]) :is(.b-glab,.b-vlab){display:none}
+.b-tb:is([data-fit="2"],[data-fit="3"],[data-fit="4"]) .b-tl,.b-tb:is([data-fit="3"],[data-fit="4"]) .b-vw{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.b-tb:is([data-fit="3"],[data-fit="4"]) .b-thint{display:none}
+.b-tb[data-fit="4"]{flex-wrap:wrap;row-gap:4px}
+
+/* The stage as a menu, on a phone. */
+.b-stagemenu{display:none}
+.b-stagebtn{display:inline-flex;align-items:center;gap:8px;min-height:32px;padding:0 8px 0 12px;border-radius:8px;background:var(--sel);font-weight:600;color:var(--ink);white-space:nowrap;cursor:pointer;list-style:none}
+.b-stagebtn::-webkit-details-marker{display:none}
+.b-stagemenu .b-menu{left:0;right:auto}
+.b-stagemenu .b-menu a[aria-current="step"]{background:var(--accs);font-weight:600}
+
+/* The left panel: Parts or the Library on Outline, Content and Test; the Library on the other stages. */
+.b-ltabs{display:flex;gap:2px;padding:2px;margin:8px 0 4px;border-radius:12px;background:var(--sel)}
+.b-ltabs button{flex:1;min-height:28px;border-radius:8px;border:0;background:transparent;font:inherit;font-weight:600;color:var(--ink2);cursor:pointer}
+.b-ltabs button:hover{color:var(--ink)}
+.b-ltabs button[aria-pressed="true"]{background:var(--pane);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.12),0 0 0 .5px var(--hair)}
+.b-parts{display:flex;flex-direction:column;gap:12px;padding-bottom:12px}
+.b-ptime .b-bar{margin:4px 8px 0;height:4px}
+.b-ptime .b-rh{white-space:nowrap}
+.b-ppart{display:flex;flex-direction:column;gap:2px}
+.b-ptt{display:flex;justify-content:space-between;gap:8px;padding:4px 8px;font-weight:600;font-size:var(--fs-text)}
+.b-ptt .b-t{min-width:0;overflow-wrap:anywhere}
+.b-pm{font-size:.75rem;font-weight:400;color:var(--ink2);white-space:nowrap;font-variant-numeric:tabular-nums;flex:none}
+.b-pi{display:flex;align-items:center;gap:8px;width:100%;min-height:32px;padding:4px 8px;border-radius:8px;border:0;background:transparent;font:inherit;font-size:var(--fs-text);line-height:1.3;color:var(--ink2);text-align:left;cursor:pointer}
+.b-pi:hover{background:var(--sel);color:var(--ink)}
+.b-pi .b-t{flex:1;min-width:0;overflow-wrap:anywhere}
+.b-pi[aria-current="page"]{background:var(--pane);color:var(--ink);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.12),0 0 0 .5px var(--hair)}
+.b-pi.lit{outline:2px solid var(--acc);outline-offset:-2px}
+.b-pi:focus-visible{outline-offset:-2.5px}
+.b-pmark{display:grid;place-items:center;color:var(--ink);flex:none}
+.b-pouts{display:flex;flex-direction:column;gap:4px}
+.b-pocs{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:0 8px}
+.b-pocs>div{display:flex;flex-wrap:wrap;gap:4px}
+.b-pocs button{width:28px;height:28px;border-radius:50%;border:1px solid var(--hair);background:transparent;font:inherit;font-size:.75rem;font-weight:600;display:grid;place-items:center;color:var(--ink2);cursor:pointer}
+.b-pocs button:hover{border-color:var(--ink3);color:var(--ink)}
+.b-pocs button[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:var(--accon)}
+.b-pocs .b-lnote{padding:0}
+.b-lempty{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding:24px 8px;color:var(--ink2);font-size:var(--fs-text)}
+.b-lempty b{color:var(--ink);font-size:.875rem}
+
+/* The right panel's head: Work with, Yourself, Coach or Claude. */
+.b-with{flex:none;display:flex;flex-direction:column;gap:8px;padding:12px;border-bottom:1px solid var(--hair)}
+.b-withl{font-size:var(--fs-label);font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--ink2)}
+.b-mode{display:flex;gap:2px;padding:2px;border-radius:12px;background:var(--sel)}
+.b-mode button{flex:1;min-height:30px;padding:0 4px;border-radius:8px;border:0;background:transparent;font:inherit;font-weight:600;color:var(--ink2);display:flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap}
+.b-mode button:hover{color:var(--ink)}
+.b-mode button[aria-pressed="true"]{background:var(--pane);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.12),0 0 0 .5px var(--hair)}
+.b-gap{margin-top:8px}
+.b-elsewhere{margin-top:12px;padding-top:8px;border-top:1px solid var(--hair2)}
+
+/* Asked once of a new course, and on coming back to Claude's drafts. */
+dialog.b-ask h2{margin:4px 0 0;font-size:var(--fs-title);font-weight:600;letter-spacing:-.012em;text-wrap:balance}
+dialog.b-ask .b-sheeth h2{margin:0}
+.b-choices{display:grid;gap:8px;margin:12px 0 8px}
+.b-choice{display:flex;gap:12px;align-items:flex-start;width:100%;padding:12px;border-radius:12px;border:1px solid var(--hair);background:var(--pane);font:inherit;font-size:var(--fs-text);text-align:left;color:var(--ink);cursor:pointer}
+.b-choice:hover{border-color:var(--ink3)}
+.b-choice[aria-pressed="true"]{border-color:var(--acc);background:var(--accs)}
+.b-choice b{display:block;font-weight:600}
+.b-choice span span{display:block;color:var(--ink2);margin-top:2px;line-height:1.4}
+.b-choice .b-i{margin-top:1px}
+.b-ask .b-sheetf{margin-top:12px}
+
+/* Course size: three choices, each with its line; the chosen one in the accent. */
+.b-sizes{gap:8px}
+.b-wcol .b-sec>.b-sizes>.b-size+.b-size{margin-top:8px}
+.b-size{display:flex;gap:12px;align-items:flex-start;padding:12px;border-radius:12px;border:1px solid var(--hair);background:var(--pane);font-size:var(--fs-text);color:var(--ink);cursor:pointer}
+.b-size:hover{border-color:var(--ink3)}
+.b-size:has(:checked){border-color:var(--acc);background:var(--accs)}
+.b-size:has(:disabled){cursor:default}
+.b-size b{display:block;font-weight:600}
+.b-size>span>span{display:block;color:var(--ink2);margin-top:2px;line-height:1.4}
+.b-size .b-sizek{display:inline;color:var(--ink2);font-weight:400;margin:0}
+.b-size .k-check{margin-top:2px;flex:none}
+
+/* The bar at the foot of the window in one column: Parts or the Library, and the right panel, each as a sheet. */
+.b-bbar{display:none}
+@media (max-width:1099px){
+  .b-tgw,.b-tb>.b-tsep{display:none}
+  .b-tone{display:block}
+  .b-bbar{display:flex;gap:8px;position:fixed;z-index:35;left:0;right:0;bottom:0;padding:8px max(12px,env(safe-area-inset-right,0px)) calc(8px + env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px));background:var(--pane);border-top:1px solid var(--hair)}
+  .b-bbar button{flex:1;min-height:44px;border-radius:12px;border:0;background:var(--sel);display:inline-flex;align-items:center;justify-content:center;gap:8px;font:inherit;font-weight:600;color:var(--ink);cursor:pointer}
+  .b-bbar button[aria-expanded="true"]{background:var(--ink);color:var(--pane)}
+  .b-bbar .b-badge{margin-left:2px}
+  .b-tb{position:sticky;top:0;z-index:16}
+}
+/* On a phone: the stage is a menu at the top, and View as shows its icons, each named. */
+@media (max-width:900px){
+  .b-steps{display:none!important}
+  .b-stagemenu{display:block}
+  .b-vw{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+}
+/* On the narrowest phones the tools' menu is its mark, named for a screen reader. */
+@media (max-width:380px){.b-tone>summary>span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}}
+
+/* ---------- the Design screen (decision 0072) ---------- */
+/* The top bar: the course on the left, the three stages in the middle, the stage's own button on the right. */
+@media (min-width:1100px){
+  .b-top{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);column-gap:12px}
+  .b-top .b-crs{margin-right:0}
+  .b-top .b-tools{justify-self:end}
+}
+.b-step.locked .b-n{background:transparent;color:var(--ink2)}
+/* The role menu is the shared one (app.css, .k-rolemenu): in the builder its "You're the" gives way with less room. */
+@container builder (max-width:1180px){.k-rolel{display:none}}
+
+/* The middle pane takes its whole width, with room at its sides. */
+.b-dwide{position:relative;padding:20px 24px 64px;display:flex;flex-direction:column;gap:16px;min-width:0}
+.b-design{display:flex;flex-direction:column;gap:16px;min-width:0}
+.b-bigger{display:none}
+
+/* The course home on one line. */
+.b-home{display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:16px;background:var(--pane);box-shadow:var(--csh);min-width:0}
+.b-homet{flex:1;min-width:0}
+.b-homet h2{font-size:var(--fs-title);font-weight:600;letter-spacing:-.012em;overflow-wrap:anywhere}
+.b-homet p{margin-top:2px;color:var(--ink2);font-size:var(--fs-text);line-height:1.4}
+.b-homeb{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;flex:none;max-width:50%}
+
+/* The drag-in bar: tinted with the accent so it is never taken for the top bar, and held above the modules. */
+.b-palette{position:sticky;top:0;z-index:12;padding:8px 12px 12px;border-radius:16px;background:color-mix(in srgb,var(--acc) 7%,var(--pane));border:1px solid color-mix(in srgb,var(--acc) 45%,transparent);min-width:0}
+.b-palh{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;min-height:28px}
+.b-palt{font-size:var(--fs-label);font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--acct)}
+.b-uplink{display:inline-flex;align-items:center;gap:4px;min-height:24px;padding:0 4px;border:0;border-radius:8px;background:transparent;font:inherit;font-size:var(--fs-label);font-weight:600;color:var(--acct);cursor:pointer}
+.b-uplink:hover{text-decoration:underline}
+.b-pal{--tw:72px;display:flex;flex-wrap:nowrap;align-items:stretch;gap:8px;overflow:hidden;margin-top:4px;padding:2px}
+.b-pgw{display:flex;align-items:stretch;gap:8px;flex:none}
+.b-pgw[hidden]{display:none}
+.b-pend{margin-left:auto}
+.b-pdiv{width:1px;background:color-mix(in srgb,var(--acc) 30%,transparent);flex:none}
+.b-pgrp{display:flex;flex-direction:column;gap:4px}
+.b-pglab{font-size:.75rem;letter-spacing:.05em;text-transform:uppercase;color:var(--ink2);padding-left:2px;white-space:nowrap}
+.b-pgi{display:flex;gap:4px}
+.b-ptile{width:var(--tw);min-height:64px;padding:4px 2px;border-radius:12px;border:1px dashed var(--ink3);background:var(--pane);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font:inherit;font-size:.75rem;line-height:1.15;color:var(--ink);text-align:center;cursor:grab;list-style:none;flex:none}
+.b-ptile[hidden]{display:none}
+.b-ptile::-webkit-details-marker{display:none}
+.b-ptile:hover{border-color:var(--acc);color:var(--acct)}
+.b-ptile:disabled{opacity:.45;cursor:default;border-color:var(--hair);color:var(--ink2)}
+.b-ptile.major{border:1.5px solid var(--acc);color:var(--acct);font-weight:600}
+/* Greyed out like every other tile while nothing can be added (a course in review). */
+.b-ptile.major:disabled{border:1px solid var(--hair);color:var(--ink2);font-weight:600}
+.b-ptile.b-pplain{border-style:solid;border-color:var(--hair);cursor:pointer}
+.b-ptl{overflow-wrap:normal;word-break:normal;max-width:100%}
+.b-ptile .b-i{color:inherit}
+.b-pal .b-pmore{position:static}
+.b-pmenu{left:0;right:auto;min-width:260px;max-height:min(60vh,520px);overflow-y:auto}
+.b-pmenu button{align-items:flex-start}
+.b-pmenu small{display:block;color:var(--ink2);font-size:.75rem}
+.b-palbusy{margin-top:8px}
+
+/* The modules: a heading line, then the cards in a grid of three, two or one, as the pane allows. */
+.b-mods{display:flex;flex-direction:column;gap:12px;min-width:0}
+.b-mhead{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.b-mhead h2{font-size:var(--fs-title);font-weight:600;letter-spacing:-.012em;margin-right:auto}
+.b-seg{display:flex;gap:2px;padding:2px;border-radius:12px;background:var(--sel);flex:none}
+.b-seg button{min-height:28px;padding:0 8px;border-radius:8px;border:0;background:transparent;display:inline-flex;align-items:center;gap:4px;font:inherit;font-weight:600;color:var(--ink2);white-space:nowrap;cursor:pointer}
+.b-seg button:hover{color:var(--ink)}
+.b-seg button[aria-pressed="true"]{background:var(--pane);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.12),0 0 0 .5px var(--hair)}
+.b-mgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:start}
+@container bpane (max-width:880px){.b-mgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@container bpane (max-width:520px){.b-mgrid{grid-template-columns:minmax(0,1fr)}}
+.b-mod{display:flex;flex-direction:column;min-width:0;border-radius:16px;background:var(--pane);box-shadow:var(--csh);border:1.5px solid transparent;cursor:pointer}
+.b-mod.sel{border-color:var(--accf)}
+.b-mod.over{border-color:var(--acc);border-style:dashed}
+.b-modh{display:flex;align-items:center;gap:8px;padding:12px 8px 12px 12px;border-bottom:1px solid var(--hair2);min-width:0}
+.b-modh[draggable="true"]{cursor:grab}
+.b-modn{width:24px;height:24px;border-radius:8px;display:grid;place-items:center;background:var(--ink);color:var(--pane);font-size:.75rem;font-weight:600;flex:none;font-variant-numeric:tabular-nums}
+
+.b-modtw{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.b-modh h3{min-width:0;font-size:var(--fs-text);font-weight:600;line-height:1.25}
+.b-modt{border:0;background:transparent;padding:0;font:inherit;font-weight:600;color:var(--ink);text-align:left;cursor:pointer;overflow-wrap:anywhere;white-space:normal}
+.b-modc{font-size:.75rem;color:var(--ink2)}
+.b-issue{width:20px;height:20px;border-radius:50%;display:inline-grid;place-items:center;background:var(--warnbg);color:var(--warn);font-size:.75rem;font-weight:600;flex:none}
+.b-moditems{list-style:none;margin:0;padding:4px 8px}
+.b-it{display:flex;align-items:flex-start;gap:4px;min-height:44px;padding:4px 0 4px 4px;border-radius:8px}
+.b-it>.b-kt{margin-top:4px}
+.b-itside{display:grid;grid-template-columns:auto auto;grid-template-areas:"issue menu" "pill pill";align-items:center;justify-items:end;gap:2px 4px;flex:none}
+.b-itside>.b-issue{grid-area:issue}
+.b-itside>.b-pill,.b-itside>.b-pillwrap{grid-area:pill}
+.b-itside>.b-menuwrap:not(.b-pillwrap){grid-area:menu}
+.b-it:hover{background:var(--hover)}
+.b-it[draggable="true"]{cursor:grab}
+.b-it .b-kt{width:24px;height:24px}
+.b-itmain{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:4px}
+.b-itt{padding:0;border:0;border-radius:4px;background:transparent;font:inherit;line-height:1.3;text-align:left;color:var(--ink);cursor:pointer;overflow-wrap:break-word;min-height:24px}
+.b-itmain small{font-size:.75rem;color:var(--ink2)}
+.b-itmain small.todo{color:var(--warn)}
+.b-itt:hover{text-decoration:underline}
+.b-pillwrap{flex:none}
+.b-pill{display:inline-flex;align-items:center;gap:2px;min-height:24px;padding:0 8px;border-radius:12px;background:var(--sel);font-size:.75rem;font-weight:600;color:var(--ink2);white-space:nowrap;list-style:none;flex:none}
+summary.b-pill{cursor:pointer}
+summary.b-pill::-webkit-details-marker{display:none}
+summary.b-pill:hover{color:var(--ink)}
+.b-pillwrap .b-menu{min-width:240px}
+.b-pillwrap .b-menu button{align-items:flex-start}
+.b-pillwrap .b-menu small{display:block;color:var(--ink2);font-size:.75rem}
+.b-noicon{width:16px;flex:none}
+.b-moddrop{margin:4px 8px 8px;padding:8px;border-radius:12px;border:1px dashed var(--hair);font-size:.75rem;color:var(--ink2);text-align:center}
+.b-mod.sel .b-moddrop{border-color:var(--acc);color:var(--acct);background:var(--accs)}
+.b-mgrid.compact .b-modh{border-bottom:0}
+.b-addmod{min-height:96px;border-radius:16px;border:1px dashed var(--ink3);background:transparent;display:flex;align-items:center;justify-content:center;gap:8px;font:inherit;font-weight:600;color:var(--ink2);cursor:pointer}
+.b-addmod:hover{border-color:var(--acc);color:var(--acct)}
+
+/* The left panel's settings: each a short section, its choices one above the other. */
+.b-lset{display:flex;flex-direction:column;position:relative}
+.b-lsec{border:0;margin:0;padding:4px 0 12px;min-width:0;display:flex;flex-direction:column;gap:8px;border-bottom:1px solid var(--hair2)}
+.b-lsec:last-child{border-bottom:0}
+.b-lsec>.b-rh,.b-lsec>legend.b-rh{padding:12px 0 0;display:block;max-width:100%}
+.b-lsec>.b-rh .k-hint-at,.b-lsec>legend.b-rh .k-hint-at{vertical-align:middle}
+.b-lsec .b-sizes{margin-top:0}
+.b-lsec .b-sizes>.b-l{display:none}
+.b-lsec .b-size{padding:8px}
+/* Course look (decision 0089): the schemes as a grid of choices, the designer's own two colours, and a page of
+   the course beside, drawn in the scheme. */
+.b-lookcols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
+.b-lookmain{min-width:0}
+.b-schemes{border:0;padding:0;margin:8px 0 0;min-width:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:8px}
+.b-scheme{position:relative;display:flex;align-items:center;gap:8px;min-height:44px;padding:8px 12px;border-radius:12px;border:1px solid var(--hair);background:var(--pane);color:var(--ink);font-size:var(--fs-text);font-weight:600;cursor:pointer;min-width:0}
+.b-scheme:hover{border-color:var(--ink3)}
+.b-scheme input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.b-scheme:has(input:checked){border-color:var(--acc);background:var(--accs)}
+.b-scheme:has(input:focus-visible){outline:2.5px solid var(--focus);outline-offset:2px}
+.b-scheme:has(input:disabled){opacity:.6;cursor:default}
+.b-scheme>span:last-child{min-width:0;overflow-wrap:anywhere}
+.b-schsw{display:inline-flex;flex:none}
+.b-schsw i{width:16px;height:16px;border-radius:50%;box-shadow:0 0 0 2px var(--pane),0 0 0 3px var(--hair)}
+.b-schsw i+i{margin-left:-4px}
+.b-lookown{border:0;padding:0;margin:16px 0 0;min-width:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px}
+.b-lookown>p{grid-column:1/-1;margin:0}
+.b-lookcol{min-width:0}
+.b-lookcolr{display:flex;align-items:center;gap:8px;margin-top:4px}
+.b-lookcolr input[type="color"]{flex:none;width:44px;height:36px;padding:2px;border-radius:8px;border:1px solid var(--hair);background:var(--pane);cursor:pointer}
+.b-lookcolr .k-field{min-width:0;font-variant-numeric:tabular-nums}
+.b-lookpv{padding:20px;border-radius:16px;border:1px solid var(--hair);background:var(--pane);color:var(--ink);min-width:0}
+.b-lookpv .cv-h1{font-size:1.75rem;margin:0}
+.b-lookpv .cv-lead{font-size:1rem;margin-top:12px}
+.b-lookpv .cv-text{margin:12px 0 0;font-size:1rem;line-height:1.5;color:var(--cv-body)}
+.b-lookpv .cv-text a{text-decoration:underline;text-underline-offset:2px}
+.b-lookgo{margin:16px 0 0}
+.b-lookpvlogo{margin:0 0 12px}
+.b-looksave{grid-column:1/-1;display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.b-looksave .b-lookcol{flex:1 1 180px}
+.b-looksave .k-field{margin-top:4px;width:100%}
+.b-looksaved{margin:16px 0 0}
+.b-looksaved ul{list-style:none;margin:8px 0;padding:0;display:flex;flex-direction:column;gap:4px}
+.b-looksaved li{display:flex;align-items:center;gap:8px;min-height:32px;font-size:var(--fs-text)}
+.b-looksaved li>span:nth-child(2){flex:1;min-width:0;overflow-wrap:anywhere}
+.b-lookon{border:0;padding:0;margin:16px 0 0;min-width:0;display:flex;flex-direction:column;gap:8px}
+.b-lookmap{border:1px solid var(--hair);border-radius:12px;padding:8px 12px;margin:12px 0 0;min-width:0;max-height:260px;overflow:auto;display:flex;flex-direction:column;gap:8px}
+.b-lookmod ul{list-style:none;margin:4px 0 0;padding:0 0 0 24px;display:flex;flex-direction:column;gap:4px}
+.b-lookrow{display:flex;align-items:center;gap:8px;min-height:24px;cursor:pointer;font-size:var(--fs-text);min-width:0}
+.b-lookrow>span,.b-lookrow>b{min-width:0;overflow-wrap:anywhere}
+.b-lookrow b{font-weight:600}
+@media (max-width:820px){.b-lookcols{grid-template-columns:minmax(0,1fr)}}
+/* A setting as one line: its name, what is chosen now, and a mark that turns when it is open (decision 0088). */
+.b-sline{border-bottom:1px solid var(--hair2)}
+.b-sline:last-of-type{border-bottom:0}
+.b-sline>summary{list-style:none;display:flex;align-items:center;gap:8px;min-height:44px;padding:8px 2px;cursor:pointer;font-size:var(--fs-text);border-radius:8px}
+.b-sline>summary::-webkit-details-marker{display:none}
+.b-sline>summary:hover .b-slinen{color:var(--acct)}
+.b-sline>summary:focus-visible{outline:2px solid var(--ring2);outline-offset:2px}
+.b-slinen{flex:none;max-width:55%;font-weight:600;color:var(--ink)}
+.b-slinev{flex:1 1 0;min-width:0;text-align:right;color:var(--ink2);overflow-wrap:anywhere}
+.b-sline>summary::after{content:"";flex:none;width:7px;height:7px;margin:0 4px 0 2px;border-right:1.5px solid var(--ink2);border-bottom:1.5px solid var(--ink2);transform:rotate(-45deg);transition:transform 150ms}
+.b-sline[open]>summary::after{transform:rotate(45deg)}
+.b-sline[open]>summary .b-slinev{color:var(--ink)}
+.b-slineb{display:flex;flex-direction:column;gap:8px;padding:2px 0 12px;min-width:0}
+.b-slineb .b-sizes{margin-top:0}
+.b-slineb .b-sizes>.b-l{display:none}
+.b-slineb .b-size{padding:8px}
+@media (prefers-reduced-motion:reduce){.b-sline>summary::after{transition:none}}
+.b-lopt{display:flex;gap:8px;align-items:flex-start;padding:8px;border-radius:12px;border:1px solid var(--hair);background:var(--pane);color:var(--ink);cursor:pointer}
+.b-lopt:has(:checked){border-color:var(--acc);background:var(--accs)}
+.b-lopt:has(:disabled){cursor:default}
+/* While the course cannot be changed, its settings look it: greyed words, the choice made outlined in grey, not the
+   accent, and nothing that lights up under the pointer. */
+.b-lopt:has(:disabled),.b-lset .b-size:has(:disabled){color:var(--ink2);background:var(--pane2)}
+.b-lopt:has(:disabled:checked),.b-lset .b-size:has(:disabled:checked){border-color:var(--ink3);background:var(--sel)}
+.b-lset .b-size:has(:disabled):hover{border-color:var(--hair)}
+.b-lset .b-size:has(:disabled:checked):hover{border-color:var(--ink3)}
+.b-lset .b-lfield:has(:disabled) .b-l{color:var(--ink2)}
+.b-ptile.b-pplain:disabled{cursor:default;border-color:var(--hair)}
+.b-lopt b{display:block;font-weight:600}
+.b-lopt small{display:block;color:var(--ink2);font-size:.75rem;margin-top:2px;line-height:1.4}
+.b-lopt .k-check{margin-top:2px;flex:none}
+.b-lfield{display:flex;flex-direction:column;gap:4px;min-width:0}
+/* The price's parts each have room of their own in the narrow Settings column. */
+.b-lsec>form[data-price-card]{display:flex;flex-direction:column;gap:12px}
+.b-lfield .k-select,.b-lfield .k-field{width:100%;min-width:0}
+.b-lsec .b-send{margin-top:0}
+.b-phist{margin-top:8px}
+.b-phist ul{margin:4px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:2px;font-size:.75rem;color:var(--ink2)}
+
+/* The pop-ups over the Design screen: a head, what they hold, and Done at the foot. */
+dialog.b-sheet.b-pop{padding:0;display:flex;flex-direction:column;max-height:calc(100dvh - 48px);overflow:hidden}
+dialog.b-sheet.b-pop:not([open]){display:none}
+.b-poph{display:flex;align-items:center;gap:12px;padding:12px 16px 12px 20px;border-bottom:1px solid var(--hair)}
+.b-popmsg{margin:8px 20px 0}
+.b-popt{flex:1;min-width:0;display:flex;flex-direction:column}
+.b-popt h2{font-size:var(--fs-title);font-weight:600;letter-spacing:-.012em}
+.b-popbody{flex:1;min-height:0;overflow:auto;padding:16px 20px;display:flex;flex-direction:column;gap:16px}
+.b-popf{display:flex;justify-content:flex-end;gap:8px;padding:12px 16px;border-top:1px solid var(--hair)}
+.b-homepop{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0;padding:0}
+.b-homeform{padding:16px 20px 24px;display:flex;flex-direction:column;gap:24px;border-right:1px solid var(--hair);min-width:0}
+.b-homepv{padding:16px 20px;background:var(--pane2);position:sticky;top:0;align-self:start;min-width:0}
+.b-homepvh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+.b-homepvh h3{font-size:var(--fs-text);font-weight:600}
+.b-homepvf{display:block;margin:0 auto 8px;height:max(480px,calc(100dvh - 300px));border:1px solid var(--hair);border-radius:16px;background:var(--pane)}
+.b-live{display:inline-flex;align-items:center;gap:4px;font-size:.75rem;color:var(--ok)}
+.b-live::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
+.b-pvframe{align-items:center;background:var(--pane2)}
+.b-pvframe iframe{display:block;height:max(480px,calc(100dvh - 240px));border:1px solid var(--hair);border-radius:16px;background:var(--pane)}
+.b-lookbtns{margin-top:8px}
+.b-upl{display:flex;align-items:center;gap:12px;padding:12px;border-radius:12px;border:1px dashed var(--ink3);background:var(--pane);font:inherit;text-align:left;color:var(--ink);cursor:pointer;min-width:0}
+.b-upl:hover{border-color:var(--acc)}
+.b-upl b{display:block;font-weight:600}
+.b-upl span span{display:block;font-size:.75rem;color:var(--ink2)}
+.b-goalq{border:0;padding:0;margin:12px 0 0;min-width:0}
+.b-goalopts{display:flex;flex-direction:column;gap:4px;margin-top:4px}
+.b-goalopts .b-size{padding:8px 12px}
+.b-out{flex-wrap:wrap}
+.b-outwarn{flex-basis:100%;margin:0 0 4px 32px}
+/* An outcome takes the whole width when the row is narrow (the course home pop-up), its controls on a line under it. */
+.b-out input{flex:1 1 18rem}
+.b-outctl{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin-left:auto}
+
+/* The outcome map: a table of each outcome and what teaches, practises and tests it; a gap is marked in words. */
+.b-gap{display:inline-flex;align-items:center;gap:4px;color:var(--warn);font-weight:600}
+.b-mapfree{display:flex;flex-direction:column;gap:4px}
+
+/* Cover and icon: the choices on the left, the preview and the icon's checks beside them. */
+.b-lookpop{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:24px}
+.b-lookmain{display:flex;flex-direction:column;gap:24px;min-width:0}
+.b-lookside{display:flex;flex-direction:column;gap:12px;padding:12px 16px 16px;border-radius:16px;background:var(--pane2);align-self:start;min-width:0}
+.b-lookside .b-rh{padding:4px 0 0}
+.b-lookchecks{display:flex;flex-direction:column;gap:8px}
+.b-iways{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.b-iway{display:flex;align-items:center;gap:12px;padding:8px 12px;border-radius:12px;border:1px solid var(--hair);background:var(--pane);font:inherit;text-align:left;color:var(--ink);cursor:pointer}
+.b-iway:hover{border-color:var(--ink3)}
+.b-iway[aria-pressed="true"]{border-color:var(--acc);background:var(--accs)}
+.b-iway b{display:block;font-weight:600}
+.b-iway span span{display:block;font-size:.75rem;color:var(--ink2)}
+
+/* Designing needs a laptop's width: below it the screen says so, and the panes beside it are not offered. */
+@media (max-width:999px){
+  .b-design{display:none}
+  .b-bigger{display:flex;flex-direction:column;gap:8px;max-width:480px;margin:48px auto;padding:24px;border-radius:16px;background:var(--pane2);text-align:center}
+  .b-bigger h2{font-size:1.25rem;font-weight:600}
+  .b-desk:has(.b-design) :is(.b-bbar,.b-left,.b-right){display:none}
+}
+@media (max-width:1099px){
+  .b-homepop,.b-lookpop{grid-template-columns:minmax(0,1fr)}
+  .b-homeform{border-right:0}
+  .b-homepv{position:static}
+}
+
+/* An item open over the Design screen (decision 0074): its toolbar, the editor and its settings beside it. The
+   Design screen behind keeps its own layout. Full screen fills the window. */
+.b-behind{display:contents}
+dialog.b-sheet.b-pop.b-popfull{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;border-radius:0;border:0}
+dialog.b-sheet.b-pop[data-pop="item"]{height:calc(100dvh - 48px)}
+dialog.b-sheet.b-pop[data-pop="item"].b-popfull{height:100dvh}
+.b-ipop{flex:1;min-height:0;display:flex;flex-direction:column}
+/* Why the item cannot be changed, over its toolbar: seen as soon as it opens. */
+.b-ipop>.b-ipop-lock{display:flex;align-items:center;gap:8px;margin:8px 12px;padding:8px 12px;border-radius:12px;font-size:var(--fs-text);line-height:1.4;flex:none}
+.b-ipop-lock>svg{flex:none}
+.b-ipop>.b-tb{border-bottom:1px solid var(--hair)}
+/* The reviewer's comment Go to it led to (decision 0093): above the item, and its block or area outlined. */
+.b-ipop>.b-gone{flex:none;display:flex;flex-direction:column;gap:4px;margin:8px 12px;padding:8px 12px;border:2px solid var(--ink);border-radius:12px;background:var(--pane);font-size:var(--fs-text);line-height:1.4}
+.b-gonet{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
+.b-goneq{color:var(--ink2);font-style:italic}
+.b-gonesay{overflow-wrap:anywhere}
+.b-gonesay.reply{padding-left:12px;border-left:2px solid var(--hair)}
+.b-goneacts{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:4px}
+.b-goneacts .b-hint{margin-right:auto}
+.b-blk[data-gone],.b-liveblk[data-gone]{position:relative;outline:2px dashed var(--ink);outline-offset:4px;border-radius:8px}
+.b-gonebox{position:absolute;z-index:2;box-sizing:border-box;border:2px solid var(--ink);border-radius:8px;background:rgba(255,204,0,.3);box-shadow:0 0 0 2px var(--pane);pointer-events:none}
+.b-gonel{position:absolute;z-index:2;top:-12px;right:8px;padding:0 8px;border-radius:8px;background:var(--ink);color:var(--pane);font-size:var(--fs-label);font-weight:600;line-height:20px;white-space:nowrap;pointer-events:none}
+.b-gonen{position:absolute;left:-2px;top:-22px;padding:0 8px;border-radius:8px;background:var(--ink);color:var(--pane);font-size:var(--fs-label);font-weight:600;line-height:20px;white-space:nowrap}
+.b-ipbody{flex:1;min-height:0;display:grid;grid-template-columns:minmax(140px,180px) minmax(0,1fr) minmax(260px,320px)}
+.b-iprail{grid-column:1;grid-row:1;min-width:0;min-height:0;overflow:auto;background:var(--pane2);border-right:1px solid var(--hair);padding:12px 8px}
+.b-iprh{margin:0 0 8px;padding:0 8px;font-size:var(--fs-label);font-weight:600;color:var(--ink2);overflow-wrap:anywhere}
+.b-iprail ol{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.b-ipi{display:flex;align-items:flex-start;gap:8px;width:100%;min-height:32px;padding:8px;border:0;border-radius:8px;background:transparent;font:inherit;font-size:var(--fs-text);text-align:left;color:var(--ink);cursor:pointer}
+.b-ipi:hover{background:var(--sel)}
+.b-ipi.on{background:var(--accs);color:var(--acct);font-weight:600}
+.b-ipi svg{flex:none;margin-top:2px}
+.b-ipit{min-width:0;overflow-wrap:anywhere}
+.b-ippane{grid-column:2;grid-row:1;min-width:0;min-height:0;overflow:hidden auto;overscroll-behavior:contain;background:var(--pane);outline:none;container:bpane / inline-size}
+.b-ippane.b-stage{overflow:hidden;background:var(--base)}
+.b-ipside{grid-column:3;grid-row:1;min-width:0;min-height:0;overflow:auto;background:var(--pane2);border-left:1px solid var(--hair);padding:8px 0}
+.b-ipside>.b-ltabs{margin:0 12px 8px}
+/* Side by side (decision 0092): the editor, the learner's page as it is typed, and the panel on call from the
+   right edge. Below 1,180 pixels there is no room for both, and the pop-up is laid out as it was. */
+.b-iplive,.b-ipcall,.b-ipsideh{display:none}
+.b-popitemsmenu .b-menu{left:0;right:auto;min-width:260px;max-height:min(480px,calc(100vh - 200px));overflow:auto;padding:8px}
+.b-popitemsmenu .b-iprail{background:transparent;border:0;padding:0}
+.b-popitemsmenu summary{list-style:none;display:inline-flex;align-items:center;gap:4px;cursor:pointer}
+.b-popitemsmenu summary::-webkit-details-marker{display:none}
+.b-poplive[aria-pressed="true"]{background:var(--accs);color:var(--acct)}
+@media (max-width:1179px){.b-poplive{display:none}}
+@media (min-width:1180px){
+  .b-ipbody[data-side-by-side]{position:relative;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 56px}
+  .b-ipbody[data-side-by-side][data-panel="pinned"]{grid-template-columns:minmax(0,1fr) minmax(320px,420px) minmax(260px,320px) 56px}
+  .b-ipbody[data-side-by-side]>.b-ippane{grid-column:1}
+  .b-ipbody[data-side-by-side]>.b-iplive{grid-column:2;grid-row:1;display:flex;flex-direction:column;min-width:0;min-height:0;border-left:1px solid var(--hair);background:var(--base)}
+  .b-ipbody[data-side-by-side]>.b-ipcall{grid-column:3;grid-row:1;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px;background:var(--pane2);border-left:1px solid var(--hair);min-height:0;overflow:auto}
+  .b-ipbody[data-side-by-side][data-panel="pinned"]>.b-ipcall{grid-column:4}
+  .b-ipbody[data-side-by-side]>.b-ipside{grid-column:auto;position:absolute;top:0;bottom:0;right:56px;width:min(320px,calc(100% - 72px));z-index:6;border-left:1px solid var(--hair);box-shadow:-16px 0 32px -16px rgba(0,0,0,.3);padding-top:0}
+  .b-ipbody[data-side-by-side][data-panel="closed"]>.b-ipside{display:none}
+  .b-ipbody[data-side-by-side]>.b-ipside>.b-ltabs{display:none}
+  .b-ipbody[data-side-by-side][data-panel="pinned"]>.b-ipside{position:static;grid-column:3;grid-row:1;width:auto;box-shadow:none}
+  .b-ipbody[data-side-by-side] .b-ipsideh{display:flex;align-items:center;gap:8px;position:sticky;top:0;z-index:1;padding:8px 12px;background:var(--pane2);border-bottom:1px solid var(--hair);margin-bottom:8px}
+  .b-ipbody[data-side-by-side] .b-ipsideh b{flex:1;min-width:0;font-size:var(--fs-text);font-weight:600}
+  .b-ipbody[data-side-by-side] .b-ipsideh .k-btn[aria-pressed="true"]{background:var(--accs);color:var(--acct)}
+}
+.b-ipcall button{display:flex;flex-direction:column;align-items:center;gap:4px;width:48px;min-height:48px;padding:8px 0;border:0;border-radius:8px;background:transparent;color:var(--ink2);font:inherit;font-size:0.75rem;font-weight:600;line-height:1.2;cursor:pointer}
+.b-ipcall button:hover{background:var(--sel);color:var(--ink)}
+.b-ipcall button[aria-pressed="true"]{background:var(--accs);color:var(--acct)}
+.b-ipcall button:focus-visible{outline:2.5px solid var(--focus);outline-offset:-2px}
+.b-ipcall button span{max-width:48px;overflow-wrap:anywhere;text-align:center}
+.b-liveh{flex:none;display:flex;align-items:center;gap:8px;padding:8px 16px;border-bottom:1px solid var(--hair);background:var(--pane2)}
+.b-liveh h3{display:flex;align-items:center;gap:8px;margin:0;font-size:var(--fs-label);font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--ink2);flex:1}
+.b-livedot{width:8px;height:8px;border-radius:50%;background:var(--ok,#1b6e37)}
+.b-livescroll{flex:1;min-height:0;overflow:auto;padding:16px}
+.b-livepage{margin:0 auto;padding:24px;border-radius:16px;background:var(--pane);border:1px solid var(--hair);color:var(--ink);min-width:0;container-type:inline-size;container-name:cvpane;font-size:1rem;line-height:1.5}
+.b-livepage .cv-h1{font-size:1.75rem;margin:0}
+.b-livepage .cv-body{margin-top:16px}
+.b-livepage a,.b-livepage video,.b-livepage audio,.b-livepage iframe,.b-livepage button{pointer-events:none}
+.b-livelogo{margin:0 0 12px}
+.b-liveblk{border-radius:8px;outline:2px solid transparent;outline-offset:4px;cursor:pointer;margin:12px 0;min-width:0}
+.b-liveblk:hover{outline-color:var(--hair)}
+.b-liveblk.on{outline-color:var(--acc)}
+.b-popnav{display:flex;gap:8px;margin-right:auto}
+.b-ied{border:1px solid var(--hair);border-radius:12px;padding:12px 16px 16px;display:flex;flex-direction:column;gap:12px;min-width:0;margin:0}
+.b-ied>legend{padding:0 4px}
+.b-iedrow{display:flex;flex-direction:column;gap:8px;padding:12px 0 0;border-top:1px solid var(--hair)}
+.b-iedacts{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+.b-row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.b-row2.b-qmeta{grid-template-columns:minmax(0,1fr)}
+.b-audio{width:100%}
+@media (max-width:999px){.b-ipbody{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto;overflow:auto}.b-iprail{grid-column:1;grid-row:1;border-right:0;border-bottom:1px solid var(--hair)}.b-ippane{grid-column:1;grid-row:2}.b-ipside{grid-column:1;grid-row:3;border-left:0;border-top:1px solid var(--hair)}}
+.b-varlist{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}
+.b-varlist li{display:flex;align-items:center;gap:8px;min-width:0}
+.b-varlist .b-t{flex:1;min-width:0}
+.b-omark{display:grid;grid-template-columns:minmax(0,1fr) 96px 16px;align-items:center;gap:8px;margin-top:8px}
+.b-omark .b-fbad{grid-column:1/-1;margin:0}
+.b-qopts{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:4px;font-size:.8125rem;color:var(--ink2)}
+.b-qopts li{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.b-qopts li.ok{color:var(--ink);font-weight:600}
+.b-fade{display:flex;align-items:center;gap:8px;font-size:.75rem;color:var(--ink2);flex:none}
+.b-fade .k-select{width:auto;min-height:32px}
+
+/* The Design screen's right panel (decision 0074): Checks, Comments and Claude. */
+.b-dpanel{display:flex;flex-direction:column;min-height:0}
+.b-dpanel>.b-ltabs{margin:8px 12px 4px}
+.b-dpanel .b-ltabs button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:32px}
+.b-meter{height:6px;border-radius:4px;background:var(--sel);overflow:hidden;margin:4px 0 8px}
+.b-meter i{display:block;height:100%;background:var(--ink)}
+.b-rounds{list-style:none;margin:0 0 8px;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.b-rounds li{padding:2px 8px;border-radius:8px;background:var(--sel);font-size:.75rem;font-weight:600;color:var(--ink2)}
+.b-rounds li.now{background:var(--ink);color:var(--pane)}
+.b-thread b{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.b-say{margin:4px 0 0!important;padding:8px 8px;border-radius:8px;background:var(--sel);color:var(--ink)!important}
+.b-say.reply{margin-left:16px!important}
+.b-hin.lv3{font-size:1rem;letter-spacing:-.01em;line-height:1.5;min-height:24px}
+.b-tsel{height:32px;border:1px solid var(--hair);border-radius:8px;background:var(--tile);color:var(--ink);font:inherit;font-size:var(--fs-text);padding:0 8px}
+.b-tseg{display:inline-flex;gap:2px}
+.b-tseg .b-tool[aria-pressed="true"]{background:var(--sel)}
+.b-swset{display:inline-flex}
+.b-swset .k-sw{width:12px;height:12px;margin-left:-4px;box-shadow:0 0 0 2px var(--tile)}
+.b-swset .k-sw:first-child{margin-left:0}
+/* Greyed out with the toolbar's other tools while it cannot be used (in review, or nothing that takes colour chosen). */
+.b-tool:disabled .b-swset{filter:grayscale(1);opacity:.4}
+.b-colmenu .b-menu{left:0;right:auto;min-width:200px}
+/* The full colour picker (decision 0091): squares to press in rows of ten, then any colour by its picker or code. */
+.b-colmenu .b-colpick{min-width:280px;max-width:min(320px,calc(100vw - 32px));max-height:min(560px,calc(100vh - 160px));overflow:auto}
+.b-sqs{display:grid;grid-template-columns:repeat(10,24px);gap:4px;padding:4px 8px 8px}
+.b-menu .b-sq{display:block;width:24px;height:24px;min-height:0;padding:0;border-radius:8px;border:0;background:transparent;cursor:pointer}
+.b-menu .b-sq i{display:block;width:24px;height:24px;border-radius:8px;box-shadow:inset 0 0 0 1px var(--hair)}
+.b-menu .b-sq:hover i{box-shadow:inset 0 0 0 1px var(--hair),0 0 0 2px var(--ink3)}
+.b-menu .b-sq:focus-visible{outline:2.5px solid var(--focus);outline-offset:2px}
+.b-colmore{display:flex;align-items:center;gap:8px;padding:4px 8px 8px}
+.b-colmore input[type="color"]{flex:none;width:44px;height:32px;padding:2px;border-radius:8px;border:1px solid var(--hair);background:var(--pane);cursor:pointer}
+.b-colmore .k-field{flex:1 1 112px;width:112px;min-width:96px;min-height:32px;padding:4px 8px;font-variant-numeric:tabular-nums}
+.b-menu .b-colmore .k-btn{flex:none;width:auto;min-height:32px;padding:4px 12px;border-radius:8px;background:var(--sel);justify-content:center}
+.b-colpick .b-hint{padding:0 8px 8px;margin:0}
+.b-colpick .b-colwarn{color:var(--ink)}
+.b-colsaid{margin:4px 0 0;color:var(--ink)}
+.b-colmenu .b-menu .b-hint{padding:8px 8px 2px}
+.b-tabled{display:grid;gap:8px;margin-top:12px}
+.b-tgrid{display:grid;gap:8px;overflow-x:auto}
+.b-tgrid .k-field.b-th{font-weight:600}
+/* A cell shows its words as learners see them: bold, underlined and highlighted, never their marks. */
+.b-tcell{overflow-wrap:anywhere;cursor:text}
+.b-tcell p{margin:0}
+.b-tcell mark{background:var(--tc-hl);color:var(--ink);border-radius:4px;padding:0 2px}
+.b-tcell u{text-decoration-thickness:1px;text-underline-offset:3px}
+.b-tcell[aria-readonly="true"]{cursor:default}
+.b-tablebtns{flex-wrap:wrap}
+.b-mod.b-modcol{box-shadow:inset 0 4px 0 var(--c),var(--csh)}
+/* A module's colours, two to a row, each its swatch and its name; the one chosen outlined. */
+.b-modcols{display:grid;grid-template-columns:1fr 1fr;gap:2px 4px;padding:4px 4px 8px}
+.b-menu .b-modcols button{min-height:32px;padding:4px 8px;white-space:nowrap}
+/* The site's own colour has a row to itself, so its name stays on one line; the six named colours sit two by two. */
+.b-modcols button:first-child{grid-column:1/-1}
+.b-menu .b-modcols button[aria-pressed="true"]{box-shadow:inset 0 0 0 2px var(--ink)}
+/* The site's colour is a ring, so it never looks like one of the named colours. */
+.b-accsw{--c:transparent;box-shadow:inset 0 0 0 3px var(--acc),0 0 0 1px var(--hair)}
+.b-q{flex-wrap:wrap}
+.b-qacts{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin-left:32px;flex-basis:100%}
+.b-qnew{display:flex;flex-wrap:wrap;align-items:center;gap:4px;padding:8px 16px 12px}
+.b-qform{flex-basis:100%;display:grid;gap:12px;border:1px solid var(--hair);border-radius:12px;padding:12px 16px 16px;margin:4px 0;min-width:0;background:var(--pane)}
+.b-qform>legend{padding:0 4px}
+.b-qopts-ed{display:grid;gap:8px;border:0;margin:0;padding:0;min-width:0}
+.b-qopts-ed>legend{margin-bottom:8px}
+.b-qopt{display:flex;align-items:center;gap:8px;min-width:0}
+.b-qopt .k-field{flex:1;min-width:0}
+.b-qopt input[type="radio"],.b-qopt input[type="checkbox"]{width:20px;height:20px;flex:none}
+.b-qvar{flex-basis:100%}
+
+/* Claude's panel in four steps, Send to Claude and How using Kanati and Claude works (decision 0076). */
+.b-howp{padding-bottom:4px}
+.b-howlink{display:flex;align-items:center;gap:8px;width:100%;min-height:36px;padding:8px 12px;border-radius:12px;border:0;background:var(--accs);color:var(--acct);font:inherit;font-size:var(--fs-text);font-weight:600;text-align:left;cursor:pointer}
+.b-howlink:hover{text-decoration:underline}
+.b-sp{margin-bottom:8px}
+.b-inline{border:0;background:none;padding:0;font:inherit;cursor:pointer}
+.b-sendhow{margin-top:8px;font-size:var(--fs-text)}
+.b-sendhow summary{cursor:pointer;font-weight:600;color:var(--ink)}
+.b-sendhow p{margin:8px 0 0}
+.b-sendhow .k-btn{margin-top:8px}
+.b-sendtext{padding:8px 12px;border-radius:12px;background:var(--sel);color:var(--ink)!important;white-space:pre-line;font-size:var(--fs-text)!important}
+.b-undoall{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;padding:8px 12px;border-radius:12px;background:var(--accs);color:var(--ink);font-size:var(--fs-text)}
+.b-undoall span{flex:1;min-width:0}
+dialog.b-howd{width:min(820px,calc(100vw - 40px));background:var(--pane)}
+/* The pop-up's diagram only: the build page's numbered steps share the name .b-how and stay a simple row. */
+.b-how[data-how-diagram]{display:grid;grid-template-columns:minmax(0,1fr) 120px minmax(0,1fr);grid-template-rows:auto auto 16px auto;align-items:center;margin-top:16px}
+.b-how[data-how-diagram] ol{display:contents;list-style:none;margin:0;padding:0}
+.b-howcol{grid-row:1;display:flex;align-items:center;justify-content:center;gap:8px;padding-bottom:12px;font-weight:600}
+.b-howcol.k{grid-column:1}.b-howcol.c{grid-column:3}
+.b-howcol i{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;font-style:normal;font-weight:600;background:var(--acc);color:var(--accon)}
+.b-howcol.c i{background:var(--ink);color:var(--pane)}
+.b-hstep{list-style:none;display:flex;gap:12px;align-items:flex-start;padding:12px;border:1px solid var(--hair);border-radius:16px;background:var(--pane)}
+.b-hstep b{display:block;font-weight:600;margin-bottom:2px}
+.b-hstep .b-d{display:block;color:var(--ink2);line-height:1.45}
+.b-hbig{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;flex:none;background:var(--accs);color:var(--acct)}
+.b-hstep.claude .b-hbig{background:var(--sel);color:var(--ink)}
+.b-hstep.s1{grid-column:1;grid-row:2}.b-hstep.s2{grid-column:3;grid-row:2}.b-hstep.s3{grid-column:3;grid-row:4}.b-hstep.s4{grid-column:1;grid-row:4}
+.b-harrow{display:flex;flex-direction:column;align-items:center;gap:4px;padding:0 8px;color:var(--ink2);font-size:.75rem;text-align:center}
+.b-harrow b{color:var(--ink);font-weight:600}
+.b-harrow i{position:relative;width:100%;height:2px;background:var(--acc)}
+.b-harrow i::after{content:"";position:absolute;top:-5px;border:6px solid transparent}
+.b-harrow.r{grid-column:2;grid-row:2}.b-harrow.l{grid-column:2;grid-row:4}
+.b-harrow.r i::after{right:-2px;border-left-color:var(--acc)}
+.b-harrow.l i::after{left:-2px;border-right-color:var(--acc)}
+.b-howlock{display:flex;gap:12px;align-items:flex-start;margin-top:16px}
+.b-howlock b{margin-bottom:4px}
+.b-howlock p{margin:0 0 8px}
+@media (max-width:640px){
+  .b-how[data-how-diagram]{grid-template-columns:minmax(0,1fr);grid-template-rows:none}
+  .b-howcol{display:none}
+  .b-hstep.s1,.b-hstep.s2,.b-hstep.s3,.b-hstep.s4,.b-harrow.r,.b-harrow.l{grid-column:1;grid-row:auto}
+  .b-hstep.s1{order:1}.b-harrow.r{order:2}.b-hstep.s2{order:3}.b-hstep.s3{order:4}.b-harrow.l{order:5}.b-hstep.s4{order:6}
+  .b-harrow{padding:8px 0}
+  .b-harrow i{width:2px;height:20px}
+  .b-harrow i::after{display:none}
+}
+/* A link inside a sentence is underlined, so it is told apart by more than its colour (WCAG 1.4.1). */
+.b-note .b-lnk,.b-hint .b-lnk,.b-howlock .b-lnk{text-decoration:underline}
+/* Making a question bank from a test's pop-up, on a site with none yet. */
+.b-makebank{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:16px;border:1px dashed var(--hair);border-radius:12px;font-size:var(--fs-text);color:var(--ink2)}
+/* The settings' headings, all in the same case; a help mark stays on the line with the last word. */
+.b-lsec>.b-rh,.b-lsec>legend.b-rh{text-transform:none;letter-spacing:0;font-size:var(--fs-text);color:var(--ink)}
+.b-nowrap{white-space:nowrap}
+.b-lchoice{border:0;padding:0;margin:0;min-width:0;display:flex;flex-direction:column;gap:4px}
+/* Publish in one column (agreed design): why publishing is locked, and the sign-off brief. */
+.pb-locked{display:flex;gap:8px;align-items:flex-start}
+.pb-locked svg{flex:none;margin-top:2px}
+.pb-pre{white-space:pre-wrap}
+/* Roles learners choose from, in Edit course home. */
+.b-roles{border:0;padding:0;margin:16px 0 0;min-width:0;display:flex;flex-direction:column;gap:8px}
+.b-role{display:grid;grid-template-columns:1fr 1.4fr auto;gap:8px;align-items:center}
+@media (max-width:599px){.b-role{grid-template-columns:1fr}}

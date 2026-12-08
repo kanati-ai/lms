@@ -1,0 +1,34 @@
+# Building a course with Claude. The documentation map (docs/features/documentation.md): this feature's pages at each level.
+id: course-claude
+name: Building a course with Claude
+area: courses
+integrations: false
+summary: "The course builder hands work to the author's own Claude through a list Claude collects, and drafts come back to check."
+roadmap: [83, 84, 85, 86]
+code:
+  - app/routes/admin/course-claude.ts
+  - app/routes/admin/course-drafts.tsx
+  - app/server/course-claude.server.ts
+  - app/server/claude-course-tools.server.ts
+  - app/config/course-claude.ts
+  - app/components/builder/claude-panel.tsx
+  - app/components/builder/claude-send.tsx
+  - app/config/claude-send.ts
+  - app/config/claude-link.ts
+  - app/config/course-wording.ts
+  - app/lib/outside/zip.ts
+  - app/server/course-icons.server.ts
+  - app/server/icon-rules-text.ts
+screens:
+  - { path: "/admin/courses/:courseId/drafts", guides: [AUT-AIS-HT-02] }
+levels:
+  learners: not-applicable
+  staff:
+    pages:
+      - { guide: AUT-AIS-HT-02, published: [in-app, help-site] }
+  admins: not-applicable
+  it: not-applicable
+  integrators: not-applicable
+  contributors:
+    pages:
+      - { doc: docs/features/course-builder-claude.md, published: [github] }

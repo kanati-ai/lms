@@ -1,0 +1,262 @@
+/* Page content from the design reviews of 30 November 2026 (decision 61, test plan DH12 to DH19): designed empty
+   states, figures in one strip, Home when nothing needs you, the dashboard chart's range and comparison, ticks in
+   the accent colour, and rows and the main action within reach on a phone. Every value is on the one scale. The
+   frame (top bar, menus, panels) keeps its own styles in app.css. Outside the layers, after the shared parts, so
+   these win where they reshape one. */
+
+/* ---------- empty states (DH17) ---------- */
+/* An icon in a soft round, a title, one line saying what will appear and why, and the one thing that helps. */
+.k-empty {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  max-width: 28rem;
+  margin: 0 auto;
+  padding: 24px 16px;
+  text-align: center;
+  color: var(--ink2);
+}
+.k-empty-ic {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  margin-bottom: 4px;
+  border-radius: 999px;
+  background: var(--fill);
+  color: var(--ink2);
+}
+.k-empty-t {
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--ink);
+}
+.k-empty-l {
+  font-size: 0.875rem;
+  line-height: 1.45;
+  max-width: 34ch;
+}
+.k-empty .k-btn {
+  margin-top: 8px;
+}
+/* In a list's place, the empty state takes the whole row the list had. */
+.k-lnone:has(> .k-empty) {
+  display: block;
+  padding: 24px 16px;
+}
+/* Inside a settings group's note, it keeps to the note's own room. */
+.st-gnote .k-empty {
+  padding: 16px 0 8px;
+}
+
+/* ---------- figures in one strip (DH15) ---------- */
+/* One row split by fine lines, each figure its label above a plain number. Where the strip is narrow the figures
+   go in full rows (`--nn` to a row, set by the page), with a line between the rows too. */
+.k-fstrip-w {
+  container-type: inline-size;
+}
+.k-fstrip {
+  display: grid;
+  grid-template-columns: repeat(var(--n, 6), minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-radius: 12px;
+  background: var(--card, var(--pane));
+  box-shadow: inset 0 0 0 1px var(--hair2);
+  overflow: hidden;
+}
+.k-fstrip > li {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  min-width: 0;
+  padding: 12px 16px;
+  box-shadow: -1px 0 0 var(--hair2);
+}
+.k-fstrip > li > span {
+  font-size: var(--fs-label);
+  color: var(--ink2);
+  overflow-wrap: anywhere;
+}
+.k-fstrip > li > b {
+  font-size: 1.25rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+/* Overdue above nought: in red, with its label saying what it is. */
+.k-fstrip > li[data-bad] > b {
+  color: var(--badt);
+}
+@container (max-width: 40rem) {
+  .k-fstrip {
+    grid-template-columns: repeat(var(--nn, 3), minmax(0, 1fr));
+  }
+  .k-fstrip > li {
+    box-shadow:
+      -1px 0 0 var(--hair2),
+      0 -1px 0 var(--hair2);
+  }
+}
+
+/* ---------- Home when nothing needs you (DH14) ---------- */
+/* One quiet line in place of the Actions card, across the page; the other cards share its room. */
+.k-lcalm {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 4px 4px 0;
+  font-size: 0.875rem;
+  color: var(--ink2);
+}
+.k-lcalm .k-ic {
+  flex: none;
+  color: var(--ok);
+}
+.k-lhome > .k-lcalm {
+  grid-column: 1 / -1;
+}
+@media (min-width: 700px) {
+  .k-lhome[data-calm] > .k-lhome-last {
+    grid-column: auto;
+  }
+}
+@media (min-width: 1100px) {
+  .k-lhome[data-calm] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* ---------- the dashboard chart's range and comparison (DH18) ---------- */
+.k-dbigrow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+}
+/* How the headline compares with the range before: a small chip in ink, its dot green for up and amber for down,
+   always with a plus or minus in its words. */
+.k-dchg {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 1.5rem;
+  padding: 0 8px;
+  border-radius: 999px;
+  font-size: var(--fs-label);
+  font-weight: 600;
+  white-space: nowrap;
+  background: var(--fill);
+  color: var(--ink);
+}
+.k-dchg::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--ink3);
+}
+.k-dchg[data-dir="up"]::before {
+  background: var(--ok);
+}
+.k-dchg[data-dir="down"]::before {
+  background: var(--k-amber, #e0820f);
+}
+.k-dsegs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+/* ---------- ticks in the accent colour (DH19) ---------- */
+/* A tick box the shared style does not draw takes the accent; in dark, the softened accent. */
+input:is([type="checkbox"], [type="radio"]):not(.k-check, .k-switch) {
+  accent-color: var(--accf);
+}
+html[data-theme="dark"] input:is([type="checkbox"], [type="radio"]):not(.k-check, .k-switch) {
+  accent-color: var(--acc);
+}
+/* In dark the shared tick box fills with the softened accent, so the tick cut out of it is the dark of the page,
+   never a bright white square. */
+@media (forced-colors: none) {
+  html[data-theme="dark"] .k-check:checked {
+    background: var(--acc);
+  }
+}
+
+/* ---------- a tick box's touch area ---------- */
+/* The label round a list's tick box is its area to press: 24 pixels on a computer, 44 on a phone (DH16). */
+.k-lpick {
+  display: inline-grid;
+  place-items: center;
+  min-width: 24px;
+  min-height: 24px;
+  cursor: pointer;
+  vertical-align: middle;
+}
+
+/* ---------- phones (DH16) ---------- */
+@media (max-width: 699px) {
+  .k-lpick {
+    width: 44px;
+    height: 44px;
+    margin: -8px;
+  }
+  /* Each row of a list is one thing to press, at least 56 pixels tall: its name's link reaches over the whole row,
+     and what else the row holds (its tick box) lies above it. */
+  .k-ltable tbody tr {
+    position: relative;
+    min-height: 3.5rem;
+  }
+  .k-ltable .k-lname a[data-row-link]::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+  .k-ltable tbody td :is(a:not([data-row-link]), button, input, label, select, summary) {
+    position: relative;
+    z-index: 1;
+  }
+  /* The counts that filter are buttons, 44 pixels on a phone. */
+  .k-strip-chip {
+    min-height: 2.75rem;
+  }
+  /* A list page's main action sits in a bar at the foot of the screen, above the menu bar, in reach of a thumb. */
+  .k-pfoot {
+    position: fixed;
+    left: max(16px, env(safe-area-inset-left, 0px));
+    right: max(16px, env(safe-area-inset-right, 0px));
+    bottom: calc(88px + env(safe-area-inset-bottom, 0px));
+    z-index: 21;
+    margin: 0;
+    padding: 8px;
+    border-radius: 16px;
+    background: var(--glassp, var(--pane));
+    -webkit-backdrop-filter: blur(30px) saturate(1.8);
+    backdrop-filter: blur(30px) saturate(1.8);
+    border: 1px solid var(--hair);
+    box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.3);
+  }
+  /* The page keeps room at its foot for the bar, so its last row can be scrolled clear of it. */
+  .k-page:has(.k-pfoot) {
+    padding-bottom: 64px;
+  }
+  /* While rows are ticked, the bar for them takes the place of the main action. */
+  .k-page:has(.k-lsel) .k-pfoot {
+    display: none;
+  }
+}
+@media (max-width: 699px) and (prefers-contrast: more) {
+  .k-pfoot {
+    background: var(--pane);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}

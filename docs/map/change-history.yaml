@@ -1,0 +1,33 @@
+# Change history and the audit log. The documentation map (docs/features/documentation.md): this feature's pages at each level.
+id: change-history
+name: Change history and the audit log
+area: reports
+integrations: false
+summary: "Every settings change with a preview and undo, and an audit log of administrative actions."
+roadmap: [1, 61]
+code:
+  - app/routes/admin/history.tsx
+  - app/routes/admin/audit.tsx
+  - app/config/store.server.ts
+  - app/config/model.ts
+  - app/config/audit-actions.ts
+  - app/config/audit-details.ts
+  - app/config/course-look.ts
+  - app/config/course-schemes.ts
+  - app/config/menu-colours.ts
+  - app/server/course-files-clear.server.ts
+screens:
+  - { path: /admin/history, guides: [ADM-SEC-HT-06] }
+  - { path: /admin/audit, guides: [ADM-SEC-EX-01] }
+levels:
+  learners: not-applicable
+  staff: not-applicable
+  admins:
+    pages:
+      - { guide: ADM-SEC-HT-06, published: [in-app, help-site] }
+      - { guide: ADM-SEC-EX-01, published: [in-app, help-site] }
+  it:
+    pages:
+      - { doc: docs/it/audit-log.md, published: [github, help-site] }
+  integrators: not-applicable
+  contributors: not-applicable

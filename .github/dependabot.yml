@@ -1,0 +1,26 @@
+# The automatic reminder that components have newer versions (docs/security/components.md, "Keeping components up
+# to date"). Each week GitHub proposes the updates as pull requests, which run the full checks before anything is
+# taken. Security updates are proposed as soon as a weakness is published, whatever the schedule.
+version: 2
+updates:
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      timezone: "Europe/London"
+    open-pull-requests-limit: 10
+    groups:
+      # Minor and patch updates together, so one pull request carries the week's small changes.
+      small-updates:
+        update-types: ["minor", "patch"]
+    commit-message:
+      prefix: "Component update (LF9)"
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      timezone: "Europe/London"
+    commit-message:
+      prefix: "Component update (LF9)"

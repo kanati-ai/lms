@@ -1,0 +1,16 @@
+# Core hints for the help hint check's tests.
+hints:
+  - id: people.status
+    screens: [/admin/people]
+    part: Active and deactivated people
+    text: Deactivated people cannot sign in. Their records are kept, and they can be let back in.
+  - id: people.add-email
+    screens: [/admin/people]
+    part: Email address
+    text: Sign-in links are sent to this address. Each address can have only one account.
+    guide: ADM-PEO-HT-01
+  - id: learning.courses
+    screens: [/learning]
+    part: Courses to do
+    text: Your courses stay in the order they were given to you. Finished courses move to Record.
+    guide: LRN-STA-QA-01

@@ -1,0 +1,27 @@
+# Group managers. The documentation map (docs/features/documentation.md): this feature's pages at each level.
+id: group-managers
+name: Group managers
+area: people
+integrations: false
+summary: "People who look after one group: its members' progress, reports and integrity results."
+roadmap: [64]
+code:
+  - "app/routes/manage/**"
+  - app/server/group-managers.server.ts
+  - app/components/figure-strip.tsx
+screens: []
+levels:
+  learners: not-applicable
+  staff:
+    pages:
+      - { guide: LED-PEO-HT-01, published: [in-app, help-site] }
+      - { guide: LED-PEO-HT-02, published: [in-app, help-site] }
+      - { guide: LED-RPT-HT-01, published: [in-app, help-site] }
+  admins:
+    pages:
+      - { guide: ADM-PEO-HT-10, published: [in-app, help-site] }
+  it: not-applicable
+  integrators: not-applicable
+  contributors:
+    pages:
+      - { doc: docs/features/group-managers.md, published: [github] }

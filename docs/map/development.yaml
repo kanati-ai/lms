@@ -1,0 +1,29 @@
+# Developing the core. The documentation map (docs/features/documentation.md): this feature's pages at each level.
+id: development
+name: Developing the core
+area: install
+integrations: false
+summary: "How the core is laid out, built, tested and released, and the rules every change follows."
+roadmap: []
+code:
+  - app/routes/api.client-log.ts
+  - app/lib/client-log.ts
+  - scripts/check-terms.sh
+  - scripts/third-party-notices.ts
+  - ".github/workflows/**"
+  - package.json
+  - biome.json
+  - vitest.config.ts
+  - playwright.config.ts
+  - app/server/test-link-limit.ts
+screens: []
+levels:
+  learners: not-applicable
+  staff: not-applicable
+  admins: not-applicable
+  it: not-applicable
+  integrators: not-applicable
+  contributors:
+    pages:
+      - { doc: CONTRIBUTING.md, published: [github] }
+      - { doc: SECURITY.md, published: [github] }

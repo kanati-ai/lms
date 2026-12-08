@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120">
+  <title>Ridgeway Care Academy</title>
+  <!-- A made-up academy for the website's pictures: a heart held over a ridge of hills. -->
+  <rect x="4" y="4" width="112" height="112" rx="28" fill="#B4561F"/>
+  <path d="M14 88 L42 62 L60 76 L80 56 L106 88 Z" fill="#F3C9A8"/>
+  <path d="M60 52 C60 52 38 39 38 26 C38 18 44 13 50.5 13 C55 13 58.5 15.5 60 19 C61.5 15.5 65 13 69.5 13 C76 13 82 18 82 26 C82 39 60 52 60 52 Z" fill="#FFFFFF"/>
+  <rect x="14" y="92" width="92" height="6" rx="3" fill="#FFFFFF"/>
+</svg>

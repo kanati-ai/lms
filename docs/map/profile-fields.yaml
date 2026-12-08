@@ -1,0 +1,25 @@
+# Profile fields. The documentation map (docs/features/documentation.md): this feature's pages at each level.
+id: profile-fields
+name: Profile fields
+area: people
+integrations: false
+summary: "An organisation's own fields on each person's record, such as a membership number."
+roadmap: [33]
+code:
+  - app/routes/admin/profile-fields.tsx
+  - app/server/profile-fields.server.ts
+  - app/config/profile-fields.ts
+screens:
+  - { path: /admin/profile-fields, guides: [ADM-PEO-HT-12, ADM-PEO-RF-03] }
+levels:
+  learners: not-applicable
+  staff: not-applicable
+  admins:
+    pages:
+      - { guide: ADM-PEO-HT-12, published: [in-app, help-site] }
+      - { guide: ADM-PEO-RF-03, published: [in-app, help-site] }
+  it: not-applicable
+  integrators: not-applicable
+  contributors:
+    pages:
+      - { doc: docs/features/profile-fields.md, published: [github] }

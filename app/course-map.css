@@ -1,0 +1,54 @@
+/* The course map (docs/features/course-builder.md, "The course map"): the whole course as one line, each part and
+   each item as long as its minutes. Neutral shades; the accent marks only the item that is open (and, in the review,
+   what is still to check). Each mark has its meaning in words too. */
+.k-map{min-width:0;font-size:var(--fs-text,.8125rem);color:var(--ink)}
+.k-mline{display:flex;gap:12px;min-width:0}
+.k-mpart{display:flex;flex-direction:column;gap:4px;min-width:24px}
+.k-mpl{font-size:0.75rem;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.k-mitems{display:flex;gap:4px;min-width:0}
+/* Every item is a target of at least 24 by 24 pixels (WCAG 2.5.8): as long as its minutes, but never narrower. A
+   course with more items than the line holds wraps them onto another line rather than running off its side. */
+.k-mline,.k-mitems{flex-wrap:wrap}
+.k-mi{position:relative;min-width:24px;height:30px;padding:0;border:0;border-radius:8px;background:var(--ink4);color:var(--ink2);display:grid;place-items:center;transition:opacity 300ms,background 150ms}
+button.k-mi{cursor:pointer}
+button.k-mi:hover{background:var(--ink3);color:var(--pane)}
+.k-mi>svg{max-width:100%}
+/* Part-written is hatched; nothing in it yet is an outline. */
+.k-mi.part{background:repeating-linear-gradient(135deg,var(--ink4) 0 5px,transparent 5px 9px);box-shadow:inset 0 0 0 1px var(--ink4)}
+.k-mi.empty{background:none;box-shadow:inset 0 0 0 1px var(--ink3)}
+/* An item nobody has timed, where the map says so (the review): outlined, and drawn short. */
+.k-mi.untimed:not(.acc){background:none;box-shadow:inset 0 0 0 1.5px var(--ink2)}
+.k-mkey i.untimed{background:none;box-shadow:inset 0 0 0 1.5px var(--ink2)}
+.k-mi[aria-current]{background:color-mix(in srgb,var(--acc) 16%,var(--pane));color:var(--acct);box-shadow:inset 0 0 0 1.5px var(--acc)}
+.k-mi.dim{opacity:.22}
+.k-mi:focus-visible{outline:2.5px solid var(--focus);outline-offset:1px;opacity:1}
+.k-mfx,.k-mdv{position:absolute;top:-5px;width:14px;height:14px;border-radius:50%;background:var(--ink);color:var(--pane);font:800 9px/14px var(--font);text-align:center;font-style:normal;box-shadow:0 0 0 2px var(--pane2)}
+.k-mfx{right:-4px}
+.k-mdv{left:-4px;font-size:12px}
+.k-mcl{position:absolute;bottom:-4px;right:-4px;width:13px;height:13px;border-radius:50%;background:var(--pane);color:var(--ink);display:grid;place-items:center;font-style:normal;box-shadow:0 0 0 1px var(--hair)}
+.k-mdot{position:absolute;left:50%;top:-9px;width:6px;height:6px;margin-left:-4px;border-radius:50%;background:var(--ink);box-shadow:0 0 0 2px var(--pane)}
+
+/* The review's Overview: the same course as bars, each as tall and as wide as its minutes. */
+.k-map.bars{padding:16px 16px 12px;border-radius:16px;background:var(--tile);border:1px solid var(--tedge,var(--hair))}
+.k-map.bars .k-mline{align-items:flex-end}
+.k-map.bars .k-mitems{align-items:flex-end;align-content:flex-end;min-height:64px}
+.k-map.bars .k-mi{min-width:24px;min-height:24px;border-radius:4px 4px 4px 4px;background:var(--ink)}
+.k-map.bars .k-mi.acc{background:var(--accf)}
+.k-map.bars .k-mi.untimed:not(.acc){background:var(--tile);box-shadow:inset 0 0 0 1.5px var(--ink2)}
+.k-map.bars button.k-mi:hover{filter:brightness(1.15)}
+.k-map.bars .k-mpl{margin-top:4px}
+/* Each part is at least as wide as its name and minutes, so neither is cut short. */
+.k-map.bars .k-mpart{min-width:max-content}
+.k-mhead{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-weight:600;margin-bottom:12px}
+.k-mhead small{font-weight:400;color:var(--ink2);font-size:.75rem}
+.k-mkey{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:12px;font-size:.75rem;color:var(--ink2)}
+.k-mkey span{display:flex;align-items:center;gap:8px}
+.k-mkey i{width:10px;height:10px;border-radius:4px;background:var(--ink)}
+.k-mkey i.acc{background:var(--accf)}
+.k-mkey i.dot{width:7px;height:7px;border-radius:50%;box-shadow:0 0 0 2px var(--pane)}
+@media (prefers-reduced-motion:reduce){.k-mi{transition:none}}
+@media (prefers-contrast:more){.k-mi.dim{opacity:.4}}
+@media (max-width:700px){.k-mline{gap:8px}}
+.rv-map{margin-top:12px}
+/* On a phone each bar is a 44 pixel target, so the parts wrap and the bars are as tall as each other. */
+@media (max-width:700px){.k-map.bars .k-mline{flex-wrap:wrap;gap:8px 8px}.k-map.bars .k-mitems{height:auto;flex-wrap:wrap}.k-map.bars .k-mpart{flex:1 1 auto!important}.k-map.bars .k-mi{flex:1 0 44px!important;min-height:44px;height:44px!important}}

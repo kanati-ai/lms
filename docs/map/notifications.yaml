@@ -1,0 +1,53 @@
+# Notifications and email. The documentation map (docs/features/documentation.md): this feature's pages at each level.
+id: notifications
+name: Notifications and email
+area: messages
+integrations: false
+summary: "Every automatic email with its switch and template, notifications inside the site, nudges, and the email log."
+roadmap: [10, 32, 34, 70, 90, 97, 99]
+code:
+  - app/routes/admin/notifications.tsx
+  - app/routes/admin/notification.tsx
+  - app/routes/admin/notifications-file.ts
+  - app/routes/admin/email-progress.ts
+  - app/routes/app/notifications.tsx
+  - app/server/notifications.server.ts
+  - app/server/learner-notifications.server.ts
+  - "app/server/email/**"
+  - app/server/email-log.server.ts
+  - app/server/email-queue.server.ts
+  - app/config/notifications.ts
+  - app/config/email-log.ts
+  - app/config/email-sender.ts
+  - app/components/email-message.tsx
+  - app/components/email-ui.tsx
+  - app/config/undeliverable.ts
+  - app/lib/email-pace.ts
+  - app/server/email-pace.server.ts
+  - app/server/reminders.server.ts
+  - public/brand/kanati-mark-email.png
+screens:
+  - { path: /admin/notifications, guides: [ADM-MSG-HT-01, ADM-MSG-HT-02] }
+  - { path: "/admin/notifications/:key", guides: [ADM-MSG-HT-01] }
+levels:
+  learners:
+    pages:
+      - { guide: LRN-MSG-QA-01, published: [in-app, help-site] }
+  staff: not-applicable
+  admins:
+    pages:
+      - { guide: ADM-MSG-HT-01, published: [in-app, help-site] }
+      - { guide: ADM-MSG-HT-02, published: [in-app, help-site] }
+  it:
+    pages:
+      - {
+          doc: "docs/install.md#a-nodejs-server-or-container-aws-azure-any-host",
+          published: [github, help-site],
+        }
+      - { doc: docs/it/email.md, published: [github, help-site] }
+  integrators: not-applicable
+  contributors:
+    pages:
+      - { doc: docs/features/notifications-and-email-log.md, published: [github] }
+      - { doc: "docs/features/learner-completion.md#1-notifications-inside-the-site", published: [github] }
+      - { doc: "docs/features/admin-completion.md#6-nudges-for-learners-who-stall", published: [github] }

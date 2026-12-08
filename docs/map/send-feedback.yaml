@@ -1,0 +1,28 @@
+# Send feedback to Kanati. The documentation map (docs/features/documentation.md): this feature's pages at each level.
+id: send-feedback
+name: Send feedback to Kanati
+area: help
+integrations: false
+summary: "People trying Kanati LMS report bugs, problems and ideas to Kanati from the site itself."
+roadmap: []
+code:
+  - app/routes/admin/feedback.tsx
+  - app/server/feedback.server.ts
+  - app/config/feedback.ts
+  - app/components/feedback-parts.tsx
+  - app/config/when.ts
+screens:
+  - { path: /admin/feedback, guides: [ADM-HLP-QA-01] }
+levels:
+  learners: not-applicable
+  staff: not-applicable
+  admins:
+    pages:
+      - { guide: ADM-HLP-QA-01, published: [in-app, help-site] }
+  it:
+    pages:
+      - { doc: docs/it/send-feedback.md, published: [github, help-site] }
+  integrators: not-applicable
+  contributors:
+    pages:
+      - { doc: docs/features/send-feedback.md, published: [github] }

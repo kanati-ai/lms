@@ -1,0 +1,28 @@
+# User types and permissions. The documentation map (docs/features/documentation.md): this feature's pages at each level.
+id: user-types
+name: User types and permissions
+area: sign-in
+integrations: false
+summary: "What each kind of person may do, from learner to administrator, set in one matrix."
+roadmap: [4, 28]
+code:
+  - app/routes/admin/user-types-redirect.ts
+  - app/routes/admin/people-settings.tsx
+  - app/config/permissions.ts
+  - app/server/user-types.server.ts
+  - app/server/admin.server.ts
+screens:
+  - { path: /admin/people/settings, guides: [ADM-PEO-RF-02, ADM-PEO-HT-11, ADM-PEO-EX-02] }
+levels:
+  learners: not-applicable
+  staff: not-applicable
+  admins:
+    pages:
+      - { guide: ADM-PEO-EX-02, published: [in-app, help-site] }
+      - { guide: ADM-PEO-HT-11, published: [in-app, help-site] }
+      - { guide: ADM-PEO-RF-02, published: [in-app, help-site] }
+  it: not-applicable
+  integrators: not-applicable
+  contributors:
+    pages:
+      - { doc: docs/features/user-types.md, published: [github] }

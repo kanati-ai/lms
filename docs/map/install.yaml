@@ -1,0 +1,48 @@
+# Installing and hosting. The documentation map (docs/features/documentation.md): this feature's pages at each level.
+id: install
+name: Installing and hosting
+area: install
+integrations: false
+summary: "Installing a site with the Kanati installer in Claude or by hand, on Cloudflare and PlanetScale or any host."
+roadmap: [6, 56, 148, 155]
+code:
+  - app/routes/health.ts
+  - scripts/install-site.ts
+  - scripts/setup.ts
+  - scripts/doctor.ts
+  - scripts/create-admin.ts
+  - scripts/migrate.ts
+  - scripts/planetscale.ts
+  - scripts/installer-bundle.ts
+  - scripts/install-plan.ts
+  - app/server/readiness.ts
+  - app/server/db.ts
+  - server.js
+  - "server/**"
+  - "workers/**"
+  - wrangler.jsonc
+  - Dockerfile
+  - app/lib/email-pace.ts
+  - app/server/app-version.ts
+  - app/server/canonical.ts
+  - app/server/clock.server.ts
+  - app/server/course-files-clear.server.ts
+  - app/server/outgoing.ts
+  - app/server/test-sign-ins.ts
+screens: []
+levels:
+  learners: not-applicable
+  staff: not-applicable
+  admins: not-applicable
+  it:
+    pages:
+      - { doc: docs/install.md, published: [github, help-site] }
+      - { website: /install/, published: [website] }
+      - { website: /install/how-it-works/, published: [website] }
+      - { website: /hosting/, published: [website] }
+      - { website: /licence/, published: [website] }
+      - { doc: docs/it/hosting-reference.md, published: [github, help-site] }
+  integrators: not-applicable
+  contributors:
+    pages:
+      - { doc: docs/features/site-address.md, published: [github] }

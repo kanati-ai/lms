@@ -1,0 +1,9 @@
+# The secrets scan (scripts/check-secrets.sh) with its usual rules, and one exception: ADDON_LIST_KEY holds a public
+# key, which sites check the list of published add-ons with (decision 28). A public key is meant to be shared.
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Public keys for checking the list of published add-ons"
+regexTarget = "line"
+regexes = ['''ADDON_LIST_KEY''']

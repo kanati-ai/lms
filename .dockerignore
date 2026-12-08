@@ -1,0 +1,51 @@
+# What the container build never sees (Dockerfile). Secrets and settings first: none of them may reach an image.
+.env
+.env.*
+!.env.example
+.dev.vars
+*.pem
+*.key
+.kanati-site.json
+.kanati-update.json
+site.wrangler.jsonc
+site-*.wrangler.jsonc
+.neon
+.mcp.json
+*.local.md
+
+# Version history, tools' own folders and anything built or installed on this computer.
+.git
+.github
+.claude
+.wrangler
+.react-router
+.vscode
+.idea
+.DS_Store
+node_modules
+build
+dist
+coverage
+*.tsbuildinfo
+storage
+.kanati-addons-before
+addon-reviews
+ci-results
+
+# Tests, their results and the documentation: not needed to build or run the site.
+tests
+tests-e2e
+tests-live
+tests-screens
+test-results
+playwright-report
+docs/*
+# Except the two statements the site shows on its own pages (app/routes/statement.tsx).
+!docs/accessibility-statement.md
+!docs/ai-policy.md
+# And the help hint registry, which the build turns into the hints beside the screens (scripts/hints-plugin.ts).
+!docs/hints
+# The project's own documents at the top of the folder: the running site reads none of them.
+/*.md
+Dockerfile
+.dockerignore

@@ -1,0 +1,22 @@
+{
+  "id": "tests/asks-little",
+  "name": "Asks for little",
+  "version": "0.3.0",
+  "kind": "add-on",
+  "summary": "An example for the product's own tests: it asks only to see courses, then tries more.",
+  "author": { "name": "Kanati tests", "url": "https://example.test" },
+  "licence": "Apache-2.0",
+  "worksWith": ">=0.6.0",
+  "adds": [{ "place": "page.admin", "label": "Course list" }],
+  "needs": ["courses.read"],
+  "sends": [
+    {
+      "to": "the example list service",
+      "address": "https://lists.example.test/courses",
+      "what": "the names of the courses",
+      "when": "when an administrator presses Send the list"
+    }
+  ],
+  "entry": "src/index.ts",
+  "screens": "src/screens.tsx"
+}

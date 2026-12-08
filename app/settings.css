@@ -1,0 +1,606 @@
+/* The settings form of the next-gen look (docs/features/next-gen-look.md, "A settings form"): Settings' own list
+   of pages beside the page, groups of rows with a control each, the bar that counts changes not saved, and the
+   Changes panel. Every class here is this pattern's own (`st-`). The controls inside the rows are the shared ones
+   (`k-switch`, `k-select`, `k-field`, `k-seg`, `k-btn`), drawn by app.css: nothing here changes their look, only
+   how wide they are in a row. Colours and sizes are the look's tokens, so light, dark and skins follow. */
+
+:root {
+  --st-col-w: 14.5rem;
+}
+
+/* ---------- Settings' own list of pages ---------- */
+/* On tablets and computers the list is a column at the left of the main pane and the page is beside it. The
+   column's shade and its fine line are painted on the pane itself, so they run its whole height whatever the
+   length of the page; the list stays in view while the page scrolls. The page and "Need help?" sit in the second
+   column. */
+@media (min-width: 700px) {
+  .k-main:has(> .k-content > .st) {
+    background:
+      linear-gradient(
+        to right,
+        transparent calc(var(--st-col-w) - 1px),
+        var(--hair) calc(var(--st-col-w) - 1px),
+        var(--hair) var(--st-col-w),
+        transparent var(--st-col-w)
+      ),
+      linear-gradient(to right, var(--pane2) var(--st-col-w), var(--pane) var(--st-col-w));
+  }
+  .k-content:has(> .st) {
+    display: grid;
+    grid-template-columns: var(--st-col-w) minmax(0, 1fr);
+    align-content: start;
+    padding: 0;
+  }
+  .k-content:has(> .st) > * {
+    grid-column: 2;
+    margin-inline: 24px;
+  }
+  .k-content:has(> .st) > .st {
+    display: contents;
+  }
+  .st-col {
+    grid-column: 1;
+    grid-row: 1 / span 8;
+    min-width: 0;
+  }
+  .st-col-in {
+    position: sticky;
+    top: var(--k-bar-h);
+    max-height: calc(100dvh - var(--k-bar-h));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 8px 8px 16px;
+  }
+  .st-pane {
+    grid-column: 2;
+    min-width: 0;
+    padding: 0 24px;
+  }
+  .st-col-h {
+    display: none;
+  }
+}
+/* A narrower column where the pane is narrower: tablets, and small computers. */
+@media (min-width: 700px) and (max-width: 1279px) {
+  :root {
+    --st-col-w: 11.5rem;
+  }
+  .st-pane {
+    padding: 0 16px;
+  }
+  .k-content:has(> .st) > * {
+    margin-inline: 16px;
+  }
+}
+/* Site and branding: each group ends with a preview of what its rows change, across the group's width, and its
+   own controls (a picture, the main colour) sit in their rows. */
+.st-prev {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px 12px 12px;
+  border-top: 1px solid var(--hair2);
+}
+.st-prev-t {
+  margin: 0;
+  font-size: var(--fs-label);
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--ink2);
+}
+.st-prev-note {
+  margin: 0 12px 8px;
+}
+.k-bpic {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.k-bpic .k-bthumb {
+  margin-right: 4px;
+}
+.k-bcolour-ctl {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+.st-col {
+  font-size: var(--fs-text);
+  color: var(--ink);
+}
+.st-col ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.st-col-l {
+  margin: 0;
+  padding: 8px 8px 4px;
+  font-size: var(--fs-label);
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--ink2);
+}
+.st-pg {
+  display: flex;
+  align-items: center;
+  min-height: 1.875rem;
+  padding: 4px 8px;
+  border-radius: 8px;
+  color: var(--ink);
+  line-height: 1.2;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+a.st-pg:hover {
+  background: var(--sel);
+}
+.st-pg[aria-current="page"] {
+  background: var(--sel);
+  font-weight: 600;
+}
+.st-pg:focus-visible {
+  outline: 2.5px solid var(--focus);
+  outline-offset: -2.5px;
+}
+@media (min-width: 700px) and (max-width: 1023px) {
+  .st-pg {
+    min-height: 44px;
+  }
+}
+/* On a phone there is one or the other: the page, with Back to the list above it (the frame's), or the list. */
+@media (max-width: 699px) {
+  .st[data-settings="page"] > .st-col,
+  .st[data-settings="list"] > .st-pane {
+    display: none;
+  }
+  .st-col-h {
+    margin: 8px 0 8px;
+    font-size: 1.75rem;
+    font-weight: 600;
+    letter-spacing: -0.028em;
+    line-height: 1.1;
+  }
+  /* Each row keeps inside the column, its words in line with its group's heading. */
+  .st-col-l {
+    padding-inline: 8px;
+  }
+  .st-pg {
+    min-height: 44px;
+    padding-inline: 8px;
+    font-size: 0.875rem;
+  }
+  /* The list is the page's parent, so while it is shown by itself there is no Back above it. */
+  html:has(.st[data-settings="list"]) .k-pup {
+    display: none;
+  }
+}
+
+/* ---------- the form ---------- */
+.st-page {
+  max-width: 40rem;
+  margin-inline: auto;
+  padding-top: 4px;
+  font-size: var(--fs-text);
+  line-height: 1.35;
+  color: var(--ink);
+}
+/* A Settings page that is a list or a catalogue rather than a form: the same tiles and rows, with more width. */
+.st-page-wide {
+  max-width: 56rem;
+}
+.st-lead {
+  margin: 0 0 12px;
+  line-height: 1.45;
+  color: var(--ink2);
+}
+.st-fin {
+  padding-bottom: 8px;
+}
+.st-fin > form:focus {
+  outline: 0;
+}
+
+/* A group: a quiet tile with a small heading. */
+.st-grp {
+  margin-bottom: 12px;
+  border-radius: 16px;
+  background: var(--tile);
+  border: 1px solid var(--tedge);
+}
+/* A section a button elsewhere leads to (Go live on Sell courses): kept clear of the top bar, and ringed in the
+   accent colour when someone arrives from that button. It takes focus on arrival, so a screen reader starts there;
+   the ring shows where focus is. */
+.st-golive {
+  scroll-margin-top: 88px;
+}
+.st-golive:focus {
+  outline: 0;
+}
+.st-golive[data-arrived] > .st-grp,
+.st-golive[data-arrived] > .k-note {
+  box-shadow: 0 0 0 3px var(--acc);
+}
+.st-gh {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  min-height: 2rem;
+  padding: 8px 12px 0;
+}
+.st-gh h2 {
+  font-size: var(--fs-label);
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--ink2);
+}
+.st-gnote {
+  padding: 2px 12px 8px;
+  font-size: 0.75rem;
+  line-height: 1.45;
+  color: var(--ink2);
+}
+.st-gnote p {
+  margin: 0;
+}
+.st-more {
+  margin-top: 8px;
+}
+.st-more summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  border-radius: 8px;
+  color: var(--ink);
+  font-weight: 600;
+  cursor: pointer;
+}
+.st-more ul {
+  margin: 4px 0 0;
+  padding-left: 16px;
+  list-style: disc;
+}
+.st-more li + li {
+  margin-top: 4px;
+}
+
+/* A row: what the setting is on the left with one line of help under it, its control on the right. Where the row
+   is too narrow for both, the control moves under the words. */
+.st-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  min-height: 46px;
+  padding: 8px 12px;
+  border-top: 1px solid var(--hair2);
+}
+.st-grp > .st-row:first-child,
+.st-gh + .st-row {
+  border-top: 0;
+}
+.st-lb {
+  flex: 1 1 11rem;
+  min-width: 0;
+}
+.st-name {
+  display: block;
+  font-weight: 600;
+}
+.st-help {
+  display: block;
+  margin-top: 1px;
+  font-size: 0.75rem;
+  line-height: 1.35;
+  color: var(--ink2);
+}
+/* The dot on a row that has changed and is not saved. Its words are for screen readers. */
+.st-dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-left: 8px;
+  border-radius: 50%;
+  background: var(--acc);
+  vertical-align: 2px;
+}
+.st-ctl {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+}
+.st-err {
+  flex-basis: 100%;
+  margin: 0;
+}
+/* Rows that depend on the row above them. */
+.st-deps > .st-row {
+  padding-left: 32px;
+}
+/* How wide the shared controls are in a row. */
+.st-select {
+  width: auto;
+  min-width: 9rem;
+  max-width: 100%;
+}
+.st-text {
+  width: 15rem;
+  max-width: 100%;
+}
+/* A row whose control takes its whole width under the words: several lines of text, a preview, a list. */
+.st-row-wide > .st-ctl {
+  flex-basis: 100%;
+  justify-content: stretch;
+}
+.st-row-wide > .st-ctl > * {
+  flex: 1;
+  min-width: 0;
+}
+.st-area {
+  width: 100%;
+  min-height: 5rem;
+  resize: vertical;
+}
+.st-risky:not(:disabled) {
+  color: var(--badt);
+}
+
+/* The stepper: a number with a step down and a step up, and its unit. */
+.st-stepper {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 8px;
+  background: var(--pane);
+  box-shadow: inset 0 0 0 1px var(--fline);
+}
+.st-stepper[data-invalid] {
+  box-shadow: inset 0 0 0 2px var(--bad);
+}
+.st-step {
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  color: var(--ink2);
+  font-size: 1rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.st-step:hover:not(:disabled) {
+  color: var(--ink);
+  background: var(--sel);
+}
+.st-step:disabled {
+  color: var(--ink3);
+  cursor: not-allowed;
+}
+.st-stepper input {
+  width: 2.5rem;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+.st-stepper input::-webkit-inner-spin-button,
+.st-stepper input::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+.st-unit {
+  padding: 0 8px 0 4px;
+}
+@media (max-width: 1023px) {
+  .st-step {
+    width: 44px;
+    height: 44px;
+  }
+  .st-stepper input {
+    height: 44px;
+  }
+}
+
+/* ---------- the bar at the bottom of the pane ---------- */
+/* It floats over the foot of the form while there are changes not saved, and says what a save or an undo did.
+   While it shows, what the keyboard moves to is scrolled clear of it, so focus is never hidden under it: the
+   frame measures it with its other bars (app/lib/scroll-room.ts). */
+.st-bar {
+  position: sticky;
+  bottom: 16px;
+  z-index: 6;
+  width: fit-content;
+  max-width: 100%;
+  margin: 16px auto 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px 8px 8px 12px;
+  border-radius: 16px;
+  background: var(--glassm);
+  -webkit-backdrop-filter: blur(30px) saturate(1.8);
+  backdrop-filter: blur(30px) saturate(1.8);
+  box-shadow:
+    0 12px 36px rgba(0, 0, 0, 0.2),
+    0 0 0 0.5px var(--hair);
+}
+.st-bar[data-save-result] {
+  padding-right: 12px;
+}
+.st-bar[data-save-result]:has(form) {
+  padding-right: 8px;
+}
+.st-bar-n {
+  margin: 0 8px 0 0;
+  min-width: 0;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.st-bar[data-save-result] .st-bar-n {
+  font-weight: 600;
+  padding-block: 8px;
+}
+.st-bar-n a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.st-plain {
+  margin: 4px 0 0;
+}
+@media (max-width: 699px) {
+  /* Clear of the phone's bar at the bottom. */
+  .st-bar {
+    bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+/* ---------- the Changes panel ---------- */
+.st-none {
+  margin: 0;
+  padding: 16px 12px;
+  color: var(--ink2);
+  line-height: 1.45;
+}
+.st-chg-wrap:has(.st-chgs:not([hidden])) > .st-none {
+  display: none;
+}
+.st-chg-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.st-chg {
+  margin: 0 12px;
+  padding: 12px 0;
+  border-top: 1px solid var(--hair2);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px 8px;
+  align-items: center;
+}
+.st-chg:first-child {
+  border-top: 0;
+}
+.st-chg-t {
+  margin: 0;
+  min-width: 0;
+}
+.st-chg-t b {
+  display: block;
+  font-weight: 600;
+}
+.st-chg-v {
+  display: block;
+  font-size: 0.75rem;
+  line-height: 1.4;
+  color: var(--ink2);
+  overflow-wrap: anywhere;
+}
+.st-back {
+  min-height: 26px;
+  padding: 0 8px;
+  border-radius: 8px;
+  background: var(--sel);
+  color: var(--ink);
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.st-back:hover {
+  background: var(--ink4);
+}
+@media (max-width: 1023px) {
+  .st-back {
+    min-height: 44px;
+    padding: 0 12px;
+  }
+}
+.st-note {
+  margin: 12px;
+  padding: 12px 12px;
+  border-radius: 12px;
+  background: var(--tile);
+  font-size: 0.75rem;
+  line-height: 1.45;
+  color: var(--ink2);
+}
+.st-acts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 0 12px 12px;
+}
+.st-chgs .st-acts > .k-btn {
+  flex: 1;
+}
+/* What a refused save found. Red is for what failed. */
+.st-bad {
+  margin: 12px 12px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: var(--tile);
+  box-shadow: inset 3px 0 0 var(--bad);
+  line-height: 1.4;
+}
+.st-fin > .st-bad {
+  margin-inline: 0;
+}
+.st-bad p {
+  margin: 0;
+  font-weight: 600;
+}
+.st-bad ul {
+  margin: 4px 0 0;
+  padding-left: 16px;
+  list-style: disc;
+}
+/* The changes to check, on a page whose form was sent before its scripts loaded. */
+.st-check {
+  padding-top: 4px;
+}
+.st-check-t {
+  margin: 0;
+  padding: 8px 12px 0;
+  font-weight: 600;
+}
+.st-check .st-acts {
+  padding-top: 4px;
+}
+/* Waiting for something to arrive (Connect Claude): the tag's dot fades in and out, and stays still for anyone who
+   asks for less motion. */
+.st-wait::before {
+  animation: st-wait 1000ms var(--k-ease) infinite alternate;
+}
+@keyframes st-wait {
+  to {
+    opacity: 0.3;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .st-wait::before {
+    animation: none;
+  }
+}
+html[data-motion="reduce"] .st-wait::before {
+  animation: none;
+}

@@ -1,0 +1,108 @@
+name: Checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+# The automatic checks. The Unit Tests and Smoke Tests run before a release, so none runs here. A secret, a protected name or a
+# product that does not build fails the run. Every other check informs: its failure is shown on the run and does
+# not fail it.
+
+# On a pull request a newer push stops the checks still running on an older one. On main every commit runs to the
+# end, so each change gets its own result and a failure can be tied to the change that caused it.
+concurrency:
+  group: checks-${{ github.ref }}-${{ github.event_name == 'pull_request' && 'pr' || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  # Passwords, keys and tokens, in the files and in every commit the push or pull request brings.
+  secrets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          fetch-depth: 0
+      - name: No passwords or keys
+        env:
+          BEFORE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
+          AFTER: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}
+        run: |
+          if git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then scripts/check-secrets.sh "$BEFORE..$AFTER"
+          else scripts/check-secrets.sh "$AFTER~1..$AFTER"; fi
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: 24
+
+  checks:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: lms
+          POSTGRES_PASSWORD: lms
+          POSTGRES_DB: lms
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U lms" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgres://lms:lms@localhost:5432/lms
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Lint and format
+        # Informs: a failure is shown on the run and does not stop it.
+        continue-on-error: true
+        run: npm run lint
+      # A pull request from a fork gets no secrets, so there the private list is not checked: the step says so and
+      # passes, and the full check runs on main after merging. Pushes to main, from which releases are made, stay strict.
+      - name: No customer or other product names
+        run: scripts/check-terms.sh all
+        env:
+          PROTECTED_TERMS: ${{ secrets.PROTECTED_TERMS }}
+          TERMS_FROM_FORK: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository }}
+      # The documentation map and glossary agree with the product, and nothing hidden reaches a public page
+      # (docs/features/documentation.md).
+      - name: Documentation map and glossary
+        # Informs: a failure is shown on the run and does not stop it.
+        continue-on-error: true
+        run: npm run docs:check
+      - name: Type checks
+        run: npm run typecheck
+      - name: Database migrations apply cleanly
+        run: npm run db:migrate
+      - name: Migrations match the schema
+        # Informs: a failure is shown on the run and does not stop it.
+        continue-on-error: true
+        run: npx drizzle-kit check
+      - name: Node.js build
+        run: npm run build
+      - name: Cloudflare build
+        run: npm run build:cloudflare
+      - name: Dependency vulnerabilities
+        # Informs: a failure is shown on the run and does not stop it.
+        continue-on-error: true
+        run: npm run audit:site
+      - name: Third-party licences
+        # Informs: a failure is shown on the run and does not stop it.
+        continue-on-error: true
+        run: npm run licences
+      # The component list of every package a site installs, kept for every version checked (docs/security/
+      # components.md, test LF10).
+      - name: Component list
+        run: npm run sbom -- sbom.cdx.json
+      - name: Keep the component list
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: component-list-${{ github.sha }}
+          path: sbom.cdx.json
+          retention-days: 90
+

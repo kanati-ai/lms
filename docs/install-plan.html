@@ -1,0 +1,641 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Installing Kanati LMS</title>
+<!--
+  The guided install's one-page plan. Claude opens it first, and the person
+  works through the install on it. Claude moves it on by opening it again with a new ending to its address:
+
+    #step=4                    steps 1 to 3 done; Claude is working on step 4
+    &doing=Building your site  while Claude works: what it is doing and roughly how long it takes
+    &since=<time>              when that began (milliseconds since 1970); the page shows the time passing
+    #step=4&you                step 4 is the person's turn
+    &part=Cloudflare           starts a separately shown part of the step, such as one provider (optional)
+    &do=Search for a name      one thing to do (repeat for each, in order); **text** marks exactly what to click
+    &go=<address>              a button for the part, opening the page they need (https on Cloudflare, Neon or
+                               GitHub only, or on the person's own site when &site=<its address> is given too)
+    &label=Open Cloudflare     the button's wording (optional)
+    &check=You'll see ...      for the part: how they know it has worked on the provider's page, and so when it is
+                               safe to come back here
+    &done=1,2                  the things to do that Claude has confirmed are done, numbered through the step;
+                               Claude ticks them, not the person
+    &note=Short reassurance    one line under the steps (optional)
+    #step=done                 everything done; parts, things done and ticks can be given as at any step
+                               (for the summary of what was set up, and anything still to do). On this page each
+                               part's list is numbered from 1 on screen; &done= still counts through the whole page
+
+  The instructions and links are never written into this page: Claude takes them from the provider's current
+  documentation at the time, so they match what the person sees. With no #step the page is an overview of the
+  process, as shown on kanati.ai. Times are estimates until confirmed by a full trial install.
+
+  One self-contained file: its styles, its single script and its icons are all here, with nothing fetched from
+  elsewhere, because kanati.ai serves a copy of it under strict security settings. Light, dark or matching the
+  device, chosen with the switch at the top right and remembered in this browser.
+-->
+<style>
+/* ---------- tokens: Kanati light and dark; "needs you" is the warm colour used for things that need someone ---------- */
+:root{color-scheme:light;
+  --bg:#F5F5F7;--card:#fff;--tx:#1D1D1F;--tx2:#6E6E73;--tx2g:#5E5E64;--sep:rgba(60,60,67,.12);
+  --acc:#0A66E8;--accf:#0A66E8;--acct:#0A5BD0;--accs:rgba(10,102,232,.12);--accsh:rgba(10,102,232,.34);
+  --on:#fff;--fill:rgba(118,118,128,.12);--segon:#fff;
+  --glassb:linear-gradient(180deg,rgba(255,255,255,.88),rgba(255,255,255,.78));--glass-solid:#F8F8FB;--tx2b:#4E4E54;
+  --gb:rgba(255,255,255,.75);
+  --gsh:inset 0 1px 0 rgba(255,255,255,.95),inset 0 -1px 0 rgba(255,255,255,.3),0 1px 2px rgba(0,0,0,.05),0 12px 32px rgba(30,40,80,.16);
+  --csh:0 1px 2px rgba(0,0,0,.04),0 4px 14px rgba(30,40,80,.05);
+  --washc:radial-gradient(700px 240px at 80% 0%,rgba(120,170,255,.35),rgba(120,170,255,0) 70%),radial-gradient(500px 220px at 25% 0%,rgba(255,170,210,.28),rgba(255,170,210,0) 70%);
+  --ok:#167A41;--okbg:rgba(31,157,85,.14);--focus:#0A66E8;--spring:cubic-bezier(.3,1.25,.4,1);
+  --mk1:#1A1A18;--mk2:#C24E1B;
+  --ip-you:#A64B07;--ip-youf:#B45309;--ip-youon:#fff;--ip-yous:rgba(232,115,12,.11);--ip-youbd:rgba(232,115,12,.55);--ip-yoush:rgba(232,115,12,.3);--ip-tint:#F7F7FA;--ip-okt:#10653A;--ip-okf:#1F8A4C;--ip-todo:rgba(118,118,128,.28)}
+html.dk{color-scheme:dark;
+  --bg:#131316;--card:#1E1E22;--tx:#F5F5F7;--tx2:#A1A1A8;--tx2g:#C4C4CC;--sep:rgba(255,255,255,.09);
+  --acc:#4C97FF;--accf:#1F6FEB;--acct:#8DBEFF;--accs:rgba(76,151,255,.2);--accsh:rgba(20,90,230,.4);
+  --on:#131316;--fill:rgba(118,118,128,.26);--segon:#5A5C66;
+  --glassb:linear-gradient(180deg,rgba(58,60,70,.7),rgba(38,40,48,.64));--glass-solid:#2A2B32;--tx2b:#C8C8D0;
+  --gb:rgba(255,255,255,.14);
+  --gsh:inset 0 1px 0 rgba(255,255,255,.22),inset 0 -1px 0 rgba(255,255,255,.04),0 1px 2px rgba(0,0,0,.4),0 14px 36px rgba(0,0,0,.5);
+  --csh:0 1px 2px rgba(0,0,0,.4);
+  --washc:radial-gradient(700px 240px at 80% 0%,rgba(60,110,255,.3),rgba(60,110,255,0) 70%),radial-gradient(500px 220px at 25% 0%,rgba(200,70,150,.22),rgba(200,70,150,0) 70%);
+  --ok:#5BE08F;--okbg:rgba(76,213,131,.16);--focus:#8DBEFF;
+  --mk1:#F7F6F2;--mk2:#EE7A45;
+  --ip-you:#FFB066;--ip-youf:#F08A2E;--ip-youon:#1B1006;--ip-yous:rgba(255,150,60,.15);--ip-youbd:rgba(255,160,80,.55);--ip-yoush:rgba(255,140,40,.25);--ip-tint:#18181C;--ip-okt:#5BE08F;--ip-okf:#2EA862;--ip-todo:rgba(160,160,172,.3)}
+
+/* ---------- base ---------- */
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.38 -apple-system,system-ui,"Segoe UI",Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;font-feature-settings:"tnum"}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--washc),var(--bg);background-repeat:no-repeat}
+h1,h2,h3,p,ol{margin:0;padding:0}
+ol{list-style:none}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+svg{display:block}
+[hidden],.ip-work[hidden],.ip-before[hidden]{display:none}
+:focus{outline:0}
+:focus-visible{outline:2.5px solid var(--focus);outline-offset:2px}
+.ic{flex:none}
+.on-f{fill:var(--on)}
+.on-s{stroke:var(--on)}
+.sprite{position:absolute;width:0;height:0;overflow:hidden}
+.ip-vh{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0}
+.card{background:var(--card);border-radius:22px;box-shadow:var(--csh);border:.5px solid var(--sep);transition:background-color .35s ease,color .35s ease,border-color .35s ease,box-shadow .35s ease}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:42px;padding:0 18px;border-radius:21px;font-weight:600;font-size:14px;white-space:nowrap;flex:none;cursor:pointer;transition:transform .18s cubic-bezier(.3,1.5,.4,1),filter .18s,background-color .35s ease}
+.btn.pri{background:var(--accf);color:#fff;box-shadow:0 6px 16px var(--accsh),inset 0 1px 0 rgba(255,255,255,.3)}
+.btn.pri:hover{filter:brightness(1.06)}
+.btn:active{transform:scale(.95)}
+.seg3{display:flex;background:var(--fill);border-radius:11px;padding:2px;flex:none;margin:0;border:0;min-width:0;transition:background-color .35s ease}
+.seg3 button{width:36px;height:26px;border-radius:9px;display:flex;align-items:center;justify-content:center;color:var(--tx2);transition:background-color .25s,color .25s,box-shadow .25s}
+.seg3 button[aria-pressed="true"]{background:var(--segon);color:var(--tx);box-shadow:0 1px 3px rgba(0,0,0,.16),0 0 0 .5px rgba(0,0,0,.05)}
+
+/* ---------- the glass bar: the K mark, the title and where the install has got to ---------- */
+.ip-bar{position:sticky;top:12px;z-index:20;width:calc(100% - 32px);max-width:1240px;margin:12px auto 0;min-height:68px;border-radius:34px;display:flex;align-items:center;gap:14px;padding:8px 14px 8px 20px;background:var(--glassb);-webkit-backdrop-filter:blur(26px) saturate(1.9);backdrop-filter:blur(26px) saturate(1.9);border:1px solid var(--gb);box-shadow:var(--gsh);--tx2:var(--tx2b);--tx2g:var(--tx2b)}
+.mk{height:28px;width:26.4px;flex:none}
+.mk .mk1{fill:var(--mk1)}
+.mk .mk2{fill:var(--mk2)}
+.ip-bt{flex:1;min-width:0}
+.ip-bt h1{font-size:19px;font-weight:700;letter-spacing:-.02em;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ip-where{display:flex;align-items:center;gap:12px;margin-top:6px;min-width:0}
+.ip-strip{display:flex;align-items:center;gap:3px;width:252px;flex:none}
+.ip-seg{flex:1;height:5px;border-radius:3px;background:var(--ip-todo);transition:background-color .35s ease,height .35s var(--spring)}
+.ip-seg.d{background:var(--acc)}
+.ip-seg.h{height:9px;background:var(--acc);box-shadow:0 0 0 2.5px var(--accs)}
+.ip-seg.h.you{background:var(--ip-youf);box-shadow:0 0 0 2.5px var(--ip-yous)}
+.ip-sub{font-size:13px;color:var(--tx2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+
+/* ---------- the page ---------- */
+.ip-main{position:relative;max-width:1272px;margin:0 auto;padding:18px 16px 24px;display:flex;flex-direction:column;gap:16px;min-height:calc(100vh - 92px)}
+@supports (min-height:100dvh){.ip-main{min-height:calc(100dvh - 92px)}}
+.ip-layout{display:grid;grid-template-columns:minmax(0,1fr) 360px;grid-template-areas:"panel figs" "panel steps";grid-template-rows:auto 1fr;gap:16px;align-items:start;flex:1}
+
+/* the three figures */
+.ip-figs{grid-area:figs;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:15px 6px 14px}
+.ip-fig{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:1px 6px;min-width:0}
+.ip-fig+.ip-fig{border-left:.5px solid var(--sep)}
+.ip-fv{font-size:15.5px;font-weight:700;letter-spacing:-.015em;line-height:1.3}
+.ip-fl{font-size:12.5px;color:var(--tx2);margin-top:1px}
+.ip-fl:empty{display:none}
+
+/* every step, with who does it and how far it has got */
+.ip-steps{grid-area:steps;overflow:hidden}
+.ip-st{display:flex;align-items:center;gap:12px;min-height:54px;padding:8px 16px 8px 14px;position:relative;transition:background-color .35s ease}
+.ip-st+.ip-st::before{content:"";position:absolute;left:58px;right:0;top:0;height:.5px;background:var(--sep)}
+.ip-pn{width:32px;height:32px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex:none;font-weight:700;font-size:13.5px;background:var(--fill);color:var(--tx2g);transition:background-color .35s ease,color .35s ease,box-shadow .35s ease}
+.ip-nm{flex:1;min-width:0;font-weight:600;font-size:14.5px;letter-spacing:-.005em}
+.ip-who{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;color:var(--tx2);white-space:nowrap;flex:none}
+.ip-dot{width:8px;height:8px;border-radius:50%;background:currentColor}
+.ip-st.todo .ip-nm{color:var(--tx2);font-weight:500}
+/* before the install starts: who does each step */
+.ip-st.ov .ip-who{height:24px;padding:0 10px;border-radius:12px}
+.ip-st.done .ip-pn{background:var(--okbg);color:var(--ok)}
+.ip-st.done .ip-who{color:var(--ok)}
+.ip-st.now{background:var(--accs)}
+.ip-st.now .ip-pn{background:var(--accf);color:#fff;box-shadow:0 4px 10px var(--accsh)}
+.ip-st.now .ip-who{color:var(--acct)}
+.ip-st.now::before,.ip-st.now+.ip-st::before{display:none}
+.ip-st.now.you{background:var(--ip-yous)}
+.ip-st.ov .ip-who.you{background:var(--ip-yous);color:var(--ip-you)}
+.ip-st.ov .ip-who.claude{background:var(--accs);color:var(--acct)}
+.ip-st.now.you .ip-pn{background:var(--ip-youf);color:var(--ip-youon);box-shadow:0 4px 10px var(--ip-yoush)}
+.ip-st.now.you .ip-who{color:var(--ip-you)}
+
+/* the current step, large */
+.ip-panel{grid-area:panel;border-radius:30px;padding:34px 40px 28px;display:flex;flex-direction:column;gap:18px;min-width:0;transition:box-shadow .35s ease,background-color .35s ease}
+.ip-panel.you{box-shadow:var(--csh),0 0 0 2px var(--ip-youbd),0 0 0 7px var(--ip-yous)}
+.ip-head{display:flex;align-items:center;gap:16px}
+.ip-tile{width:52px;height:52px;border-radius:16px;display:flex;align-items:center;justify-content:center;flex:none;color:#fff;background:var(--accf);box-shadow:0 6px 16px var(--accsh),inset 0 1px 0 rgba(255,255,255,.3)}
+.ip-panel.you .ip-tile{background:var(--ip-youf);color:var(--ip-youon);box-shadow:0 6px 16px var(--ip-yoush),inset 0 1px 0 rgba(255,255,255,.3)}
+.ip-panel.done .ip-tile{background:var(--ip-okf);box-shadow:0 6px 16px rgba(31,138,76,.3),inset 0 1px 0 rgba(255,255,255,.3)}
+.ip-ht{min-width:0}
+.ip-kick{font-size:12.5px;font-weight:650;letter-spacing:.07em;text-transform:uppercase;color:var(--tx2g)}
+.ip-panel.claude .ip-kick{color:var(--acct)}
+.ip-panel.you .ip-kick{color:var(--ip-you)}
+.ip-panel.done .ip-kick{color:var(--ok)}
+.ip-panel h2{font-size:34px;font-weight:700;letter-spacing:-.03em;line-height:1.12;margin-top:4px;text-wrap:balance}
+.ip-why{font-size:18px;line-height:1.5;color:var(--tx2g);max-width:780px;text-wrap:pretty}
+.ip-why:empty{display:none}
+.ip-facts{display:flex;gap:8px;flex-wrap:wrap}
+.ip-facts:empty{display:none}
+.ip-tag{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 12px 0 9px;border-radius:14px;background:var(--fill);color:var(--tx2g);font-size:13px;font-weight:600;white-space:nowrap;--on:var(--card)}
+
+/* Claude at work: what it is doing and the time passing */
+.ip-work{display:flex;align-items:center;gap:16px;padding:18px 20px;border-radius:20px;background:var(--accs)}
+.ip-spin{width:26px;height:26px;border-radius:50%;border:3px solid var(--accs);border-top-color:var(--acc);border-right-color:var(--acc);flex:none;animation:ip-spin .9s linear infinite}
+.ip-tile .ip-spin{border-color:rgba(255,255,255,.3);border-top-color:#fff;border-right-color:#fff}
+.ip-spin.sm{width:13px;height:13px;border-width:2px}
+@keyframes ip-spin{to{transform:rotate(360deg)}}
+.ip-wt{font-size:17px;font-weight:550;line-height:1.4;min-width:0}
+.ip-el{display:block;font-size:14px;color:var(--tx2g);font-weight:400;margin-top:3px}
+
+/* the things to do, in parts when there is more than one */
+.ip-parts{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr))}
+.ip-parts:empty{display:none}
+.ip-part{display:flex;flex-direction:column;gap:14px;min-width:0}
+.ip-parts.many .ip-part{background:var(--ip-tint);border:.5px solid var(--sep);border-radius:22px;padding:18px 20px 20px}
+.ip-part h3{font-size:17px;font-weight:650;letter-spacing:-.012em}
+.ip-todo{display:grid;gap:12px}
+.ip-todo li{display:flex;gap:12px;align-items:flex-start;font-size:16.5px;line-height:1.45}
+.ip-box{flex:none;width:28px;height:28px;border-radius:50%;background:var(--card);border:.5px solid var(--sep);box-shadow:0 1px 2px rgba(0,0,0,.06);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:var(--tx2g);transition:background-color .3s ease,transform .3s var(--spring)}
+.ip-txt{min-width:0;overflow-wrap:anywhere;padding-top:1px}
+.ip-todo li.ticked .ip-box{background:var(--ip-okf);border-color:transparent;color:#fff;box-shadow:0 3px 8px rgba(31,138,76,.25)}
+.ip-todo li.ticked .ip-txt{color:var(--tx2)}
+.ip-panel.done .ip-todo li.ticked .ip-txt{color:var(--tx)}
+.ip-panel.done .ip-todo li{font-size:16px}
+/* the exact label of something to press */
+.ip-click{font-weight:650;background:var(--accs);color:var(--acct);border-radius:8px;padding:1px 7px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.ip-todo li.ticked .ip-click{background:var(--fill);color:var(--tx2g)}
+.ip-check{display:flex;gap:10px;align-items:flex-start;font-size:15px;line-height:1.5;color:var(--ip-okt);background:var(--okbg);border-radius:16px;padding:12px 14px}
+.ip-check .ic{margin-top:2px;--on:var(--card)}
+.ip-check b{font-weight:700}
+.ip-go{align-self:flex-start;height:48px;border-radius:24px;padding:0 20px 0 22px;font-size:15.5px;max-width:100%;white-space:normal;text-align:center;line-height:1.2}
+.ip-note{font-size:15px;line-height:1.5;color:var(--tx2g)}
+.ip-help{border-top:.5px solid var(--sep);padding-top:16px;font-size:15px;line-height:1.5;color:var(--tx2g)}
+.ip-help b{color:var(--tx);font-weight:650}
+.ip-before{display:flex;gap:12px;align-items:flex-start;font-size:15px;line-height:1.5;color:var(--tx2g);background:var(--ip-tint);border:.5px solid var(--sep);border-radius:18px;padding:14px 16px;--on:var(--ip-tint)}
+.ip-before .ic{color:var(--acct);margin-top:2px}
+
+/* the footer */
+.ip-foot{display:flex;justify-content:space-between;align-items:flex-start;gap:6px 18px;flex-wrap:wrap;font-size:13px;line-height:1.45;color:var(--tx2g);padding:2px 6px}
+.ip-safe{display:flex;gap:7px;align-items:flex-start}
+.ip-safe .ic{color:var(--ok);margin-top:1px}
+
+/* ---------- tablets ---------- */
+@media (max-width:1023px){
+  .ip-layout{grid-template-columns:minmax(0,1fr);grid-template-areas:"figs" "panel" "steps";grid-template-rows:none}
+  .ip-strip{width:200px}
+}
+
+/* ---------- phones ---------- */
+@media (max-width:699px){
+  .ip-bar{top:8px;width:calc(100% - 20px);margin-top:8px;min-height:60px;border-radius:30px;gap:10px;padding:8px 8px 8px 14px}
+  .mk{height:24px;width:22.6px}
+  .ip-bt h1{font-size:16px}
+  .ip-where{margin-top:7px}
+  .ip-strip{width:auto;flex:1}
+  .ip-sub{display:none}
+  .seg3 button{width:31px}
+  .ip-main{padding:14px 12px 22px;gap:12px}
+  .ip-layout{gap:12px}
+  .ip-figs{padding:12px 2px}
+  .ip-fv{font-size:15px}
+  .ip-panel{border-radius:26px;padding:22px 18px 20px;gap:16px}
+  .ip-panel.you{box-shadow:var(--csh),0 0 0 2px var(--ip-youbd),0 0 0 5px var(--ip-yous)}
+  .ip-head{gap:13px;align-items:flex-start}
+  .ip-tile{width:44px;height:44px;border-radius:14px}
+  .ip-panel h2{font-size:27px}
+  .ip-why{font-size:16.5px}
+  .ip-work{padding:15px 16px;gap:14px}
+  .ip-wt{font-size:16.5px}
+  .ip-parts.many .ip-part{padding:16px 14px 16px}
+  .ip-go{width:100%;align-self:stretch;height:auto;min-height:50px;padding:10px 18px;border-radius:25px}
+  .ip-st{padding:8px 14px 8px 12px}
+  .ip-st+.ip-st::before{left:56px}
+  .ip-foot{flex-direction:column}
+}
+
+/* ---------- fallbacks ---------- */
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  .ip-bar{background:var(--glass-solid)}
+}
+@media (prefers-contrast:more){
+  .ip-bar{background:var(--glass-solid);-webkit-backdrop-filter:none;backdrop-filter:none;border-color:var(--tx2)}
+  :root{--tx2:#55555B;--tx2g:#4A4A50;--sep:rgba(60,60,67,.3)}
+  html.dk{--tx2:#C4C4CC;--tx2g:#D6D6DC;--sep:rgba(255,255,255,.26)}
+}
+@media (prefers-reduced-motion:reduce){
+  .ip-seg,.ip-box,.ip-st,.ip-pn,.ip-panel,.card,.btn,.seg3,.seg3 button{transition:none}
+  .btn:active{transform:none}
+  .ip-spin{animation:none;border-color:var(--acc)}
+  .ip-tile .ip-spin{border-color:#fff}
+}
+</style>
+<script>
+(() => {
+  // Light, dark or matching the device: set before the page is drawn, remembered in this browser if it allows.
+  const KEY = "kanati-install-theme";
+  const store = {
+    get: () => {
+      try {
+        return window.localStorage.getItem(KEY);
+      } catch (_e) {
+        return null;
+      }
+    },
+    set: (v) => {
+      try {
+        window.localStorage.setItem(KEY, v);
+      } catch (_e) {
+        // The page works the same without storage.
+      }
+    },
+  };
+  const darkQuery = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+  let mode = store.get();
+  if (mode !== "light" && mode !== "dark") mode = "auto";
+  const applyTheme = () => {
+    const dark = mode === "dark" || (mode === "auto" && !!darkQuery && darkQuery.matches);
+    document.documentElement.classList.toggle("dk", dark);
+    for (const b of document.querySelectorAll("[data-mode]")) {
+      b.setAttribute("aria-pressed", b.getAttribute("data-mode") === mode ? "true" : "false");
+    }
+  };
+  applyTheme();
+  if (darkQuery?.addEventListener) darkQuery.addEventListener("change", applyTheme);
+
+  document.addEventListener("DOMContentLoaded", () => {
+    // What each step is, who does it, how long it takes and what it costs. The instructions for doing it are
+    // never kept here: Claude supplies them from the provider's current documentation (see the note at the top).
+    const STEPS = [
+      { name: "Your accounts", who: "you", min: 15, mine: 15, cost: "Hosting about $13–17 a month",
+        why: "Accounts with Cloudflare (your site, files and emails) and Neon (your database), each on its paid plan, with Cloudflare's file storage switched on." },
+      { name: "Your web address", who: "you", min: 10, mine: 10, cost: "About $5–12 a year",
+        why: "Your site needs an address of its own: sign-in emails are sent from it. Buy one, or use one you own." },
+      { name: "Your database", who: "claude", min: 1, mine: 0, cost: "Included",
+        why: "Where everything your learners do is kept, in the region nearest them." },
+      { name: "Files and email", who: "claude", min: 3, mine: 0, cost: "Included",
+        why: "Storage for logos and course files, and sign-in emails sent from your own address." },
+      { name: "Your details", who: "you", min: 2, mine: 2, cost: "",
+        why: "Check your site's name and address, and who its first administrator is, before anything is saved." },
+      { name: "Settings and security", who: "claude", min: 2, mine: 0, cost: "",
+        why: "Your site's settings, its link to the database and a private key that only your site holds." },
+      { name: "You as administrator", who: "claude", min: 1, mine: 0, cost: "",
+        why: "Your email becomes the first administrator, able to set up everything else." },
+      { name: "Online and checked", who: "claude", min: 10, mine: 0, cost: "",
+        why: "Your site is built, put online and tested to confirm it's working and secure." },
+      { name: "Sign in", who: "you", min: 3, mine: 3, cost: "",
+        why: "Open your site, enter your email and press the link that arrives. It's yours." },
+    ];
+    const WHO = { you: "You", claude: "Claude", both: "You and Claude" };
+    const total = STEPS.length;
+    const $ = (id) => document.getElementById(id);
+    const el = (tag, cls, text) => {
+      const e = document.createElement(tag);
+      if (cls) e.className = cls;
+      if (text) e.textContent = text;
+      return e;
+    };
+    // The page's icons are drawn once, at the end of the page; this shows one of them.
+    const SVG = "http://www.w3.org/2000/svg";
+    const icon = (name, size) => {
+      const s = String(size || 18);
+      const svg = document.createElementNS(SVG, "svg");
+      svg.setAttribute("class", "ic");
+      svg.setAttribute("width", s);
+      svg.setAttribute("height", s);
+      svg.setAttribute("aria-hidden", "true");
+      svg.setAttribute("focusable", "false");
+      const use = document.createElementNS(SVG, "use");
+      use.setAttribute("href", `#i-${name}`);
+      svg.appendChild(use);
+      return svg;
+    };
+    const about = (m) => {
+      if (m <= 0) return "None";
+      const r = Math.max(5, Math.round(m / 5) * 5);
+      return `About ${r < 60 ? `${r} min` : `${Math.floor(r / 60)} h${r % 60 ? ` ${r % 60} min` : ""}`}`;
+    };
+    // Only https pages on Cloudflare, Neon or GitHub, or the person's own new site (&site=), become buttons.
+    const safeLink = (text, site) => {
+      try {
+        const u = new URL(text || "");
+        const provider = /(^|\.)(cloudflare\.com|neon\.tech|neon\.com|github\.com)$/.test(u.hostname);
+        const own = !!site && u.hostname === String(site).toLowerCase();
+        return u.protocol === "https:" && (provider || own) ? u : null;
+      } catch (_e) {
+        return null;
+      }
+    };
+    // "Press **Purchase**" becomes text with the thing to click highlighted. Built from text nodes only.
+    const withClicks = (parent, text) => {
+      text.split("**").forEach((part, i) => {
+        if (!part) return;
+        parent.appendChild(i % 2 ? el("span", "ip-click", part) : document.createTextNode(part));
+      });
+    };
+
+    // The progress strip in the bar: one mark per step.
+    const strip = $("bar");
+    STEPS.forEach((_s, i) => {
+      const seg = el("i", "ip-seg");
+      seg.id = `bar-step-${i + 1}`;
+      strip.appendChild(seg);
+    });
+    for (const b of document.querySelectorAll("[data-mode]")) {
+      b.addEventListener("click", () => {
+        mode = b.getAttribute("data-mode");
+        store.set(mode);
+        applyTheme();
+      });
+    }
+    applyTheme();
+
+    // The things to do, in parts if Claude gave any (one per provider, say), each with its own button.
+    // Claude ticks them off as it confirms them; the person never has to. They are numbered through the whole
+    // step (as &done= counts them), except on the finished page, where each part's list starts again at 1.
+    function renderParts(p, parts, restart) {
+      const ticked = new Set((p.get("done") || "").split(",").map((n) => Number.parseInt(n, 10)));
+      const groups = [{ title: "", items: [], go: null, label: "", check: "" }];
+      for (const [k, v] of p.entries()) {
+        const g = groups[groups.length - 1];
+        if (k === "part") groups.push({ title: v, items: [], go: null, label: "", check: "" });
+        else if (k === "check") g.check = v;
+        else if (k === "do") g.items.push(v);
+        else if (k === "go") g.go = safeLink(v, p.get("site"));
+        else if (k === "label") g.label = v;
+      }
+      const shown = groups.filter((g) => g.title || g.items.length || g.go);
+      parts.classList.toggle("many", shown.length > 1);
+      let n = 0;
+      shown.forEach((g, gi) => {
+        const box = el("section", "ip-part");
+        box.id = `part-${gi + 1}`;
+        if (g.title) box.appendChild(el("h3", "", g.title));
+        if (g.items.length) {
+          const list = el("ol", "ip-todo");
+          g.items.forEach((text, ii) => {
+            n += 1;
+            const done = ticked.has(n);
+            const li = el("li", done ? "ticked" : "");
+            li.id = `item-${n}`;
+            const mark = el("span", "ip-box");
+            mark.setAttribute("aria-hidden", "true");
+            if (done) mark.appendChild(icon("tick", 15));
+            else mark.textContent = String(restart ? ii + 1 : n);
+            li.appendChild(mark);
+            const txt = el("span", "ip-txt");
+            withClicks(txt, text);
+            if (done) txt.appendChild(el("span", "ip-vh", " (done)"));
+            li.appendChild(txt);
+            list.appendChild(li);
+          });
+          box.appendChild(list);
+        }
+        if (g.check) {
+          const ok = el("p", "ip-check");
+          ok.id = `check-${gi + 1}`;
+          ok.appendChild(icon("check", 18));
+          const words = el("span");
+          words.appendChild(el("b", "", "You'll know it has worked when: "));
+          withClicks(words, g.check);
+          words.appendChild(document.createTextNode(" Then come back here."));
+          ok.appendChild(words);
+          box.appendChild(ok);
+        }
+        if (g.go) {
+          const go = el("a", "btn pri ip-go");
+          go.id = `go-${gi + 1}`;
+          go.appendChild(document.createTextNode(g.label || `Open ${g.go.hostname.replace(/^(dash|console|www)\./, "")}`));
+          go.appendChild(icon("out", 17));
+          go.appendChild(el("span", "ip-vh", " (opens in a new tab)"));
+          go.href = g.go.href;
+          go.target = "_blank";
+          go.rel = "noopener noreferrer";
+          box.appendChild(go);
+        }
+        parts.appendChild(box);
+      });
+    }
+    function show() {
+      const p = new URLSearchParams(location.hash.slice(1));
+      const step = p.get("step");
+      const yours = p.has("you");
+      const current = step === "done" ? total + 1 : Math.min(Math.max(Number.parseInt(step, 10) || 0, 0), total);
+      const started = current > 0;
+      const finished = current > total;
+      const doneCount = started ? Math.min(current - 1, total) : 0;
+      const rest = STEPS.slice(doneCount);
+
+      // The list of all steps: done ones ticked, the current one highlighted (blue while Claude works, warm when
+      // it needs the person, and saying so), the rest greyed.
+      const list = $("steps");
+      list.textContent = "";
+      STEPS.forEach((s, i) => {
+        const n = i + 1;
+        const now = n === current;
+        const li = el("li", "ip-st");
+        li.id = `step-${n}`;
+        if (!started) li.classList.add("ov");
+        else if (n < current) li.classList.add("done");
+        else if (now) li.classList.add("now", ...(yours ? ["you"] : []));
+        else li.classList.add("todo");
+        if (now) li.setAttribute("aria-current", "step");
+        const mark = el("span", "ip-pn");
+        mark.setAttribute("aria-hidden", "true");
+        if (started && n < current) mark.appendChild(icon("tick", 16));
+        else mark.textContent = String(n);
+        li.appendChild(mark);
+        const name = el("span", "ip-nm", s.name);
+        name.prepend(el("span", "ip-vh", `${n}. `));
+        li.appendChild(name);
+        const whoNow = now ? (yours ? "you" : "claude") : s.who;
+        const who = el("span", `ip-who ${whoNow === "claude" ? "claude" : "you"}`);
+        if (now) who.appendChild(yours ? el("span", "ip-dot") : el("span", "ip-spin sm"));
+        who.appendChild(document.createTextNode(started && n < current ? "Done" : WHO[whoNow]));
+        li.appendChild(who);
+        list.appendChild(li);
+      });
+
+      // The summary.
+      $("count").textContent = `${doneCount} of ${total}`;
+      $("left").textContent = finished ? "Finished" : about(rest.reduce((t, s) => t + s.min, 0));
+      $("leftlabel").textContent = finished ? "" : started ? "left" : "in all";
+      $("yours").textContent = finished ? "Nothing more" : about(rest.reduce((t, s) => t + s.mine, 0));
+      strip.setAttribute("aria-valuenow", String(doneCount));
+      [...strip.children].forEach((seg, i) => {
+        seg.className = "ip-seg";
+        if (i < doneCount) seg.classList.add("d");
+        else if (i === current - 1 && !finished) seg.classList.add("h", ...(yours ? ["you"] : []));
+      });
+
+      // The current step, large.
+      const panel = $("panel");
+      const parts = $("parts");
+      const facts = $("facts");
+      const tile = $("state-tile");
+      parts.textContent = "";
+      facts.textContent = "";
+      tile.textContent = "";
+      panel.className = "ip-panel card";
+      $("working").hidden = true;
+      since = 0;
+      $("help").hidden = true;
+      $("note").hidden = true;
+      $("before").hidden = started;
+
+      if (!started) {
+        $("sub").textContent = "Your own learning site in nine steps.";
+        $("eyebrow").textContent = "How it works";
+        $("title").textContent = "Nine steps, ticked off as you go";
+        $("why").textContent =
+          "Claude does most of the work and tells you exactly what to do at the four steps that need you. This page shows where you are, what's next and how long is left.";
+        tile.appendChild(icon("plan", 24));
+        return;
+      }
+      if (finished) {
+        panel.classList.add("done");
+        $("sub").textContent = "Your site is ready.";
+        $("eyebrow").textContent = "All done";
+        $("title").textContent = "Welcome to Kanati LMS";
+        $("why").textContent = "Your site is online, checked and yours. Claude will show you around.";
+        tile.appendChild(icon("tick", 26));
+        // What was done for them, and anything still to do, given by Claude as at any other step.
+        renderParts(p, parts, true);
+        return;
+      }
+
+      const s = STEPS[current - 1];
+      panel.classList.add(yours ? "you" : "claude");
+      $("sub").textContent = yours ? `Step ${current} is your turn.` : `Claude is working on step ${current}.`;
+      $("eyebrow").textContent = `Step ${current} of ${total} · ${yours ? "Your turn" : "Claude is on it"}`;
+      $("title").textContent = s.name;
+      $("why").textContent = s.why;
+      const time = el("span", "ip-tag");
+      time.id = "fact-time";
+      time.append(icon("clock", 15), `${s.min} min`);
+      facts.appendChild(time);
+      if (s.cost) {
+        const cost = el("span", "ip-tag");
+        cost.id = "fact-cost";
+        cost.append(icon("price", 15), s.cost);
+        facts.appendChild(cost);
+      }
+      tile.appendChild(yours ? icon("you", 24) : el("span", "ip-spin"));
+
+      if (!yours) {
+        $("working").hidden = false;
+        $("workingtext").textContent = p.get("doing") || "Claude is doing this. There's nothing for you to do yet.";
+        since = Number(p.get("since")) || 0;
+        tick();
+        return;
+      }
+      renderParts(p, parts, false);
+      if (p.get("note")) {
+        $("note").textContent = p.get("note");
+        $("note").hidden = false;
+      }
+      $("help").hidden = false;
+    }
+    // While Claude works, the time passing is shown so a long wait never looks like a stall.
+    let since = 0;
+    function tick() {
+      const out = $("elapsed");
+      if (!since || $("working").hidden) {
+        out.textContent = "";
+        return;
+      }
+      const s = Math.max(0, Math.round((Date.now() - since) / 1000));
+      out.textContent = `Started ${s < 60 ? `${s} seconds` : `${Math.floor(s / 60)} min ${s % 60} s`} ago. Still working.`;
+    }
+    setInterval(tick, 1000);
+    window.addEventListener("hashchange", show);
+    show();
+  });
+})();
+</script>
+</head>
+<body>
+<header class="ip-bar" id="plan-bar">
+  <svg class="mk" viewBox="0 0 71.67 76" aria-hidden="true" focusable="false"><path class="mk1" d="M15 0L0 0L0 67.2L68.91 0L51.27 0L15 35.63ZM0 76L15 76L15 61.37L0 76ZM20.3 56.2L43.5 56.2L30.02 46.73L20.3 56.2Z"/><polygon class="mk2" points="29.26,62.5 52.46,62.5 71.67,76 48.47,76"/></svg>
+  <div class="ip-bt">
+    <h1 id="plan-title">Installing Kanati LMS</h1>
+    <div class="ip-where">
+      <div class="ip-strip" role="progressbar" aria-label="Steps done" aria-valuemin="0" aria-valuemax="9" aria-valuenow="0" id="bar"></div>
+      <p class="ip-sub" id="sub">Your own learning site in nine steps.</p>
+    </div>
+  </div>
+  <fieldset class="seg3" id="plan-appearance"><legend class="ip-vh">Appearance</legend>
+    <button type="button" id="plan-theme-light" data-mode="light" aria-label="Light" title="Light" aria-pressed="false"><svg class="ic" width="16" height="16" aria-hidden="true" focusable="false"><use href="#i-sun"/></svg></button>
+    <button type="button" id="plan-theme-auto" data-mode="auto" aria-label="Match this device" title="Match this device" aria-pressed="true"><svg class="ic" width="16" height="16" aria-hidden="true" focusable="false"><use href="#i-auto"/></svg></button>
+    <button type="button" id="plan-theme-dark" data-mode="dark" aria-label="Dark" title="Dark" aria-pressed="false"><svg class="ic" width="16" height="16" aria-hidden="true" focusable="false"><use href="#i-moon"/></svg></button>
+  </fieldset>
+</header>
+
+<main class="ip-main" id="main">
+  <div class="ip-layout">
+    <section class="ip-panel card" id="panel" aria-live="polite" aria-labelledby="title">
+      <div class="ip-head" id="panel-head">
+        <span class="ip-tile" id="state-tile" aria-hidden="true"></span>
+        <div class="ip-ht">
+          <div class="ip-kick" id="eyebrow">How it works</div>
+          <h2 id="title">Nine steps, ticked off as you go</h2>
+        </div>
+      </div>
+      <p class="ip-why" id="why"></p>
+      <div class="ip-facts" id="facts"></div>
+      <div class="ip-work" id="working" hidden><span class="ip-spin" aria-hidden="true"></span><span class="ip-wt"><span id="workingtext">Claude is doing this. There's nothing for you to do yet.</span><span class="ip-el" id="elapsed"></span></span></div>
+      <div class="ip-parts" id="parts"></div>
+      <p class="ip-note" id="note" hidden></p>
+      <p class="ip-help" id="help" hidden>When you've done this, tell Claude <b>"done"</b> in the chat. If anything looks different from what's described here, tell Claude <b>"that isn't working"</b> and it will sort it out.</p>
+      <p class="ip-before" id="before"><svg class="ic" width="18" height="18" aria-hidden="true" focusable="false"><use href="#i-price"/></svg><span>Before you start: the Claude desktop app on a paid plan (Pro or above), and a payment card. Kanati LMS is free; you pay Cloudflare and Neon directly for hosting, about $13–17 a month for most sites, and a web address costs about $5–12 a year.</span></p>
+    </section>
+
+    <div class="ip-figs card" id="summary" aria-live="polite">
+      <div class="ip-fig" id="fig-left"><b class="ip-fv" id="left">About 45 min</b><span class="ip-fl" id="leftlabel">in all</span></div>
+      <div class="ip-fig" id="fig-yours"><b class="ip-fv" id="yours">About 30 min</b><span class="ip-fl">of your time</span></div>
+      <div class="ip-fig" id="fig-count"><b class="ip-fv" id="count">0 of 9</b><span class="ip-fl">steps done</span></div>
+    </div>
+
+    <nav class="ip-steps card" id="all-steps" aria-label="All steps"><ol id="steps"></ol></nav>
+  </div>
+
+  <footer class="ip-foot" id="plan-footer">
+    <span id="foot-times">Times are estimates.</span>
+    <span class="ip-safe" id="foot-safe"><svg class="ic" width="15" height="15" aria-hidden="true" focusable="false"><use href="#i-lock"/></svg><span>Claude never asks for passwords or payment card details. You enter those only on the provider's own page.</span></span>
+  </footer>
+</main>
+
+<svg class="sprite" aria-hidden="true" focusable="false">
+  <symbol id="i-tick" viewBox="0 0 24 24"><path d="M5.5 12.6l4.2 4.2 8.8-9.4" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5" fill="currentColor"/><path class="on-s" d="M7.8 12.3l2.8 2.8 5.6-5.9" fill="none" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5" fill="currentColor"/><path class="on-s" d="M12 7v5.3l3.3 2" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-price" viewBox="0 0 24 24"><path d="M3.5 5.6c0-1.2.9-2.1 2.1-2.1h5.1c.6 0 1.1.2 1.5.6l8.2 8.2c.8.8.8 2.1 0 2.9l-5.1 5.1c-.8.8-2.1.8-2.9 0l-8.2-8.2c-.4-.4-.6-.9-.6-1.5z" fill="currentColor"/><circle class="on-f" cx="8.1" cy="8.1" r="1.7"/></symbol>
+  <symbol id="i-out" viewBox="0 0 24 24"><path d="M8 16 16.3 7.7M9.6 7h7.4v7.4" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-you" viewBox="0 0 24 24"><g fill="currentColor"><circle cx="12" cy="7.9" r="4.1"/><path d="M4.4 19.4c0-3.6 3.4-6.1 7.6-6.1s7.6 2.5 7.6 6.1c0 .8-.6 1.4-1.4 1.4H5.8c-.8 0-1.4-.6-1.4-1.4z"/></g></symbol>
+  <symbol id="i-plan" viewBox="0 0 24 24"><g fill="currentColor"><rect x="3.5" y="4" width="4.6" height="4.6" rx="1.5"/><rect x="10.2" y="5.3" width="10.3" height="2" rx="1"/><rect x="3.5" y="9.7" width="4.6" height="4.6" rx="1.5"/><rect x="10.2" y="11" width="10.3" height="2" rx="1"/><rect x="3.5" y="15.4" width="4.6" height="4.6" rx="1.5"/><rect x="10.2" y="16.7" width="10.3" height="2" rx="1"/></g></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><path d="M8.2 10.4V8.1a3.8 3.8 0 0 1 7.6 0v2.3" fill="none" stroke="currentColor" stroke-width="2.1"/><rect x="5.2" y="10.4" width="13.6" height="10.1" rx="2.7" fill="currentColor"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2" fill="currentColor"/><path d="M12 2.5v2.3M12 19.2v2.3M2.5 12h2.3M19.2 12h2.3M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-auto" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3.7a8.3 8.3 0 0 1 0 16.6z" fill="currentColor"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7z" fill="currentColor"/></symbol>
+</svg>
+</body>
+</html>

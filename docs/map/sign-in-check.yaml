@@ -1,0 +1,34 @@
+# Second sign-in check. The documentation map (docs/features/documentation.md): this feature's pages at each level.
+id: sign-in-check
+name: Second sign-in check
+area: sign-in
+integrations: false
+summary: Administrators, and chosen user types, confirm each sign-in with a code from an authenticator app or a passkey; anyone may sign in with a passkey, and the riskiest actions ask them to confirm it is them again.
+roadmap: [3]
+code:
+  - app/routes/sign-in-check.tsx
+  - app/server/sign-in-check.server.ts
+  - scripts/reset-sign-in-check.ts
+  - app/routes/sign-in-passkey.ts
+  - app/routes/account/confirm.tsx
+  - app/server/passkeys.server.ts
+  - app/server/webauthn.ts
+  - app/server/fresh-proof.server.ts
+  - app/components/passkey-button.tsx
+  - app/lib/passkey-client.ts
+  - app/config/next.ts
+  - app/lib/outside/qr.ts
+screens: []
+levels:
+  learners: not-applicable
+  staff:
+    pages:
+      - { guide: AUT-SEC-QA-01, published: [in-app, help-site] }
+  admins:
+    pages:
+      - { guide: ADM-SEC-HT-04, published: [in-app, help-site] }
+  it:
+    pages:
+      - { doc: docs/it/sign-in-check-reset.md, published: [github, help-site] }
+  integrators: not-applicable
+  contributors: not-applicable

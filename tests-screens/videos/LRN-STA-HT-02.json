@@ -1,0 +1,49 @@
+{
+  "id": "LRN-STA-HT-02",
+  "title": "Change your name and how the site looks",
+  "sub": "Kanati LMS · Learners · Your account",
+  "version": 2,
+  "history": [
+    {
+      "version": 1,
+      "date": "2026-11-22",
+      "note": "First version, written for a first-time viewer."
+    },
+    {
+      "version": 2,
+      "date": "2026-11-26",
+      "note": "Recorded again on the new look; captions move to the top when they would cover what is outlined; room under Need help? at the end."
+    }
+  ],
+  "lines": [
+    [
+      "01-opening",
+      "In this video you'll correct your name, and set the site's colours, text size and movement to suit you."
+    ],
+    [
+      "02-where",
+      "These are your own settings, in the account menu at the bottom of the side menu. Open it, and choose “My profile”."
+    ],
+    [
+      "03-name",
+      "Change “Your name”, and select “Save”. Certificates you already have keep the name they were issued with."
+    ],
+    ["04-email", "Your email address can't be changed here. If it's wrong, ask your administrator."],
+    [
+      "05-appearance",
+      "Next, choose “Accessibility settings”. Under “Appearance”, choose light or dark, or match your device."
+    ],
+    [
+      "06-size",
+      "Under “Text size”, you can make the text larger. Under “Movement”, tick “Reduce motion and animation” if movement on screen bothers you."
+    ],
+    [
+      "07-device",
+      "Changes apply straight away, and they're remembered on this device. On another device, set them again."
+    ],
+    [
+      "signoff",
+      "For more information and support on this topic, click “Need help?” at the bottom of the screen."
+    ]
+  ]
+}

@@ -1,0 +1,23 @@
+# Accessibility. The documentation map (docs/features/documentation.md): this feature's pages at each level.
+id: accessibility
+name: Accessibility
+area: install
+integrations: false
+summary: "Every screen built to WCAG 2.2 AA and checked on every change, with a public accessibility statement."
+roadmap: [51]
+code:
+  - app/routes/statement.tsx
+  - app/components/plain-page.tsx
+screens: []
+levels:
+  learners:
+    pages:
+      - { guide: LRN-HLP-QA-02, published: [in-app, help-site] }
+  staff: not-applicable
+  admins: not-applicable
+  it:
+    pages:
+      - { doc: docs/accessibility-statement.md, published: [in-app, github, help-site] }
+      - { website: /security/, published: [website] }
+  integrators: not-applicable
+  contributors: not-applicable

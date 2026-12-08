@@ -1,0 +1,8 @@
+terms:
+  - id: learner
+    plain: Learner
+    technical: null
+    meaning: Someone taking courses.
+    variable: null
+    avoid: [student]
+    appears: [/learning]

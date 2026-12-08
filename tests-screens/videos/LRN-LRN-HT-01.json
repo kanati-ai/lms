@@ -1,0 +1,46 @@
+{
+  "id": "LRN-LRN-HT-01",
+  "title": "Find and start a course",
+  "sub": "Kanati LMS · Learners · Catalogue",
+  "version": 2,
+  "history": [
+    {
+      "version": 1,
+      "date": "2026-11-22",
+      "note": "First version, written for a first-time viewer."
+    },
+    {
+      "version": 2,
+      "date": "2026-11-26",
+      "note": "Recorded again on the new look; captions move to the top when they would cover what is outlined; room under Need help? at the end."
+    }
+  ],
+  "lines": [
+    ["01-opening", "In this video you'll find a course you'd like to take, and start it yourself."],
+    [
+      "02-where",
+      "Courses you can choose for yourself are in the “Catalogue”, in the menu. Select “Catalogue”."
+    ],
+    ["03-search", "Search by name, or by what you'd like to learn about, to narrow the list."],
+    [
+      "04-cards",
+      "Each card shows what you can do. “Start” enrols you, “Continue” picks up a course you've begun, and “Open” goes back to one you've finished."
+    ],
+    [
+      "05-read",
+      "To read about a course first, select its title. If a course has a price, it shows “Buy” instead of “Start”."
+    ],
+    [
+      "06-start",
+      "When you're ready, select “Start”. You're enrolled straight away, and the course opens at the beginning."
+    ],
+    [
+      "07-later",
+      "Your place is saved as you go, so you can stop at any time, and find the course again under “Learning”."
+    ],
+    [
+      "signoff",
+      "For more information and support on this topic, click “Need help?” at the bottom of the screen."
+    ]
+  ]
+}

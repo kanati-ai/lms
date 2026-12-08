@@ -1,0 +1,29 @@
+# Guides and getting-started courses. The documentation map (docs/features/documentation.md): this feature's pages at each level.
+id: guides
+name: Guides and getting-started courses
+area: help
+integrations: false
+summary: "Guides kept with the code, every how-to carried out as a test, and the getting-started courses made from them."
+roadmap: []
+code:
+  - "app/guides/**"
+  - "app/routes/guides/**"
+  - app/config/guides.ts
+  - app/server/guides.server.ts
+  - app/server/starter-courses.server.ts
+  - app/components/guide-text.tsx
+  - tests-screens/guides.spec.ts
+  - app/components/route-popup.tsx
+  - app/integrations/guides.ts
+screens: []
+levels:
+  learners: not-applicable
+  staff: not-applicable
+  admins:
+    pages:
+      - { guide: ADM-HLP-HT-04, published: [in-app, help-site] }
+  it: not-applicable
+  integrators: not-applicable
+  contributors:
+    pages:
+      - { doc: docs/features/training-and-guides.md, published: [github] }

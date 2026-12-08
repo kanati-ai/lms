@@ -1,0 +1,34 @@
+# Terms and privacy notice. The documentation map (docs/features/documentation.md): this feature's pages at each level.
+id: terms-and-privacy
+name: Terms and privacy notice
+area: privacy
+integrations: false
+summary: "Everyone accepts the terms of use and reads the privacy notice before using the site, and again when either changes."
+roadmap: [48]
+code:
+  - app/routes/admin/terms.tsx
+  - app/routes/admin/terms-acceptances.ts
+  - app/routes/consent.tsx
+  - app/routes/not-open.tsx
+  - app/config/standard-privacy.ts
+  - app/routes/policy.tsx
+  - app/server/policies.server.ts
+  - app/config/policies.ts
+  - app/components/course-text.tsx
+  - app/components/link-pop.tsx
+  - app/config/next.ts
+screens:
+  - { path: /admin/terms, guides: [ADM-SEC-HT-01] }
+levels:
+  learners:
+    pages:
+      - { guide: LRN-SEC-QA-01, published: [in-app, help-site] }
+  staff: not-applicable
+  admins:
+    pages:
+      - { guide: ADM-SEC-HT-01, published: [in-app, help-site] }
+  it: not-applicable
+  integrators: not-applicable
+  contributors:
+    pages:
+      - { doc: docs/features/terms-and-privacy.md, published: [github] }

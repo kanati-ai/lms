@@ -1,0 +1,173 @@
+{
+  "id": "tests/everything",
+  "name": "Example add-on",
+  "version": "1.2.0",
+  "kind": "add-on",
+  "summary": "An example for the product's own tests: it adds something to every place an add-on can use, some more than once.",
+  "author": {
+    "name": "Kanati tests"
+  },
+  "licence": "MIT",
+  "worksWith": ">=0.6.0",
+  "adds": [
+    {
+      "place": "page.admin",
+      "label": "Example figures",
+      "section": "Reports"
+    },
+    {
+      "place": "page.learner",
+      "label": "Example page"
+    },
+    {
+      "place": "dashboard.panel",
+      "label": "Example panel"
+    },
+    {
+      "place": "record.action",
+      "label": "Share"
+    },
+    {
+      "place": "event",
+      "label": "Counts courses finished",
+      "event": "course.completed"
+    },
+    {
+      "place": "event",
+      "label": "Counts certificates",
+      "event": "certificate.issued"
+    },
+    {
+      "place": "event",
+      "label": "Counts enrolments",
+      "event": "enrolment.created"
+    },
+    {
+      "place": "event",
+      "label": "Counts people added",
+      "event": "person.added"
+    },
+    {
+      "place": "event",
+      "label": "Counts exams handed in",
+      "event": "exam.submitted"
+    },
+    {
+      "place": "settings",
+      "label": "Its own settings"
+    },
+    {
+      "place": "page.admin",
+      "key": "notes",
+      "label": "Example notes",
+      "section": "People"
+    },
+    {
+      "place": "page.learner",
+      "key": "more",
+      "label": "Second example page"
+    },
+    {
+      "place": "dashboard.panel",
+      "key": "second",
+      "label": "Second example panel"
+    },
+    {
+      "place": "record.action",
+      "key": "thanks",
+      "label": "Say thanks"
+    },
+    {
+      "place": "report",
+      "key": "finished",
+      "label": "Courses finished (example)"
+    },
+    {
+      "place": "report",
+      "key": "people",
+      "label": "People (example)"
+    },
+    {
+      "place": "course.block",
+      "key": "flip",
+      "label": "Flip card"
+    },
+    {
+      "place": "course.block",
+      "key": "rating",
+      "label": "How sure are you"
+    },
+    {
+      "place": "course.look",
+      "key": "badge",
+      "label": "Badge design"
+    },
+    {
+      "place": "email",
+      "key": "nudge",
+      "label": "Example nudge"
+    }
+  ],
+  "needs": [
+    "people.names",
+    "people.contact",
+    "groups.read",
+    "courses.read",
+    "enrolments.read",
+    "enrolments.write",
+    "completions.read",
+    "results.read",
+    "certificates.read",
+    "email.send",
+    "storage.own"
+  ],
+  "sends": [
+    {
+      "to": "the example badge service",
+      "address": "https://badges.example.test/share",
+      "what": "the learner's name, the course name and the date",
+      "when": "only when that learner presses Share, and only if contacting the service is switched on in its settings"
+    }
+  ],
+  "settings": [
+    {
+      "key": "greeting",
+      "label": "Greeting",
+      "type": "text",
+      "default": "Hello"
+    },
+    {
+      "key": "limit",
+      "label": "How many to list",
+      "type": "number",
+      "default": 5
+    },
+    {
+      "key": "showTotals",
+      "label": "Show totals",
+      "type": "on-off",
+      "default": true
+    },
+    {
+      "key": "tone",
+      "label": "Tone",
+      "type": "choice",
+      "default": "plain",
+      "options": ["plain", "warm"]
+    },
+    {
+      "key": "contactService",
+      "label": "Contact the badge service",
+      "type": "on-off",
+      "default": false
+    },
+    {
+      "key": "moreAbout",
+      "label": "Page about badges",
+      "type": "web-address",
+      "default": ""
+    }
+  ],
+  "entry": "src/index.ts",
+  "screens": "src/screens.tsx"
+}

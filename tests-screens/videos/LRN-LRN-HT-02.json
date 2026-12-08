@@ -1,0 +1,53 @@
+{
+  "id": "LRN-LRN-HT-02",
+  "title": "Move round a course",
+  "sub": "Kanati LMS · Learners · Learning",
+  "version": 2,
+  "history": [
+    {
+      "version": 1,
+      "date": "2026-11-22",
+      "note": "First version, written for a first-time viewer."
+    },
+    {
+      "version": 2,
+      "date": "2026-11-26",
+      "note": "Recorded again on the new look; captions move to the top when they would cover what is outlined; room under Need help? at the end. Words changed for the new look: line 04-contents."
+    }
+  ],
+  "lines": [
+    [
+      "01-opening",
+      "In this video you'll find your way round a course: where you are, how to move on, and how to jump to any part."
+    ],
+    [
+      "02-where",
+      "Your courses are under “Learning”, in the menu. Open a course, and it opens where you left off."
+    ],
+    [
+      "03-bar",
+      "A course has its own screen. The bar at the top shows the course, your progress, and which part and page you're on."
+    ],
+    [
+      "04-contents",
+      "“Contents”, on the left, shows every part and page. Pages you've done are ticked, and you can choose any page to go straight to it."
+    ],
+    [
+      "05-saved",
+      "Your place is saved as you go, so you can stop at any time, on any device, and pick up where you left off."
+    ],
+    [
+      "06-done",
+      "Some pages ask you to select “Mark as done” once you've read them. Then move on with “Next”, or go back a page with “Back”."
+    ],
+    [
+      "07-part",
+      "At the end of a module, select “Finish Module 1”. It shows what you've covered, and you can carry on, or stop for now."
+    ],
+    ["08-leave", "To leave the course, select the arrow at the top left of the screen."],
+    [
+      "signoff",
+      "For more information and support on this topic, click “Need help?” at the bottom of the screen."
+    ]
+  ]
+}

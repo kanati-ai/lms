@@ -1,0 +1,52 @@
+# Site and branding. The documentation map (docs/features/documentation.md): this feature's pages at each level.
+id: branding
+name: Site and branding
+area: settings
+integrations: false
+summary: "One main colour and the organisation's logo across the site, its emails and certificates, and the files they are kept in."
+roadmap: [5]
+code:
+  - app/routes/admin/settings.tsx
+  - app/routes/files.ts
+  - app/server/branding-files.server.ts
+  - "app/server/storage/**"
+  - app/server/images.ts
+  - app/server/uploads.ts
+  - app/config/accent.ts
+  - app/config/contrast.ts
+  - app/config/ready-colours.ts
+  - app/config/standard-colour.ts
+  - app/components/branding-previews.tsx
+  - app/components/brand-context.tsx
+  - app/components/focal-point.tsx
+  - app/config/course-storage.ts
+  - app/config/picture-rules.ts
+  - app/lib/until-next-step.ts
+  - app/server/course-storage.server.ts
+  - app/server/upload-quota.ts
+  - public/favicon.ico
+  - public/favicon.svg
+  - public/apple-touch-icon.png
+  - public/brand/kanati-mark-ink.svg
+  - public/brand/kanati-mark-paper.svg
+screens:
+  - { path: /admin/settings, guides: [ADM-SET-HT-01, ADM-SET-RF-01, ADM-RPT-HT-02, ADM-INS-EX-01] }
+levels:
+  learners: not-applicable
+  staff: not-applicable
+  admins:
+    pages:
+      - { guide: ADM-SET-HT-01, published: [in-app, help-site] }
+      - { guide: ADM-SET-RF-01, published: [in-app, help-site] }
+  it:
+    pages:
+      - {
+          doc: "docs/install.md#a-nodejs-server-or-container-aws-azure-any-host",
+          published: [github, help-site],
+        }
+      - { doc: docs/it/file-storage.md, published: [github, help-site] }
+  integrators: not-applicable
+  contributors:
+    pages:
+      - { doc: docs/features/branding.md, published: [github] }
+      - { doc: docs/features/file-storage-and-logo.md, published: [github] }

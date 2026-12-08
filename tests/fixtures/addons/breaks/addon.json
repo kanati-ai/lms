@@ -1,0 +1,20 @@
+{
+  "id": "tests/breaks",
+  "name": "Breaks on purpose",
+  "version": "0.1.0",
+  "kind": "add-on",
+  "summary": "An example for the product's own tests: each part it adds fails, so the tests can prove the site carries on.",
+  "author": { "name": "Kanati tests" },
+  "licence": "MIT",
+  "worksWith": ">=0.6.0",
+  "adds": [
+    { "place": "report", "key": "broken", "label": "Broken report" },
+    { "place": "report", "key": "odd", "label": "Odd report" },
+    { "place": "course.block", "key": "broken", "label": "Broken block" },
+    { "place": "course.look", "key": "broken", "label": "Broken look" },
+    { "place": "email", "key": "broken", "label": "Broken email" }
+  ],
+  "needs": ["email.send"],
+  "entry": "src/index.ts",
+  "screens": "src/screens.tsx"
+}

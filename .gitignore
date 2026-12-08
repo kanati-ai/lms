@@ -1,0 +1,63 @@
+# Private briefs and local notes: never commit
+*.local.md
+
+# Folders on this computer outside the repository (the developer guide)
+folders.local
+
+# Secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+.dev.vars
+
+# Dependencies and build output
+node_modules/
+dist/
+build/
+.wrangler/
+coverage/
+
+# OS and editor
+.DS_Store
+.vscode/
+.idea/
+
+# Local tool settings stay out of the core; the install skill in .claude/skills is part of it
+.neon
+.mcp.json
+.claude/*
+!.claude/skills/
+.claude/skills/neon/
+neon.ts
+skills-lock.json
+.react-router/
+*.tsbuildinfo
+test-results/
+playwright-report/
+/storage/
+
+# Raw test run output: kept on this machine only (it records local paths and settings)
+docs/testing/runs/
+docs/marketing-screens/
+
+# An installed site's own progress, settings and database address (scripts/install-site.ts)
+.kanati-site.json
+site.wrangler.jsonc
+# A site's settings, written beside the core only while releasing to it (the release script)
+site-*.wrangler.jsonc
+.env.site
+# The guided update's record of its last database copy (scripts/update-site.ts)
+.kanati-update.json
+ci-results/
+
+# A site's own add-ons (docs/features/add-ons.md): built into that site, never part of the product
+/addons/*
+!/addons/README.md
+
+# Earlier versions of add-ons replaced by the guided update, kept until the update has passed
+.kanati-addons-before/
+
+# Material gathered for reviewing add-ons sent in (npm run addon:review)
+addon-reviews/

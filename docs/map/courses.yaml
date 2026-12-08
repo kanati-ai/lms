@@ -1,0 +1,43 @@
+# Courses. The documentation map (docs/features/documentation.md): this feature's pages at each level.
+id: courses
+name: Courses
+area: courses
+integrations: false
+summary: "The course list and each course's shape, details, rules, versions, copies, templates, categories and tags."
+roadmap: [14, 37, 39, 40, 65, 79]
+code:
+  - app/routes/admin/courses.tsx
+  - app/routes/admin/categories.tsx
+  - app/routes/admin/course-rule-count.ts
+  - app/server/courses.server.ts
+  - app/config/course-model.ts
+  - app/config/catalogue.ts
+  - app/components/courses-tabs.tsx
+  - app/routes/admin/recycle-bin.tsx
+  - app/server/recycle-bin.server.ts
+  - app/config/recycle-bin.ts
+  - app/components/course-art.tsx
+  - app/components/live-say.tsx
+  - app/config/certificate-expiry.ts
+  - app/server/course-files-clear.server.ts
+screens:
+  - { path: /admin/courses, guides: [ADM-CRS-RF-01, ADM-CRS-HT-02, ADM-CRS-HT-03] }
+  - { path: /admin/courses/bin, guides: [ADM-CRS-RF-03] }
+  - { path: /admin/categories, guides: [ADM-CRS-HT-05] }
+levels:
+  learners: not-applicable
+  staff:
+    pages:
+      - { guide: AUT-CRS-EX-01, published: [in-app, help-site] }
+  admins:
+    pages:
+      - { guide: ADM-CRS-RF-01, published: [in-app, help-site] }
+      - { guide: ADM-CRS-RF-03, published: [in-app, help-site] }
+      - { guide: ADM-CRS-HT-03, published: [in-app, help-site] }
+      - { guide: ADM-CRS-HT-05, published: [in-app, help-site] }
+  it: not-applicable
+  integrators: not-applicable
+  contributors:
+    pages:
+      - { doc: docs/features/courses.md, published: [github] }
+      - { doc: "docs/features/admin-completion.md#4-categories-and-tags", published: [github] }

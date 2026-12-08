@@ -1,0 +1,25 @@
+# Integrations home. The documentation map (docs/features/documentation.md): this feature's pages at each level.
+id: integrations-home
+name: Integrations home
+area: settings
+integrations: false
+summary: "Everything the site connects to, as tiles in plain words with the known technical term under each."
+roadmap: []
+code:
+  - app/routes/admin/integrations.tsx
+  - app/integrations/registry.server.ts
+  - app/integrations/switch.ts
+  - app/integrations/guard.server.ts
+  - app/integrations/settings.server.ts
+  - app/integrations/page-parts.tsx
+screens:
+  - { path: /admin/integrations, guides: [ADM-SET-EX-03] }
+levels:
+  learners: not-applicable
+  staff: not-applicable
+  admins:
+    pages:
+      - { guide: ADM-SET-EX-03, published: [in-app, help-site] }
+  it: not-applicable
+  integrators: not-applicable
+  contributors: not-applicable

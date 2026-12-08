@@ -1,0 +1,37 @@
+# Certificates and the record. The documentation map (docs/features/documentation.md): this feature's pages at each level.
+id: records
+name: Certificates and the record
+area: records
+integrations: false
+summary: "Each learner's record of courses and certificates, downloadable as a PDF or spreadsheet, and a public certificate check."
+roadmap: [9, 23, 57, 58, 60, 63, 114, 150, 164]
+code:
+  - app/routes/app/record.tsx
+  - app/routes/app/record-file.ts
+  - app/routes/app/certificates-redirect.ts
+  - app/routes/certificate.ts
+  - app/routes/check.tsx
+  - app/server/certificates.server.ts
+  - app/server/record-export.server.ts
+  - app/components/course-art.tsx
+  - app/components/learning.tsx
+  - app/config/certificate-expiry.ts
+  - app/lib/examples.ts
+  - app/lib/outside/pdf.ts
+  - app/lib/outside/qr.ts
+screens: []
+levels:
+  learners:
+    pages:
+      - { guide: LRN-REC-QA-01, published: [in-app, help-site] }
+      - { guide: LRN-REC-HT-01, published: [in-app, help-site] }
+  staff: not-applicable
+  admins:
+    pages:
+      - { guide: ADM-RPT-HT-02, published: [in-app, help-site] }
+  it: not-applicable
+  integrators: not-applicable
+  contributors:
+    pages:
+      - { doc: "docs/features/learner-completion.md#3-record-downloads", published: [github] }
+      - { doc: "docs/features/courses.md#on-completion-p1-unless-marked", published: [github] }

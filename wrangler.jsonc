@@ -1,0 +1,48 @@
+{
+  // A Kanati LMS site on Cloudflare. Fill in the values marked "example" with your own (docs/install.md, "On
+  // Cloudflare"), or let the guided install write a settings file of its own (npm run install:site). The first five
+  // settings say how the product is built and run, and every site shares them.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "kanati-lms",
+  "main": "./workers/app.ts",
+  "compatibility_date": "2026-10-01",
+  "compatibility_flags": ["nodejs_compat"],
+  // Workers Logs keeps what the site writes, in its own log format (docs/it/logs-and-alerts.md). Cloudflare's own
+  // record of each request is off: it holds each request's address, which can carry a sign-in link's code or an email
+  // address, and the site writes its own record of each request with the path only.
+  "observability": { "enabled": true, "logs": { "invocation_logs": false } },
+  // The site's address, and a second address that runs SCORM packages only (decision 0008).
+  "routes": [
+    { "pattern": "learn.example.org", "custom_domain": true },
+    { "pattern": "learn-content.example.org", "custom_domain": true }
+  ],
+  "workers_dev": false,
+  // Every 15 minutes, run the scheduled jobs (queued emails, group rules, clearing old records).
+  "triggers": { "crons": ["*/15 * * * *"] },
+  "vars": {
+    "BASE_URL": "https://learn.example.org",
+    "CONTENT_URL": "https://learn-content.example.org",
+    "SITE_NAME": "Example Academy",
+    "EMAIL_FROM": "noreply@learn.example.org"
+  },
+  "send_email": [
+    {
+      "name": "EMAIL",
+      "allowed_sender_addresses": ["noreply@learn.example.org"]
+    }
+  ],
+  // The file storage bucket (npx wrangler r2 bucket create <name>).
+  "r2_buckets": [
+    {
+      "binding": "FILES",
+      "bucket_name": "example-lms-files"
+    }
+  ],
+  // The database connection: the id that npx wrangler hyperdrive create returns.
+  "hyperdrive": [
+    {
+      "binding": "HYPERDRIVE",
+      "id": "00000000000000000000000000000000"
+    }
+  ]
+}

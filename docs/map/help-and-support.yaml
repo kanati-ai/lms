@@ -1,0 +1,53 @@
+# Help and support. The documentation map (docs/features/documentation.md): this feature's pages at each level.
+id: help-and-support
+name: Help and support
+area: help
+integrations: false
+summary: "Help that knows where the person is, the support options an organisation offers, and help requests with their replies."
+roadmap: [11, 94]
+code:
+  - app/routes/app/help.tsx
+  - "app/routes/support/**"
+  - app/routes/admin/help-settings.tsx
+  - app/server/help-requests.server.ts
+  - app/server/help-access.server.ts
+  - app/config/help.ts
+  - app/components/help-panel.tsx
+  - app/components/help-thread.tsx
+  - app/components/support-channels.tsx
+  - app/components/tour.tsx
+  - app/components/form-stamp.tsx
+  - app/components/route-popup.tsx
+  - app/config/next.ts
+  - app/lib/keep-focus.ts
+screens:
+  - { path: /admin/help, guides: [ADM-HLP-HT-01, ADM-HLP-HT-03, ADM-HLP-HT-04] }
+  - { path: /admin/help-requests, guides: [ADM-HLP-HT-02] }
+  - { path: "/admin/help-requests/:requestId", guides: [ADM-HLP-HT-02] }
+levels:
+  learners:
+    pages:
+      - { guide: LRN-HLP-QA-01, published: [in-app, help-site] }
+      - { guide: LRN-HLP-HT-01, published: [in-app, help-site] }
+  staff:
+    pages:
+      - { guide: LED-HLP-HT-01, published: [in-app, help-site] }
+  admins:
+    pages:
+      - { guide: ADM-HLP-HT-01, published: [in-app, help-site] }
+      - { guide: ADM-HLP-HT-02, published: [in-app, help-site] }
+      - { guide: ADM-HLP-HT-03, published: [in-app, help-site] }
+  it: not-applicable
+  integrators: not-applicable
+  contributors:
+    pages:
+      - {
+          doc: "docs/features/learner-journey.md#5-help-in-the-menu-and-help-that-knows-where-you-are",
+          published: [github],
+        }
+      - { doc: "docs/features/learner-journey.md#9-support-options", published: [github] }
+      - { doc: "docs/features/learner-journey.md#10-help-requests", published: [github] }
+      - {
+          doc: "docs/features/learner-completion.md#2-help-contact-and-the-first-visit-tour",
+          published: [github],
+        }

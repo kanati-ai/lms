@@ -1,0 +1,26 @@
+# Labels. The documentation map (docs/features/documentation.md): this feature's pages at each level.
+id: labels
+name: Labels
+area: settings
+integrations: false
+summary: "An organisation's own words for the site's main terms, such as Department for Group."
+roadmap: [36]
+code:
+  - app/routes/admin/labels.tsx
+  - app/config/labels.ts
+  - app/lib/terms.ts
+  - app/components/term.tsx
+screens:
+  - { path: /admin/labels, guides: [ADM-SET-HT-02] }
+levels:
+  learners: not-applicable
+  staff: not-applicable
+  admins:
+    pages:
+      - { guide: ADM-SET-HT-02, published: [in-app, help-site] }
+  it: not-applicable
+  integrators: not-applicable
+  contributors:
+    pages:
+      - { doc: "docs/features/admin-completion.md#3-labels", published: [github] }
+      - { doc: docs/glossary.yaml, published: [github] }

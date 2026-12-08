@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<courseStructure xmlns="https://w3id.org/xapi/profiles/cmi5/v1/CourseStructure.xsd">
+  <course id="urn:kanati-course:b3c31f5f-e3f9-4884-a34d-3541f4eeec61">
+    <title><langstring lang="en-GB">Safe Lifting</langstring></title>
+    <description><langstring lang="en-GB">Lift and carry loads without hurting your back.</langstring></description>
+  </course>
+  <au id="urn:kanati-course:b3c31f5f-e3f9-4884-a34d-3541f4eeec61/au" moveOn="CompletedAndPassed" masteryScore="0.80" launchMethod="AnyWindow">
+    <title><langstring lang="en-GB">Safe Lifting</langstring></title>
+    <description><langstring lang="en-GB">Lift and carry loads without hurting your back.</langstring></description>
+    <url>index.html</url>
+  </au>
+</courseStructure>

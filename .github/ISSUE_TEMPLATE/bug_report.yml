@@ -1,0 +1,62 @@
+name: Bug report
+description: Something in Kanati LMS does not work as it should.
+title: "Bug: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for reporting this. If it is a security weakness, do not report it here: follow SECURITY.md to report it privately.
+        Leave out personal data, passwords, keys and anything private about your organisation.
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Your site's /health page shows it, for example 1.0.0-beta.5.
+    validations:
+      required: true
+  - type: dropdown
+    id: hosting
+    attributes:
+      label: Where the site runs
+      options:
+        - Cloudflare
+        - A container (Docker or similar)
+        - Node.js on a server
+        - Running locally for development
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: What you saw, and any message the site showed, in its own words.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to make it happen again
+      description: Who was signed in (their role, not their name), the page, and each step.
+      placeholder: |
+        1. Sign in as a content manager.
+        2. Open Courses and ...
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and device
+      description: For example, a recent desktop browser on Windows, or a phone. Include any screen reader or zoom in use.
+  - type: textarea
+    id: logs
+    attributes:
+      label: Log lines or screenshots
+      description: Optional. Remove addresses, names and anything private first.

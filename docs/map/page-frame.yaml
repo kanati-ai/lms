@@ -1,0 +1,45 @@
+# Menus and the page frame. The documentation map (docs/features/documentation.md): this feature's pages at each level.
+id: page-frame
+name: Menus and the page frame
+area: settings
+integrations: false
+summary: "The frame every signed-in page sits in: the side menu, the top bar with Back to the page's parent, the right panel and the account menu."
+roadmap: []
+code:
+  - app/components/shell.tsx
+  - app/routes/app/layout.tsx
+  - app/routes/admin/layout.tsx
+  - app/config/admin-menu.ts
+  - app/lib/trail.ts
+  - app/components/kanati.tsx
+  - app/components/k-icons.tsx
+  - app/components/popup.tsx
+  - app/root.tsx
+  - app/app.css
+  - app/lib/frame.ts
+  - app/routes/app/frame-example.tsx
+  - app/routes/app/frame-example-own-heading.tsx
+  - app/components/icon-drawings.ts
+  - app/components/icons.tsx
+  - app/components/session-warning.tsx
+  - app/lib/page-scroll.ts
+  - app/lib/scroll-room.ts
+  - app/lib/session-timing.ts
+  - app/lib/table-roles.ts
+  - public/brand/kanati-mark-ink.svg
+  - public/brand/kanati-mark-paper.svg
+screens: []
+levels:
+  learners: not-applicable
+  staff: not-applicable
+  admins:
+    pages:
+      - { guide: ADM-STA-EX-02, published: [in-app, help-site] }
+  it: not-applicable
+  integrators: not-applicable
+  contributors:
+    pages:
+      - { doc: docs/features/next-gen-look.md, published: [github] }
+      - { doc: docs/features/kanati-style.md, published: [github] }
+      - { doc: docs/features/admin-menu.md, published: [github] }
+      - { doc: docs/features/menu-and-page-frame.md, published: [github] }

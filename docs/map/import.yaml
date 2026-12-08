@@ -1,0 +1,27 @@
+# Import from a spreadsheet. The documentation map (docs/features/documentation.md): this feature's pages at each level.
+id: import
+name: Import from a spreadsheet
+area: people
+integrations: false
+summary: "Adding or updating many people and groups at once from an Excel or CSV file, checked before anything changes."
+roadmap: [26]
+code:
+  - app/routes/admin/import.tsx
+  - app/server/imports.server.ts
+  - app/config/import-fields.ts
+  - app/components/sheet-file.ts
+  - app/lib/outside/sheets.ts
+screens:
+  - { path: /admin/people/import, guides: [ADM-PEO-HT-02] }
+  - { path: /admin/groups/import, guides: [ADM-PEO-HT-02] }
+levels:
+  learners: not-applicable
+  staff: not-applicable
+  admins:
+    pages:
+      - { guide: ADM-PEO-HT-02, published: [in-app, help-site] }
+  it: not-applicable
+  integrators: not-applicable
+  contributors:
+    pages:
+      - { doc: docs/features/import.md, published: [github] }

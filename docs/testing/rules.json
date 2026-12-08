@@ -1,0 +1,3763 @@
+{
+  "about": "The rules the product decides by, and the tests that prove each one. A rule is here when a wrong answer would harm a person and no screen would show that it is wrong. Each has one or more unit tests (tests/rules), every test's name beginning with the rule's ID; a rule marked `smoke` is proved by the smoke test named and has none. `database` says whether the rule's tests need a database of their own. A rule is added, changed or retired here, with its tests, before the code that decides it changes (the development playbook).",
+  "areas": [
+    {
+      "letter": "A",
+      "area": "Signing in and sessions",
+      "rules": [
+        {
+          "id": "A1",
+          "rule": "A sign-in link works once, and for 10 minutes at most or the shorter time the site sets.",
+          "decidedIn": ["app/server/auth.ts:createAuth"],
+          "database": true,
+          "tests": [
+            "A link opened within its time: the person is signed in.",
+            "The same link opened a second time: refused.",
+            "A link opened 11 minutes after it was sent: refused.",
+            "With the site set to 5 minutes, a link opened after 6: refused.",
+            "A link opened 9 minutes after it was sent: the person is signed in.",
+            "With the site set to 5 minutes, a link opened after 4: the person is signed in."
+          ]
+        },
+        {
+          "id": "A2",
+          "rule": "One address may ask for 5 sign-in links in 15 minutes and 20 in a day, and one connection for 30 in 15 minutes.",
+          "decidedIn": ["app/server/sign-in.server.ts:requestSignInLink"],
+          "database": true,
+          "tests": [
+            "The 5th request for one address in 15 minutes: a link is sent.",
+            "The 6th in the same 15 minutes: refused as too many, and nothing is sent.",
+            "A request once the 15 minutes have passed: sent again.",
+            "The 21st request for one address in a day, spread out: refused.",
+            "The 31st request from one connection in 15 minutes, each for a different address: refused.",
+            "The 20th request for one address in a day, spread out: sent.",
+            "The 30th request from one connection in 15 minutes: sent."
+          ]
+        },
+        {
+          "id": "A3",
+          "rule": "Asking for a link gives the same answer whether or not the address has an account, and no link goes to an address without one or to a deactivated person.",
+          "decidedIn": ["app/server/sign-in.server.ts:requestSignInLink"],
+          "smoke": "SM75"
+        },
+        {
+          "id": "A4",
+          "rule": "After signing in, a person is sent only to a page of this site, never to another site's address.",
+          "decidedIn": ["app/config/next.ts:safeNext"],
+          "database": false,
+          "tests": [
+            "Asked to go to /record: sent to /record.",
+            "Asked to go to another site's full address: sent to Home.",
+            "Asked to go to an address starting // or holding a backslash: sent to Home.",
+            "Asked to go back to the sign-in page, or to an address under /api: sent to Home.",
+            "Asked to go to an address over 500 characters long: sent to Home."
+          ]
+        },
+        {
+          "id": "A5",
+          "rule": "A session ends at its longest age and after its idle time, by the limits set for learners and for staff.",
+          "decidedIn": [
+            "app/server/session.server.ts:sessionVerdict",
+            "app/server/session.server.ts:sessionEnds"
+          ],
+          "database": false,
+          "tests": [
+            "A session younger than its longest age and used within its idle time: still good.",
+            "A session one minute older than its longest age: ended as expired.",
+            "A session unused for one minute longer than its idle time: ended as idle.",
+            "A session with no idle limit, unused for a week but within its age: still good.",
+            "The two ends given for a session are its start plus the longest age, and its last use plus the idle time.",
+            "A group manager, and anyone with an administration right, are held to the staff limits; a learner to the learners'."
+          ]
+        },
+        {
+          "id": "A6",
+          "rule": "Sign-in and session times cannot be set longer than the security standard allows: 30 days for a learner, 12 hours for staff, 30 minutes idle for staff and 10 minutes for a link.",
+          "decidedIn": ["app/config/model.ts:MOST"],
+          "database": false,
+          "tests": [
+            "A stored staff limit of 24 hours is read as 12.",
+            "A stored learner limit of 60 days is read as 30.",
+            "A stored link time of 15 minutes is read as 10.",
+            "A stored staff idle time of \"never\" is read as 30 minutes.",
+            "Values already within the limits are read unchanged, and nothing else in the section is lost."
+          ]
+        },
+        {
+          "id": "A7",
+          "rule": "Every user type with administration rights is asked for the second sign-in check, and so is any other type the site chooses.",
+          "decidedIn": [
+            "app/server/sign-in-check.server.ts:checkNeeded",
+            "app/server/sign-in-check.server.ts:hasAdminRights"
+          ],
+          "database": false,
+          "tests": [
+            "An administrator: asked for the second check, whatever the site has chosen.",
+            "A group manager: asked.",
+            "One of the organisation's own user types with a single administration right: asked.",
+            "A learner, with learners not chosen: not asked.",
+            "A learner, with learners chosen: asked."
+          ]
+        },
+        {
+          "id": "A8",
+          "rule": "A code from an authenticator app is right only for its own 30 seconds, with one step either side for a slow clock, and works once.",
+          "decidedIn": ["app/server/totp.ts:matchingStep", "app/server/totp.ts:codeFor"],
+          "database": false,
+          "tests": [
+            "The code for the current 30 seconds: accepted.",
+            "The code for the 30 seconds before, and for the 30 seconds after: accepted.",
+            "The code from two steps before: refused.",
+            "A code already used, tried again: refused.",
+            "Five digits, or letters: refused. Six digits typed with a space in the middle: accepted."
+          ]
+        },
+        {
+          "id": "A9",
+          "rule": "After 5 wrong codes the sign-in is ended and the person starts again.",
+          "decidedIn": ["app/server/sign-in-check.server.ts:checkCode"],
+          "database": true,
+          "tests": [
+            "A 4th wrong code: refused, with one try left, and the sign-in carries on.",
+            "A 5th wrong code: the sign-in is ended.",
+            "A right code after two wrong ones: passes."
+          ]
+        },
+        {
+          "id": "A10",
+          "rule": "A backup code works once.",
+          "decidedIn": [
+            "app/server/sign-in-check.server.ts:checkCode",
+            "app/server/sign-in-check.server.ts:newBackupCodes"
+          ],
+          "database": true,
+          "tests": [
+            "A backup code used for the first time: passes.",
+            "The same backup code used again: refused.",
+            "A backup code typed in small letters with spaces in place of dashes: accepted.",
+            "The same backup code sent twice at the same moment: only one passes."
+          ]
+        },
+        {
+          "id": "A11",
+          "rule": "The riskiest actions need fresh proof of who the person is, given in the last 10 minutes.",
+          "decidedIn": ["app/server/fresh-proof.server.ts:hasFreshProof"],
+          "database": true,
+          "tests": [
+            "Proof given 9 minutes ago: counts as fresh.",
+            "Proof given 11 minutes ago: does not.",
+            "A sign-in that has never given proof: does not."
+          ]
+        },
+        {
+          "id": "A12",
+          "rule": "An emailed link that proves who someone is works once, for 10 minutes, and only in the browser that asked for it.",
+          "decidedIn": ["app/server/fresh-proof.server.ts:takeConfirmLink"],
+          "database": true,
+          "tests": [
+            "The link opened in the browser that asked, within 10 minutes: proves who they are.",
+            "The same link opened again: refused.",
+            "The link opened in another browser: refused, and it is used up.",
+            "The link opened after 11 minutes: refused.",
+            "Something that is not one of the site's links: refused."
+          ]
+        },
+        {
+          "id": "A13",
+          "rule": "A passkey's answer is accepted only when its signature, the site's address, the challenge and its counter all check out.",
+          "decidedIn": ["app/server/webauthn.ts:checkAssertion", "app/server/webauthn.ts:readRegistration"],
+          "database": false,
+          "tests": [
+            "A true answer from the person's own key: accepted, and the key's count moves on.",
+            "An answer with a wrong signature: refused.",
+            "An answer made for another site's address: refused.",
+            "An answer to a different challenge: refused.",
+            "An answer naming another person as the key's owner: refused.",
+            "An answer whose count has not moved on from the last one kept: refused. A key that never counts at all: accepted."
+          ]
+        },
+        {
+          "id": "A14",
+          "rule": "Signing out ends that session; signing out everywhere ends every other session and every Claude connection the person has.",
+          "decidedIn": [
+            "app/server/devices.server.ts:signOutAllDevices",
+            "app/server/devices.server.ts:signOutDevice"
+          ],
+          "smoke": "SM115"
+        },
+        {
+          "id": "A15",
+          "rule": "The warning before an automatic sign-out comes early enough to act on, and counts down to the end that comes first.",
+          "decidedIn": ["app/lib/session-timing.ts:nextEnd", "app/lib/session-timing.ts:plan"],
+          "database": false,
+          "tests": [
+            "The idle end comes before the overall end: the warning is for inactivity.",
+            "The overall end comes first: the warning is for the end of the sign-in.",
+            "No idle limit: the warning is for the overall end.",
+            "The warning is due in under two seconds: it shows now.",
+            "The warning is hours away: the page waits, and never longer than its longest wait before asking again."
+          ]
+        },
+        {
+          "id": "A16",
+          "rule": "A sign-in cookie that does not carry the site's own signature counts as signed out. On an https site every sign-in cookie carries the prefix that ties it to this exact site.",
+          "decidedIn": [
+            "app/server/request-limits.ts:signedSession",
+            "app/server/cookie-names.ts:HTTPS_COOKIE_PREFIX"
+          ],
+          "database": false,
+          "tests": [
+            "A cookie carrying the site's own signature: its sign-in is read.",
+            "A cookie whose signature has one character changed: counts as signed out.",
+            "A cookie with no signature, or a made-up value: counts as signed out.",
+            "On an https site the sign-in cookie's name begins with the prefix that ties it to this exact site."
+          ]
+        },
+        {
+          "id": "A17",
+          "rule": "Only the sign-in library's addresses that the site uses are open; every other one is refused.",
+          "decidedIn": ["app/server/auth-paths.ts:authPathOpen"],
+          "database": false,
+          "tests": [
+            "An address of the sign-in library that the site uses (following an emailed link): open.",
+            "An address of the sign-in library that the site does not use (signing up with a password): refused.",
+            "An address outside the sign-in library's own: not one of its open addresses."
+          ]
+        },
+        {
+          "id": "A18",
+          "rule": "The test-only switches cannot come on by accident: lifting the limit on following links needs a test server at this computer's address, and long staff sign-ins need the exact word in the hosting's own setting.",
+          "decidedIn": [
+            "app/server/test-link-limit.ts:linkLimitOffForTests",
+            "app/server/test-sign-ins.ts:testSignInsOn"
+          ],
+          "database": false,
+          "tests": [
+            "The link limit set to \"off\" on a test server at this computer's address: lifted.",
+            "The same setting on a site at a public address: not lifted.",
+            "The same setting on a server not running as a test: not lifted.",
+            "Long staff sign-ins set to \"on\", or \" ON \": on.",
+            "Long staff sign-ins set to \"true\", \"yes\", \"1\" or nothing: off."
+          ]
+        }
+      ]
+    },
+    {
+      "letter": "B",
+      "area": "Who may see and do what",
+      "rules": [
+        {
+          "id": "B1",
+          "rule": "A person may do only what their user type's permissions say. Someone whose stored user type no longer exists counts as a learner.",
+          "decidedIn": [
+            "app/config/permissions.ts:can",
+            "app/config/permissions.ts:isStaff",
+            "app/config/permissions.ts:userTypeOf"
+          ],
+          "database": false,
+          "tests": [
+            "An administrator asked whether they may change settings: yes.",
+            "A learner asked the same: no.",
+            "A reviewer: may review courses, may not manage people.",
+            "A person whose stored user type has since been deleted: treated as a learner, with no administration.",
+            "One of the organisation's own types with one right: that right and no other."
+          ]
+        },
+        {
+          "id": "B2",
+          "rule": "Nobody can give a user type, or a person, rights they do not hold themselves.",
+          "decidedIn": ["app/config/permissions.ts:within", "app/config/permissions.ts:typesChangeAllowed"],
+          "database": false,
+          "tests": [
+            "Someone who manages people makes a user type holding only that right: allowed.",
+            "They make one that also changes settings: refused.",
+            "They change a type that holds a right they lack, even to take that right away: refused.",
+            "A type they leave unchanged, whatever it holds, does not stop their other changes."
+          ]
+        },
+        {
+          "id": "B3",
+          "rule": "Nobody can change, deactivate or delete a person whose user type holds rights they lack.",
+          "decidedIn": [
+            "app/server/people.server.ts:refuseOutranked",
+            "app/server/people.server.ts:grantable"
+          ],
+          "database": true,
+          "tests": [
+            "Someone who manages people changes a learner: allowed.",
+            "They change an administrator: refused, naming the person and why.",
+            "A person changing their own account from their own pages: allowed.",
+            "A person using their own pages to change someone else: refused."
+          ]
+        },
+        {
+          "id": "B4",
+          "rule": "Each administration page is shown and opened only with the permission it needs.",
+          "decidedIn": ["app/config/admin-menu.ts:menuPermission", "app/config/admin-menu.ts:adminMenuFor"],
+          "database": false,
+          "tests": [
+            "Someone with the right to change settings: Settings pages are in their menu.",
+            "Someone without it: they are not.",
+            "A page of the Integrations package: in nobody's menu while the package is off.",
+            "A page that names no permission in the menu's list: the lookup stops with an error, so no page can be added without one."
+          ]
+        },
+        {
+          "id": "B5",
+          "rule": "A learner can open a course only when they are on it, or when its \"who can see it\" rule lets them.",
+          "decidedIn": ["app/server/learning.server.ts:courseAccess"],
+          "database": true,
+          "tests": [
+            "A learner on the course: it opens.",
+            "Not on it, and the course is for everyone: it opens, with enrolling offered where the course allows it.",
+            "Not on it, and the course is for a group they are not in: not found.",
+            "Not on it, and they do not meet the course's rule: refused, with the course's own message.",
+            "Not on it, and the course is archived, or only a draft: not found."
+          ]
+        },
+        {
+          "id": "B6",
+          "rule": "A person meets a group's or course's rule only when every condition holds for their own profile; a rule with no conditions matches nobody, and a retired or personal field never matches.",
+          "decidedIn": ["app/config/profile-fields.ts:meetsRule"],
+          "database": false,
+          "tests": [
+            "Every condition holds for the person: they meet the rule.",
+            "One condition fails: they do not.",
+            "A rule with no conditions: nobody meets it.",
+            "A condition on a retired field, or a personal one: never met.",
+            "\"Is filled in\" against an empty value: not met. A choice field with several answers: met when any of them is the one asked for.",
+            "\"Is in this group\": met only by people in it."
+          ]
+        },
+        {
+          "id": "B7",
+          "rule": "A reviewer can open only the courses they have been asked to review.",
+          "decidedIn": ["app/server/admin.server.ts:requireCourseAccess"],
+          "database": true,
+          "tests": [
+            "A reviewer asked to review the course, in any of its rounds: it opens.",
+            "A reviewer not asked: refused.",
+            "Someone who builds courses: any course opens."
+          ]
+        },
+        {
+          "id": "B8",
+          "rule": "A group manager sees and acts on the people of their own group only. They can add only people who have no account yet.",
+          "decidedIn": [
+            "app/server/group-managers.server.ts:requireGroupPerson",
+            "app/server/group-managers.server.ts:ownEnrolment",
+            "app/server/group-managers.server.ts:checkGroupPeople"
+          ],
+          "database": true,
+          "tests": [
+            "A manager opens a person in their own group: allowed.",
+            "They open a person outside it: refused.",
+            "They act on an enrolment that belongs to someone else: refused.",
+            "They add someone who already has an account: refused. They add a new address: added as a learner."
+          ]
+        },
+        {
+          "id": "B9",
+          "rule": "A group manager cannot change their own learning record or open their own exam attempts from the group pages, nor change any field a group or course rule tests.",
+          "decidedIn": [
+            "app/server/group-managers.server.ts:refuseOwnRecord",
+            "app/server/group-managers.server.ts:lockedFields",
+            "app/routes/manage/person-attempt.tsx:loader"
+          ],
+          "database": true,
+          "tests": [
+            "A manager, in their own group, changes their own due date: refused.",
+            "They change another member's due date: allowed.",
+            "An administrator who also manages the group changes their own: allowed.",
+            "A field that a group's or course's rule tests: locked for the manager, open to an administrator.",
+            "A manager opens their own exam attempt from the group pages: not found."
+          ]
+        },
+        {
+          "id": "B10",
+          "rule": "A certificate, a record and an evidence file open only for the person they belong to, or for staff allowed to see them.",
+          "decidedIn": ["app/routes/certificate.ts:loader", "app/server/evidence.server.ts:evidenceFileFor"],
+          "smoke": "SM114"
+        },
+        {
+          "id": "B11",
+          "rule": "A help request is seen and answered only by an administrator or, where the site says so, a lead of that person's group, and never by the person who asked.",
+          "decidedIn": ["app/server/help-requests.server.ts:canAnswer"],
+          "database": true,
+          "tests": [
+            "An administrator: may see and answer any request.",
+            "A lead of the asker's group, where the site says leads answer: may.",
+            "The same lead, where the site says administrators only: may not.",
+            "A lead of another group: may not.",
+            "The person who asked, even where they lead the group: is not their own answerer."
+          ]
+        },
+        {
+          "id": "B12",
+          "rule": "A learner's page never carries the content or files of an item that is not open to them yet.",
+          "decidedIn": ["app/config/learner-doc.ts:learnerDoc", "app/config/learner-doc.ts:itemForLearner"],
+          "database": false,
+          "tests": [
+            "A page not open to the learner yet: it reaches them with no content.",
+            "A video or document not open yet: it reaches them without its file.",
+            "A page that is open: its content is there.",
+            "On the visitor demo, where a part finished on screen opens the next: the content stays."
+          ]
+        },
+        {
+          "id": "B13",
+          "rule": "A request that would change something is refused when the browser says it comes from another website.",
+          "decidedIn": ["app/server/security.ts:crossSiteRefusal"],
+          "database": false,
+          "tests": [
+            "A change sent from a page of another website: refused.",
+            "The same change sent from the site's own page: allowed.",
+            "A change sent by a program that names no website: allowed.",
+            "A change sent from the site's own content address: refused.",
+            "A page only being read, from anywhere: allowed. The record store, Claude's connection and a login service's return address: allowed."
+          ]
+        },
+        {
+          "id": "B14",
+          "rule": "A request of the wrong kind or type for an address is refused before the page runs.",
+          "decidedIn": [
+            "app/server/request-checks.ts:requestRefusal",
+            "app/server/request-checks.ts:methodRefusal"
+          ],
+          "database": false,
+          "tests": [
+            "A kind of request the address does not take (PROPFIND): refused.",
+            "A form sent with no type named: refused.",
+            "A form sent in a type the address does not take: refused.",
+            "A page read, or a change sent with nothing in it: allowed."
+          ]
+        },
+        {
+          "id": "B15",
+          "rule": "One person or network may ask only so much of the site in a given time.",
+          "decidedIn": [
+            "app/server/request-limits.ts:countsFor",
+            "app/server/rate-limit.server.ts:withinLimit"
+          ],
+          "database": true,
+          "tests": [
+            "Requests up to the limit: allowed.",
+            "The first request past it: refused, and recorded once as a limit reached.",
+            "A request after the time has passed: allowed again.",
+            "Someone signed in is counted by their sign-in; someone signed out by their network.",
+            "A request whose address cannot be told: counted with the others like it, never let through uncounted."
+          ]
+        },
+        {
+          "id": "B16",
+          "rule": "Claude is offered only the tools its person's permissions allow, and may prepare changes only to sections they may change, never to the fixed fields.",
+          "decidedIn": [
+            "app/server/claude-tools.server.ts:toolsFor",
+            "app/config/claude-settings.ts:claudeMayPrepare",
+            "app/config/claude-settings.ts:fixedFieldChanged"
+          ],
+          "database": false,
+          "tests": [
+            "A learner's permissions: none of the staff tools are offered.",
+            "A course builder's: the course tools, and not the tools for people.",
+            "A change to a section the person may change: may be prepared.",
+            "A change to a section kept on the site's own pages (Sign-in and sessions): refused, saying why.",
+            "A change that alters the logo's field: refused, naming the field. The skin section: only while add-ons and skins are on."
+          ]
+        },
+        {
+          "id": "B17",
+          "rule": "Only people whose user type allows it may connect Claude, and nobody who is deactivated or while connections are switched off. No app can register for a connection while they are off.",
+          "decidedIn": ["app/server/claude.server.ts:claudePerson", "app/routes/api.auth.ts:action"],
+          "database": true,
+          "tests": [
+            "An administrator, with connections on: may connect.",
+            "A learner: may not.",
+            "A deactivated administrator: refused.",
+            "Anyone, with connections switched off: refused. A demo administrator: refused.",
+            "An app asking to register while connections are off: not found."
+          ]
+        },
+        {
+          "id": "B18",
+          "rule": "On a demonstration site, a demo administrator's and a visitor's changes are refused or not kept, as the lists say.",
+          "decidedIn": ["app/config/demo.ts:demoRefusal", "app/config/demo-visitors.ts:visitorVerdict"],
+          "database": false,
+          "tests": [
+            "A demo administrator reads any administration page: allowed.",
+            "They change a setting: refused. They change a course, a group or a learner: allowed.",
+            "They download a file of people's details, or use Claude: refused.",
+            "A visitor reads a page: open, apart from the listed locked ones.",
+            "A visitor makes a change on the \"try it\" list: shown and not kept. Any other change: locked, with its message."
+          ]
+        },
+        {
+          "id": "B19",
+          "rule": "Only a learner can be viewed as, never staff or oneself, for up to 30 minutes; viewing writes nothing, in every screen that changes something.",
+          "decidedIn": [
+            "app/server/view-as.server.ts:viewFor",
+            "app/server/session.server.ts:readOnly",
+            "app/routes/learn/evidence-api.ts:action",
+            "app/routes/learn/session-api.ts:action",
+            "app/routes/support/request.tsx:action",
+            "app/server/view-as.server.ts:startViewAs"
+          ],
+          "database": true,
+          "tests": [
+            "Someone who manages people views as a learner: it starts.",
+            "They ask to view as a member of staff, or as themselves: refused.",
+            "Someone without the right to manage people asks: refused.",
+            "31 minutes after starting: the view has ended.",
+            "While viewing, adding evidence, booking a session or replying to a help request: refused.",
+            "29 minutes after starting: the view is still running."
+          ]
+        },
+        {
+          "id": "B20",
+          "rule": "Each refused sign-in, refused page, rejected form and reached limit is recorded as a security event of the right kind.",
+          "decidedIn": ["app/server/security-events.ts:securityEventFor"],
+          "database": false,
+          "tests": [
+            "A sign-in link that signs nobody in: recorded as a refused sign-in.",
+            "A page refused for want of permission: recorded as refused access.",
+            "A form refused as not acceptable: recorded as rejected input.",
+            "A request refused by the sign-in library's own limit: recorded as a limit reached.",
+            "A page that opens normally: nothing is recorded."
+          ]
+        },
+        {
+          "id": "B21",
+          "rule": "Every page checks who may open it before it does anything, apart from a short list of public pages.",
+          "decidedIn": [
+            "app/server/session.server.ts:requireUser",
+            "app/server/admin.server.ts:requireStaff"
+          ],
+          "database": true,
+          "tests": [
+            "Each administration page, asked for signed out: sent to sign in.",
+            "Each administration page, asked for by a learner: refused.",
+            "Each page on the list of public pages, asked for signed out: opens.",
+            "A page that is on neither list and checks nobody: the test fails, naming it."
+          ]
+        },
+        {
+          "id": "B22",
+          "rule": "A group manager's reports are fixed to their own group, whatever the address asks for.",
+          "decidedIn": ["app/server/group-managers.server.ts:groupFilters"],
+          "database": false,
+          "tests": [
+            "The address asks for another group's report: the manager's own group is used.",
+            "The address names no group: the manager's own group is used."
+          ]
+        },
+        {
+          "id": "B23",
+          "rule": "A reviewer's Claude reads only the reviews they have turned it on for. It drafts only their own comments, which only they keep or discard.",
+          "decidedIn": ["app/server/review-stage.server.ts:claudeRound"],
+          "database": true,
+          "tests": [
+            "A reviewer with Claude turned on for a review: it can read that review.",
+            "The same reviewer with it off: it reads nothing.",
+            "A course they were not asked to review: it reads nothing.",
+            "A comment their Claude drafted: only they can keep or discard it."
+          ]
+        },
+        {
+          "id": "B24",
+          "rule": "A change Claude prepares is saved only by its own person on the site, once, within its hours, and only if what it changes has not changed since.",
+          "decidedIn": [
+            "app/server/claude-tools.server.ts:decideProposal",
+            "app/server/claude-tools.server.ts:checkSettingsProposal"
+          ],
+          "database": true,
+          "tests": [
+            "The person a change was prepared for saves it: saved.",
+            "They save it a second time: refused as already saved.",
+            "Someone else tries to save it: refused as not theirs.",
+            "It is saved after its hours have run out: refused.",
+            "The setting was changed by someone else in the meantime: refused, saying so."
+          ]
+        },
+        {
+          "id": "B25",
+          "rule": "Search shows a person only the courses they could open. Other people cannot be found through it.",
+          "decidedIn": ["app/server/search.server.ts:searchFor"],
+          "database": true,
+          "tests": [
+            "A search matching a course the person is on: listed.",
+            "A search matching a course they could not open: not listed.",
+            "A search for another person's name: finds nobody.",
+            "A search of fewer letters than the least allowed: finds nothing."
+          ]
+        },
+        {
+          "id": "B26",
+          "rule": "Review notes exist only for the built-in Administrator, with their switch on, and never on the visitor demo.",
+          "decidedIn": ["app/server/review-notes/switch.ts:reviewNotesFor"],
+          "database": false,
+          "tests": [
+            "The built-in Administrator, with the switch on: has review notes.",
+            "A content manager, or one of the organisation's own types: has not.",
+            "The switch off: nobody has. The visitor demo: nobody has."
+          ]
+        },
+        {
+          "id": "B27",
+          "rule": "Every page of add-ons, skins and integrations answers \"not found\" while its switch is off.",
+          "decidedIn": [
+            "app/server/addons/guard.server.ts:requireAddons",
+            "app/integrations/guard.server.ts:requireIntegrations"
+          ],
+          "database": false,
+          "tests": [
+            "An add-on or skin page with their switch off: not found.",
+            "An integrations page with its switch off: not found.",
+            "Either, with its switch on: goes ahead."
+          ]
+        },
+        {
+          "id": "B28",
+          "rule": "The general file address serves logos to anyone and course files only to people who are signed in; package, source, review, evidence and add-on files are never served there.",
+          "decidedIn": ["app/routes/files.ts:loader"],
+          "database": true,
+          "tests": [
+            "The logo, asked for signed out: served.",
+            "A course file, asked for signed out: refused. Signed in: served.",
+            "A file inside a course package, a source, a review attachment, a learner's evidence or an add-on's file: not found, for anyone.",
+            "A name that is not one the site makes: not found."
+          ]
+        },
+        {
+          "id": "B29",
+          "rule": "A check, an exam or a course package answers only for someone on the course, and an exam or a package only once it is open to them.",
+          "decidedIn": [
+            "app/routes/learn/check-api.ts:action",
+            "app/routes/learn/exam-api.ts:action",
+            "app/routes/learn/scorm-api.ts:action"
+          ],
+          "database": true,
+          "tests": [
+            "Someone not on the course sends an exam answer: refused.",
+            "A learner on the course, with the exam not open yet: refused, with the reason.",
+            "The exam open: it answers.",
+            "An item that is not an exam, asked for as one: not found."
+          ]
+        },
+        {
+          "id": "B30",
+          "rule": "A group manager can download a person's record, never the export of everything held about them, and cannot change their user type, deactivate, reset, delete or edit them.",
+          "decidedIn": ["app/routes/manage/person-file.ts:loader", "app/routes/manage/person.tsx:action"],
+          "database": true,
+          "tests": [
+            "A group manager downloads a person's record: allowed.",
+            "They ask for the export of everything held about the person: refused.",
+            "They send a change of user type, a deactivation, a reset, a deletion or an edit: refused."
+          ]
+        },
+        {
+          "id": "B31",
+          "rule": "A person opens only their own help requests.",
+          "decidedIn": ["app/routes/support/my-request.tsx:loader"],
+          "database": true,
+          "tests": [
+            "A person opens their own help request: it opens.",
+            "They open another person's: not found."
+          ]
+        },
+        {
+          "id": "B32",
+          "rule": "A course session's address answers only for the learner it belongs to.",
+          "decidedIn": ["app/routes/xapi-session.ts:loader"],
+          "database": true,
+          "tests": [
+            "A learner asks about their own course session: answered.",
+            "They ask about another learner's: not found, and it is recorded.",
+            "Something that is not a session's id: not found."
+          ]
+        },
+        {
+          "id": "B33",
+          "rule": "The dashboard's actions on people (moving due dates, reminders, retrying emails, emailing group leads) need the right to manage people.",
+          "decidedIn": ["app/routes/admin/index.tsx:action"],
+          "database": true,
+          "tests": [
+            "Someone who only builds courses sends Remind from the dashboard: refused.",
+            "Someone who manages people sends it: goes ahead.",
+            "The same for moving a due date, retrying emails and emailing group leads: each refused without the right."
+          ]
+        },
+        {
+          "id": "B34",
+          "rule": "Only an administrator switches Claude connections on or off, and anyone else can end only their own connection.",
+          "decidedIn": ["app/routes/admin/claude.tsx:action"],
+          "database": true,
+          "tests": [
+            "Someone who is not an administrator switches connections off: refused.",
+            "They end their own connection: allowed.",
+            "They end someone else's: refused. An administrator ends anyone's: allowed."
+          ]
+        },
+        {
+          "id": "B35",
+          "rule": "An add-on's administration page opens only with the permission of the heading it sits under.",
+          "decidedIn": ["app/routes/admin/addon-page.tsx:loader"],
+          "database": true,
+          "tests": [
+            "An add-on's page under People, opened by someone who manages people: opens.",
+            "Opened by someone who does not: refused.",
+            "A page of an add-on that is switched off: not found."
+          ]
+        },
+        {
+          "id": "B36",
+          "rule": "A request to connect Claude that has been answered, either way, cannot be allowed afterwards, and approval returns only to Claude's own addresses or the person's own computer.",
+          "decidedIn": [
+            "app/server/claude-connect.server.ts:requestAnswered",
+            "app/server/auth-paths.ts:claudeReturnAllowed"
+          ],
+          "database": true,
+          "tests": [
+            "A request the person refused, then tries to allow: cannot be allowed.",
+            "A request already allowed, opened again: shows how it was answered, with nothing to press.",
+            "Approval set to return to Claude's own address, or to the person's own computer: allowed.",
+            "Approval set to return to any other site: refused."
+          ]
+        },
+        {
+          "id": "B37",
+          "rule": "A Claude connection ends whenever its person's access ends or changes: disconnecting, signing out everywhere, deactivation, deletion, a new email address or a new user type.",
+          "decidedIn": ["app/server/claude-connect.server.ts:endClaudeConnections"],
+          "database": true,
+          "tests": [
+            "The person is deactivated: their connection has ended.",
+            "They are deleted, their email address changes, or their user type changes: ended each time.",
+            "They sign out everywhere: ended.",
+            "A request with a token handed out before the connection ended: refused.",
+            "A person whose access has not changed: their connection carries on."
+          ]
+        },
+        {
+          "id": "B38",
+          "rule": "Claude's jobs and drafts belong to the person who made them: nobody else can see, keep or discard them.",
+          "decidedIn": [
+            "app/server/course-claude.server.ts:keepDraft",
+            "app/server/course-claude.server.ts:listDrafts"
+          ],
+          "database": true,
+          "tests": [
+            "A person keeps their own draft: kept.",
+            "They try to keep, discard or see another person's draft: not found.",
+            "Their list of drafts holds their own only."
+          ]
+        },
+        {
+          "id": "B39",
+          "rule": "Only someone who can build courses reminds, replaces or withdraws a reviewer, and a round keeps at least one.",
+          "decidedIn": [
+            "app/server/review-stage.server.ts:withdrawReviewer",
+            "app/server/review-stage.server.ts:replaceReviewer",
+            "app/server/review-stage.server.ts:remindReviewer"
+          ],
+          "database": true,
+          "tests": [
+            "A reviewer tries to withdraw another reviewer: refused.",
+            "A course builder withdraws one of two reviewers: done, and their comments stay.",
+            "A course builder withdraws the only reviewer left: the round is not left with none."
+          ]
+        },
+        {
+          "id": "B40",
+          "rule": "Reviewers comment and decide only on courses where they are a reviewer in the open round, each for themselves; course builders can comment too.",
+          "decidedIn": ["app/server/reviews.server.ts:canComment", "app/server/reviews.server.ts:decide"],
+          "database": true,
+          "tests": [
+            "A reviewer on the open round comments: allowed.",
+            "A reviewer who is not on it comments: refused.",
+            "A course builder comments: allowed.",
+            "A reviewer's decision is recorded as their own and nobody else's."
+          ]
+        },
+        {
+          "id": "B41",
+          "rule": "The Demo administrator type can be given only on a demonstration site, and the demonstration switch cannot go off while anyone holds it.",
+          "decidedIn": ["app/server/people.server.ts:notOffered", "app/config/store.server.ts:applyChange"],
+          "database": true,
+          "tests": [
+            "The Demo administrator type given on an ordinary site: refused.",
+            "The same on a demonstration site: given.",
+            "The demonstration switch turned off while one person holds the type: refused, saying how many hold it.",
+            "Turned off once nobody holds it: saved."
+          ]
+        },
+        {
+          "id": "B42",
+          "rule": "The visitor demo is switched on only by the hosting, never by a setting.",
+          "decidedIn": ["app/config/demo-visitors.ts:parseDemoMode"],
+          "database": false,
+          "tests": [
+            "The hosting's setting left out, or empty: no demo.",
+            "Set to \"visitors\": the visitor demo.",
+            "Set to anything else: treated as a mistake, and no demo."
+          ]
+        },
+        {
+          "id": "B43",
+          "rule": "A personal profile field never appears in a report or its files.",
+          "decidedIn": ["app/server/reports.server.ts:runReport"],
+          "database": true,
+          "tests": [
+            "A report on a site with a personal field: the field is not a column or a filter.",
+            "The report's spreadsheet and its file for AI: neither holds it.",
+            "A field that is not personal: appears."
+          ]
+        },
+        {
+          "id": "B44",
+          "rule": "A person changes only the profile fields they are allowed to; every other field is left as it was.",
+          "decidedIn": ["app/server/profile-fields.server.ts:saveFieldValues"],
+          "database": true,
+          "tests": [
+            "A field the person may change: saved.",
+            "A field they may not, sent in the same form: left exactly as it was.",
+            "A value that must be unique and is already someone else's: refused."
+          ]
+        },
+        {
+          "id": "B45",
+          "rule": "Until a privacy notice is published, nobody without administration rights can use the site.",
+          "decidedIn": ["app/server/policies.server.ts:privacyPublished"],
+          "database": true,
+          "tests": [
+            "No privacy notice published, a learner signs in: told the site is not open yet, whatever page they asked for.",
+            "The same, for an administrator: the site opens.",
+            "Once a notice is published: the learner gets in."
+          ]
+        },
+        {
+          "id": "B46",
+          "rule": "An action that touches both people and groups needs both permissions.",
+          "decidedIn": ["app/routes/admin/groups.tsx:action"],
+          "database": true,
+          "tests": [
+            "Someone who manages groups but not people sends the welcome email from Groups: refused.",
+            "Someone with both rights: sent."
+          ]
+        },
+        {
+          "id": "B47",
+          "rule": "The menu shows a person only the pages their user type lets them open.",
+          "decidedIn": ["app/config/courses-views.ts:coursesViews"],
+          "database": false,
+          "tests": [
+            "A reviewer: no Question banks and no Recycle bin; Templates is there.",
+            "An administrator: Question banks, Recycle bin and Templates are all there."
+          ]
+        },
+        {
+          "id": "B48",
+          "rule": "On a phone, someone who can open administration pages has a bottom bar of Home, then the administration pages they can open, in the order Dashboard, People, Courses, then More, five places in all; a learner's bar is unchanged.",
+          "decidedIn": ["app/config/phone-bar.ts:phoneBarFor"],
+          "database": false,
+          "tests": [
+            "An administrator: Home, Dashboard, People, Courses, More; More lists Learning, Record, Catalogue, Reports, Settings and Help.",
+            "A reviewer: only places a reviewer can open, five in all.",
+            "A learner: Home, Learning, Record, Catalogue, Help, as before."
+          ]
+        },
+        {
+          "id": "B49",
+          "rule": "A person's own Claude is briefed on how Kanati LMS works and on each role their user type gives them, and on no other role; someone who runs the site is also briefed on installing and updating it.",
+          "decidedIn": ["app/server/briefings.server.ts:rolesFor"],
+          "database": false,
+          "tests": [
+            "Someone who builds courses: how it works and the course designer's briefing, and nothing else.",
+            "Someone who reviews courses: how it works, the reviewer's and the final approver's briefings.",
+            "Someone who runs the site: how it works, installing and updating, and the administrator's briefing.",
+            "Someone who runs the site, builds and reviews courses: every briefing, each once.",
+            "Someone with none of these permissions: no briefing at all."
+          ]
+        },
+        {
+          "id": "B50",
+          "rule": "Every role's briefing says, in a section of its own, what Claude does for the person, what it prepares for them to check and save, and what it never does.",
+          "decidedIn": ["app/server/briefings.server.ts:BRIEFINGS"],
+          "database": false,
+          "tests": [
+            "Each role's briefing has a section on acting for the person, with what Claude does, what it prepares and what it never does.",
+            "Each role's section has its own heading, so reading two roles' briefings together keeps both."
+          ]
+        }
+      ]
+    },
+    {
+      "letter": "C",
+      "area": "Progress and finishing a course",
+      "rules": [
+        {
+          "id": "C1",
+          "rule": "An item is done only by the rule for its kind; an optional item or a practice check never holds up a module or the course.",
+          "decidedIn": [
+            "app/config/done-rule.ts:doneFrom",
+            "app/config/done-rule.ts:mustBeDone",
+            "app/config/done-rule.ts:isOptional"
+          ],
+          "database": false,
+          "tests": [
+            "A page the learner's record says is done: done.",
+            "An optional item left undone: holds nothing up.",
+            "A practice check left undone: holds nothing up.",
+            "Evidence accepted, then sent back for more: no longer done.",
+            "A live session marked Attended, then Did not attend: no longer done.",
+            "A page the learner's record does not hold: not done."
+          ]
+        },
+        {
+          "id": "C2",
+          "rule": "A module is done when every item that must be done in it is done.",
+          "decidedIn": ["app/config/done-rule.ts:moduleDone"],
+          "database": false,
+          "tests": [
+            "Every item that must be done is done: the module is done.",
+            "One of them is not: it is not.",
+            "A module holding only optional items: done once all of them are."
+          ]
+        },
+        {
+          "id": "C3",
+          "rule": "Evidence counts as done once accepted, or once handed in where the designer chose that.",
+          "decidedIn": ["app/config/done-rule.ts:evidenceCounts", "app/config/done-rule.ts:evidenceDoneWhen"],
+          "database": false,
+          "tests": [
+            "Evidence accepted: counts.",
+            "Evidence handed in and waiting, on a task set to count once handed in: counts.",
+            "Evidence handed in and waiting, on a task left as it comes: does not.",
+            "Evidence sent back for more: does not."
+          ]
+        },
+        {
+          "id": "C4",
+          "rule": "Progress counts required items only, and a learner's status follows from it and the due date: complete, overdue, due soon (within seven days), in progress or not started.",
+          "decidedIn": [
+            "app/config/progress.ts:courseProgress",
+            "app/config/progress.ts:learnerStatus",
+            "app/config/progress.ts:counts"
+          ],
+          "database": false,
+          "tests": [
+            "Every required item done: Complete, even past the due date.",
+            "Not complete, the due date passed yesterday: Overdue.",
+            "Not complete, due in 6 days: Due soon.",
+            "Not complete, due in 8 days, something done: In progress.",
+            "Nothing done and no due date near: Not started.",
+            "An optional item and a practice check do not change the count."
+          ]
+        },
+        {
+          "id": "C5",
+          "rule": "A course is due a set number of days after enrolment or on a fixed date, and access ends a set number of days after enrolment.",
+          "decidedIn": ["app/config/progress.ts:dueDate", "app/config/progress.ts:accessEnds"],
+          "database": false,
+          "tests": [
+            "Due 14 days after enrolment: the date 14 days on from the day of enrolment.",
+            "Due on a fixed date: the end of that day.",
+            "No due rule: no due date.",
+            "Access for 30 days: ends 30 days after enrolment. No access rule: never ends."
+          ]
+        },
+        {
+          "id": "C6",
+          "rule": "A learner on an older version moves to the newest only at a safe point: every module finished or not started.",
+          "decidedIn": ["app/config/progress.ts:atSafePoint"],
+          "database": false,
+          "tests": [
+            "Every module finished or untouched: the learner may move to the newest version.",
+            "One module half done: they stay on their version.",
+            "Nothing done at all, or everything done: they may move."
+          ]
+        },
+        {
+          "id": "C7",
+          "rule": "In a course taken in order, an item opens only after what comes before it, including required live sessions.",
+          "decidedIn": [
+            "app/config/learner-plan.ts:opensAfter",
+            "app/config/progress.ts:courseProgress",
+            "app/server/learner-plan.server.ts:lockedIn"
+          ],
+          "database": false,
+          "tests": [
+            "A course taken in any order: nothing waits on anything.",
+            "A course taken in order: the third item waits for the first two.",
+            "A module that opens after the one before: its items wait for that module.",
+            "A required live session earlier in the order: what follows waits until attendance is marked."
+          ]
+        },
+        {
+          "id": "C8",
+          "rule": "What is next is worked out by one rule for every screen: the learner's place while it is not done, otherwise the first page after it that is open and not done; optional items and modules they showed they know are passed over.",
+          "decidedIn": ["app/config/course-view.ts:nextPage", "app/config/course-view.ts:waitingPage"],
+          "database": false,
+          "tests": [
+            "The learner's place is not done: that is next.",
+            "Their place is done: the first page after it that is open and not done.",
+            "An optional item in between: passed over.",
+            "A module the needs check showed they know: passed over.",
+            "A page not open yet, while something open is left: passed over.",
+            "Only things that wait on staff are left: nothing is next."
+          ]
+        },
+        {
+          "id": "C9",
+          "rule": "A scenario is done only when the learner's own choices, followed from the first decision, reach a good ending.",
+          "decidedIn": ["app/config/scenario.ts:walk", "app/config/scenario.ts:endsWell"],
+          "database": false,
+          "tests": [
+            "Choices that reach a good ending: done.",
+            "Choices that reach a poor ending: not done.",
+            "A choice that is not one of that decision's: refused.",
+            "A choice sent after the scenario has ended: refused.",
+            "A scenario with no endings, followed to its end: done.",
+            "More choices than a path may hold: refused."
+          ]
+        },
+        {
+          "id": "C10",
+          "rule": "A course package's saved values are read into completion, pass or fail, score and time the same way for each standard. A pass mark set on the item decides pass or fail from the score, over the package's own word.",
+          "decidedIn": ["app/config/scorm-runtime.ts:summarise", "app/config/scorm-runtime.ts:secondsOf"],
+          "database": false,
+          "tests": [
+            "A SCORM 1.2 package that reports \"passed\": completed and passed.",
+            "One that reports \"failed\": completed and failed. One that reports \"incomplete\": not completed.",
+            "A SCORM 2004 package: completion and pass or fail are read separately.",
+            "A raw score of 40 out of 50: 80 per cent.",
+            "A pass mark of 70 on the item, a score of 65, and the package saying \"passed\": failed. A score of 75: passed.",
+            "A time of 0001:30:00, and a time of PT1H30M: each an hour and a half."
+          ]
+        },
+        {
+          "id": "C11",
+          "rule": "A course package may save only its standard's own values, within sensible limits.",
+          "decidedIn": ["app/server/scorm.server.ts:cleanData"],
+          "database": false,
+          "tests": [
+            "Values the standard names: kept.",
+            "A value under any other name: the whole save is refused.",
+            "A value that is not text: refused.",
+            "More than a million characters in all, or more than 5,000 values: refused."
+          ]
+        },
+        {
+          "id": "C12",
+          "rule": "A learner can mark done only an item of a kind they record themselves, and only when it is open to them.",
+          "decidedIn": ["app/server/learning.server.ts:markDone"],
+          "database": true,
+          "tests": [
+            "A page that is open to the learner: marked done.",
+            "An exam: cannot be marked done this way.",
+            "A page not open yet: refused, saying why.",
+            "A course they are not on: refused.",
+            "The same page marked twice: recorded once."
+          ]
+        },
+        {
+          "id": "C13",
+          "rule": "A course completes when its rules are met, once, and the certificate is issued then.",
+          "decidedIn": ["app/server/learning.server.ts:refreshCompletion"],
+          "smoke": "SM6"
+        },
+        {
+          "id": "C14",
+          "rule": "Finishing is taken back, and the certificate withdrawn, when the attendance or evidence that completed the course is reversed.",
+          "decidedIn": ["app/server/learning.server.ts:takeBackCompletion"],
+          "database": true,
+          "tests": [
+            "A course finished by attending a session, then marked Did not attend: under way again, its certificate withdrawn with the reason, and recorded.",
+            "The same change where the course is still finished by its rules: nothing happens.",
+            "A course that was never finished: nothing happens."
+          ]
+        },
+        {
+          "id": "C15",
+          "rule": "Publishing a new version keeps what learners have already done.",
+          "decidedIn": ["app/server/learning.server.ts:learnerCourse"],
+          "smoke": "SM9"
+        },
+        {
+          "id": "C16",
+          "rule": "Resetting a person's progress keeps their earlier work on record but it no longer counts.",
+          "decidedIn": ["app/server/person.server.ts:resetProgress"],
+          "database": true,
+          "tests": [
+            "After a reset: nothing counts as done on the course.",
+            "The earlier work is still on record, and the reset is in the audit log.",
+            "A reset asked for with another person's enrolment: not found."
+          ]
+        },
+        {
+          "id": "C17",
+          "rule": "Learning time adds at most a minute for each report from a page.",
+          "decidedIn": ["app/server/activity.server.ts:recordTime"],
+          "database": true,
+          "tests": [
+            "A page reports 30 seconds: 30 are added.",
+            "A page reports 500 seconds: 60 are added.",
+            "A page reports nothing, or less than nothing: nothing is added."
+          ]
+        },
+        {
+          "id": "C18",
+          "rule": "A learner leaves a course only where the course allows it, and undoing that straight away puts them back exactly as they were.",
+          "decidedIn": [
+            "app/server/learning.server.ts:rejoinCourse",
+            "app/server/learning.server.ts:leaveCourse"
+          ],
+          "database": true,
+          "tests": [
+            "A course that allows leaving: the learner is off it, and their record is kept.",
+            "A course that does not: refused.",
+            "Undo straight after leaving: the same place on the course, with its progress, version and due date.",
+            "Undo after its time has passed: refused."
+          ]
+        },
+        {
+          "id": "C19",
+          "rule": "Saving a plan counts as done only the lessons of modules the server's own marking showed the learner knows, never from what the page sends.",
+          "decidedIn": [
+            "app/server/learner-plan.server.ts:markNeedsCheck",
+            "app/server/learner-plan.server.ts:savePlan"
+          ],
+          "database": true,
+          "tests": [
+            "A module the server's marking showed the learner knows: its lessons are counted as done, marked as done by the needs check.",
+            "A module the page claims they know, which the marking did not show: ignored.",
+            "An exam or a course package in a known module: not counted as done."
+          ]
+        },
+        {
+          "id": "C20",
+          "rule": "A plan puts lessons on working days at the course's pace and each required session on its own date.",
+          "decidedIn": ["app/config/learner-plan.ts:planView"],
+          "database": false,
+          "tests": [
+            "Every lesson falls on a day from Monday to Friday.",
+            "A plan made on a Saturday: its first lesson is on Monday.",
+            "A day takes lessons until the next would pass the course's pace, and always at least one.",
+            "A required live session: on its own date, whatever the pace.",
+            "The finish is the later of the last lesson's day and the last required session's."
+          ]
+        },
+        {
+          "id": "C21",
+          "rule": "Whether a course package is done, and which of its scores counts, follow the item's settings.",
+          "decidedIn": ["app/server/scorm.server.ts:itemResult"],
+          "database": true,
+          "tests": [
+            "An item set to count the best score: the best of the attempts counts.",
+            "Set to count the latest, or the first: that one counts.",
+            "An item with a limit on attempts: the attempts left are the limit less those made, never below nought."
+          ]
+        },
+        {
+          "id": "C22",
+          "rule": "A learner's evidence cannot be changed while it waits to be marked or once it is accepted, and handing in needs a file or a note.",
+          "decidedIn": ["app/server/evidence.server.ts:saveEvidence"],
+          "database": true,
+          "tests": [
+            "Evidence waiting to be marked: a change is refused.",
+            "Evidence accepted: a change is refused.",
+            "Evidence sent back for more: it can be changed.",
+            "Handing in with neither a file nor a note: refused."
+          ]
+        },
+        {
+          "id": "C23",
+          "rule": "The screen after a lesson calls it done only when it counts as done for the course; otherwise it says what is still needed.",
+          "decidedIn": ["app/config/lesson-done.ts:lessonCalledDone"],
+          "database": false,
+          "tests": [
+            "A page that needs Mark as done, left unmarked: not called done.",
+            "The same page, marked: called done.",
+            "A page done on reaching its end: called done.",
+            "Evidence not yet accepted, and a live session not yet attended: not called done."
+          ]
+        }
+      ]
+    },
+    {
+      "letter": "D",
+      "area": "Questions, checks and exams",
+      "rules": [
+        {
+          "id": "D1",
+          "rule": "Each question format is marked right or wrong by its own rule; an answer in the wrong shape scores nothing, and part marks are given only where the format allows.",
+          "decidedIn": ["app/config/questions.ts:mark"],
+          "database": false,
+          "tests": [
+            "The right answer to a single-choice question: full points.",
+            "A wrong answer: no points.",
+            "An answer in another format's shape: no points.",
+            "A multiple-choice answer with every right option and no wrong one: full points. One right option missed: not correct.",
+            "A format that gives part marks, half right: half the points, and not counted as correct.",
+            "Each other format (true or false, gaps, matching, putting in order): right when every part is right."
+          ]
+        },
+        {
+          "id": "D2",
+          "rule": "An exam's score, pass or fail against the pass mark, and results by topic and outcome are worked out from the marked answers. Where outcomes have their own pass marks, each one the paper drew questions for must be reached too.",
+          "decidedIn": ["app/config/exam-engine.ts:scoreExam"],
+          "database": false,
+          "tests": [
+            "6 of 10 points against a pass mark of 60: passed. 5 of 10: failed.",
+            "Results by topic add up each topic's questions and no other's.",
+            "A paper that passes overall but misses one outcome's own pass mark: failed.",
+            "An outcome with its own pass mark that the paper drew no questions for: not held against the attempt."
+          ]
+        },
+        {
+          "id": "D3",
+          "rule": "An exam paper takes the set number of ready questions from each bank and topic, at random, never the same question twice. Questions the person has already seen are drawn only when there are not enough others.",
+          "decidedIn": ["app/config/exam-engine.ts:drawExam", "app/config/course-stages.ts:readyQuestions"],
+          "database": false,
+          "tests": [
+            "A plan asking for 3 questions from a topic holding 10 ready ones: 3 are drawn, all different.",
+            "Two rows of the plan drawing from the same bank: no question appears twice on the paper.",
+            "A row asking for 5 where only 3 are ready: the 3 are drawn and the shortfall is reported.",
+            "A question still in draft: never drawn.",
+            "Questions the person has seen before: drawn only when the others run out."
+          ]
+        },
+        {
+          "id": "D4",
+          "rule": "A new attempt may start only within the exam's limit on attempts and after its wait, and never once the exam is passed.",
+          "decidedIn": ["app/config/exam-engine.ts:mayStart"],
+          "database": false,
+          "tests": [
+            "The exam already passed: no new attempt.",
+            "Two attempts allowed and two handed in: no new attempt.",
+            "A wait of 24 hours, 23 hours after handing in: not yet, with the time it opens. After 25 hours: allowed.",
+            "No limit on attempts and no wait: allowed.",
+            "A free retake waiting: allowed although the exam was passed, and without the wait."
+          ]
+        },
+        {
+          "id": "D5",
+          "rule": "The time allowed includes any reasonable adjustment, and the warning comes 5 minutes before the end, or halfway through a short exam.",
+          "decidedIn": ["app/config/exam-engine.ts:timeAllowed", "app/config/exam-engine.ts:warningAt"],
+          "database": false,
+          "tests": [
+            "60 minutes with 25 per cent extra time: 75 minutes.",
+            "An adjustment of no time limit: no limit.",
+            "An exam with no time limit: none, whatever the adjustment.",
+            "A 60-minute exam: the warning comes at 55 minutes.",
+            "A 6-minute exam: the warning comes at 3 minutes."
+          ]
+        },
+        {
+          "id": "D6",
+          "rule": "Questions are shown to a learner without their right answers; answers are shown afterwards only if the exam is set to show them, and then after each attempt or only once the learner has passed or used every attempt.",
+          "decidedIn": ["app/config/exam-engine.ts:present", "app/config/exam-engine.ts:showsAnswers"],
+          "database": false,
+          "tests": [
+            "A single-choice question as sent to the learner: its options carry no mark of which is right.",
+            "A matching question as sent: the pairs are not given.",
+            "An exam not set to show answers: never shown.",
+            "Set to show them after each attempt: shown after a failed first attempt.",
+            "Set to show them at the end: not shown after a failed attempt with attempts left; shown once passed, or once every attempt is used."
+          ]
+        },
+        {
+          "id": "D7",
+          "rule": "A practice question shows the right answer only after the set number of wrong tries.",
+          "decidedIn": ["app/config/practice.ts:markPractice"],
+          "database": false,
+          "tests": [
+            "A first wrong try: the right answer is not shown.",
+            "A second wrong try: it is shown.",
+            "A right answer on any try: it is shown, with why."
+          ]
+        },
+        {
+          "id": "D8",
+          "rule": "A knowledge check that reveals answers and an exam in the same course are flagged when they can share questions.",
+          "decidedIn": ["app/config/course-stages.ts:sharedQuestions"],
+          "database": false,
+          "tests": [
+            "A knowledge check and an exam drawing from the same bank and topic: each is named as sharing with the other.",
+            "A knowledge check of chosen questions from the exam's bank: named.",
+            "A knowledge check and an exam on different banks: nothing is named."
+          ]
+        },
+        {
+          "id": "D9",
+          "rule": "An attempt is flagged when 4 or more of its wrong answers are identical to another's and make up three quarters of its wrong answers, or when 3 or more right answers each came in under the set number of seconds.",
+          "decidedIn": ["app/config/integrity.ts:sharedIsFlagged", "app/config/integrity.ts:fastCorrect"],
+          "database": false,
+          "tests": [
+            "4 identical wrong answers out of 5 wrong: flagged.",
+            "3 identical wrong answers: not flagged.",
+            "4 identical wrong answers out of 8 wrong: not flagged.",
+            "3 right answers each given in under the set seconds: flagged as fast.",
+            "2 such answers: not flagged. A wrong answer given quickly: not counted."
+          ]
+        },
+        {
+          "id": "D10",
+          "rule": "A question is ready only when nothing on its list of problems is left.",
+          "decidedIn": ["app/config/questions.ts:questionProblems"],
+          "database": false,
+          "tests": [
+            "A question with no words: not ready, saying to write it.",
+            "A single-choice question with two answers marked right, or none: not ready.",
+            "Fewer than two answers, an empty answer, or two answers saying the same thing: not ready.",
+            "A picture with no description: not ready.",
+            "A complete question: nothing is listed."
+          ]
+        },
+        {
+          "id": "D11",
+          "rule": "A spreadsheet row becomes a question only when every column is right; otherwise it says what is wrong.",
+          "decidedIn": ["app/config/questions.ts:rowToQuestion"],
+          "database": false,
+          "tests": [
+            "A row with every column right: becomes a question.",
+            "A row with no question text: refused, saying so.",
+            "A single-choice row with no right answer named: refused, saying so.",
+            "Several things wrong in one row: each is said."
+          ]
+        },
+        {
+          "id": "D12",
+          "rule": "Follow-up quizzes fall due about a week and a month after finishing, and each draws questions on its outcomes not asked before.",
+          "decidedIn": [
+            "app/config/learner-plan.ts:followUpSchedule",
+            "app/config/learner-plan.ts:drawFollowUp"
+          ],
+          "database": false,
+          "tests": [
+            "8 days after finishing, the week's quiz unanswered: due.",
+            "The week's quiz answered: done. The month's, before its day: later.",
+            "The month's quiz due and the week's never answered: the week's is missed.",
+            "A quiz draws at least one question on each of its outcomes where there is one.",
+            "Questions asked in an earlier follow-up come last; formats a follow-up cannot ask are left out.",
+            "6 days after finishing: the week's quiz is not yet due."
+          ]
+        },
+        {
+          "id": "D13",
+          "rule": "An answer is marked against the exact version of the question that was shown.",
+          "decidedIn": ["app/server/questions.server.ts:recordResponse"],
+          "database": true,
+          "tests": [
+            "A question answered, then edited: the answer stays marked against the version the person saw.",
+            "An answer naming a version that does not exist: refused."
+          ]
+        },
+        {
+          "id": "D14",
+          "rule": "An answer is refused once the attempt is handed in or its time is up, and in a forward-only exam for a question already left.",
+          "decidedIn": ["app/server/exams.server.ts:saveAnswer"],
+          "database": true,
+          "tests": [
+            "An answer sent after the attempt was handed in: refused.",
+            "An answer sent a minute after time ran out: refused. One sent within the few seconds' grace: taken.",
+            "In a forward-only exam, an answer to a question already left: refused.",
+            "An answer to the current question, in time: saved."
+          ]
+        },
+        {
+          "id": "D15",
+          "rule": "Extra time, an extra attempt and a changed result are each recorded with who did it.",
+          "decidedIn": [
+            "app/server/exams.server.ts:grantAdjustment",
+            "app/server/exams.server.ts:amendResult"
+          ],
+          "database": true,
+          "tests": [
+            "Extra time granted: in the audit log with who gave it, and the reason kept encrypted, not in the log.",
+            "A result changed with no reason given: refused.",
+            "A result changed to a score outside 0 to 100: refused.",
+            "A result changed with a reason: the values before and after are kept, and it is in the audit log.",
+            "An extra attempt given: in the audit log with who gave it."
+          ]
+        },
+        {
+          "id": "D16",
+          "rule": "An exam handed in is marked once and the learner sees only what its settings allow.",
+          "decidedIn": ["app/server/exams.server.ts:submitExam"],
+          "smoke": "SM5"
+        },
+        {
+          "id": "D17",
+          "rule": "A question that has been answered keeps that version; editing it makes a new one.",
+          "decidedIn": ["app/server/questions.server.ts:saveQuestion"],
+          "database": true,
+          "tests": [
+            "A question nobody has answered, edited: it stays the same version.",
+            "A question someone has answered, edited: a new version is made and the old one is kept as it was."
+          ]
+        },
+        {
+          "id": "D18",
+          "rule": "A question shown more than the exam's set number of times is rested and no longer drawn.",
+          "decidedIn": ["app/server/exams.server.ts:examPools"],
+          "database": true,
+          "tests": [
+            "A question shown as many times as the exam's limit: no longer drawn.",
+            "A question shown one time fewer: still drawn.",
+            "An exam with resting switched off: the question is drawn however often it has been shown."
+          ]
+        },
+        {
+          "id": "D19",
+          "rule": "A flag, or its review, never changes a result; the most a review gives is a free retake.",
+          "decidedIn": ["app/server/integrity.server.ts:reviewFlag"],
+          "database": true,
+          "tests": [
+            "A flag reviewed with no action: the result is as it was.",
+            "A flag reviewed with a free retake: one more attempt is offered, and the result is as it was."
+          ]
+        },
+        {
+          "id": "D20",
+          "rule": "An exam page records events only against the person's own attempt, while it is open or just handed in.",
+          "decidedIn": ["app/server/exams.server.ts:recordEvents"],
+          "database": true,
+          "tests": [
+            "Events reported for the person's own open attempt: stored.",
+            "Events reported for someone else's attempt: not stored.",
+            "Events reported long after the attempt was handed in: not stored.",
+            "Events past the most one attempt may hold: not stored."
+          ]
+        },
+        {
+          "id": "D21",
+          "rule": "A practice answer is marked against the version shown and never counts; nothing is kept for someone viewing as the learner or on the visitor demo.",
+          "decidedIn": ["app/server/practice.server.ts:markPracticeAnswer"],
+          "database": true,
+          "tests": [
+            "A learner's practice answer: marked against the version shown, kept, and it changes nothing about finishing.",
+            "The same by someone viewing as the learner, or on the visitor demo: marked and not kept.",
+            "An answer to a question that is not part of the check: refused."
+          ]
+        },
+        {
+          "id": "D22",
+          "rule": "A feedback form's answers must each be one of its question's own, with every question answered; course builders see them, and follow-up results, counted and never with who gave them.",
+          "decidedIn": [
+            "app/server/learning.server.ts:saveFormAnswers",
+            "app/server/learning.server.ts:formSummaries",
+            "app/server/learner-plan.server.ts:followUpResults"
+          ],
+          "database": true,
+          "tests": [
+            "Answers that are each one of their question's own, with every question answered: saved, and the form is done.",
+            "An answer that is not one of the question's own: refused.",
+            "A question left out, or a comment over 1,000 characters: refused.",
+            "The form sent again: the new answers replace the old.",
+            "What course builders see: how many chose each answer and the comments, with no names. Follow-up results: totals by outcome and a count of people."
+          ]
+        }
+      ]
+    },
+    {
+      "letter": "E",
+      "area": "Certificates, the learning record and reports",
+      "rules": [
+        {
+          "id": "E1",
+          "rule": "A certificate expires the set number of calendar months after completion, and counts as expired from that day. A shorter month ends on its last day, and with no period set a certificate never expires.",
+          "decidedIn": [
+            "app/config/certificate-expiry.ts:certificateExpiresAt",
+            "app/config/certificate-expiry.ts:certificateExpired"
+          ],
+          "database": false,
+          "tests": [
+            "12 months from 15 March 2026: 15 March 2027.",
+            "1 month from 31 January: the last day of February.",
+            "No period set: no expiry date, and never expired.",
+            "The moment before its expiry: not expired. At its expiry: expired."
+          ]
+        },
+        {
+          "id": "E2",
+          "rule": "A person's record adds up their completed courses, certificates held and CPD hours from completed courses only.",
+          "decidedIn": ["app/config/learner-pages.ts:recordSummary"],
+          "database": false,
+          "tests": [
+            "Two completed courses of 1.5 and 2 CPD hours and one unfinished course of 3: 2 completed and 3.5 hours.",
+            "A course with no CPD hours: adds nothing.",
+            "Certificates are counted from the courses that gave one."
+          ]
+        },
+        {
+          "id": "E3",
+          "rule": "A certificate carries the person's name, the course, the date and its number exactly as recorded.",
+          "decidedIn": ["app/server/certificates.server.ts:certificatePdf"],
+          "database": false,
+          "tests": [
+            "The certificate's file names its number, the course and the learner exactly as recorded.",
+            "A name with letters the standard fonts lack: the file is still made.",
+            "A certificate with an expiry and one without: each file is made."
+          ]
+        },
+        {
+          "id": "E4",
+          "rule": "Checking a certificate's number in public says whether it is genuine, and gives the reason when it was withdrawn. The number is read however it is typed. It shows only what is printed on the certificate.",
+          "decidedIn": [
+            "app/server/learning.server.ts:certificateByNumber",
+            "app/config/done-rule.ts:withdrawnReasonWords"
+          ],
+          "database": true,
+          "tests": [
+            "A number typed in small letters without its dashes: found.",
+            "A certificate that stands: its details as printed.",
+            "A withdrawn certificate: found, with when and why it was withdrawn.",
+            "A number that is not a certificate's, or not in a number's shape: not found."
+          ]
+        },
+        {
+          "id": "E5",
+          "rule": "A report's figures are counted from the records, within the filters chosen.",
+          "decidedIn": ["app/server/reports.server.ts:runReport"],
+          "database": true,
+          "tests": [
+            "Three people on a course, two finished: the report says two of three.",
+            "Filtered to one group: only that group's people are counted.",
+            "Filtered to one course: only that course's records are counted."
+          ]
+        }
+      ]
+    },
+    {
+      "letter": "F",
+      "area": "People, groups and enrolment",
+      "rules": [
+        {
+          "id": "F1",
+          "rule": "One email address is one account, whatever its capitals or spaces.",
+          "decidedIn": [
+            "app/server/person-index.ts:normalEmail",
+            "app/config/email-address.ts:isEmailAddress"
+          ],
+          "database": false,
+          "tests": [
+            "\" Sam@Example.ORG \" and \"sam@example.org\": the same address.",
+            "An address with no @, with two, or with spaces inside: not an address.",
+            "An address whose domain has no dot, or begins or ends with one: not an address.",
+            "An address longer than can be delivered: not an address.",
+            "\"sam@example.org\": an address."
+          ]
+        },
+        {
+          "id": "F2",
+          "rule": "A profile field's value is kept only when it fits the field's type and format.",
+          "decidedIn": [
+            "app/config/profile-fields.ts:checkValue",
+            "app/config/profile-fields.ts:formatRegex"
+          ],
+          "database": false,
+          "tests": [
+            "Letters in a number field: refused.",
+            "A date that is not a date: refused.",
+            "A format of two letters then six digits: \"AB123456\" is kept, \"A1234567\" is refused.",
+            "Text over 500 characters: refused.",
+            "A required field left empty: refused. An optional one left empty: kept as empty.",
+            "A choice that is not on the field's list: refused.",
+            "Text of exactly 500 characters: kept."
+          ]
+        },
+        {
+          "id": "F3",
+          "rule": "An import's columns are matched to fields, and each row turned into values, as the chosen mapping says.",
+          "decidedIn": [
+            "app/config/import-fields.ts:applyMapping",
+            "app/config/import-fields.ts:suggestMapping"
+          ],
+          "database": false,
+          "tests": [
+            "Columns mapped to name and email: each row gives a name and an email, with spaces trimmed.",
+            "A column set to \"Don't import\": left out.",
+            "A heading of \"E-mail address\": suggested as the email field.",
+            "Two headings that could be the same field: only the first is given it."
+          ]
+        },
+        {
+          "id": "F4",
+          "rule": "A name given from outside is made fit for an account: no control characters, single spaces, a sensible length.",
+          "decidedIn": ["app/server/accounts.server.ts:givenName"],
+          "database": false,
+          "tests": [
+            "A name holding control characters: they become spaces.",
+            "A name with runs of spaces: single spaces.",
+            "A name of 200 characters: cut to 80.",
+            "A name of nothing but spaces: empty."
+          ]
+        },
+        {
+          "id": "F5",
+          "rule": "People are enrolled only on a published course, and only where the site would let each of them see it.",
+          "decidedIn": [
+            "app/server/learning.server.ts:enrolPeople",
+            "app/server/learning.server.ts:enrolWhereOpen"
+          ],
+          "smoke": "SM88"
+        },
+        {
+          "id": "F6",
+          "rule": "A learner enrols themselves only when the course allows it and they can see it.",
+          "decidedIn": ["app/server/learning.server.ts:selfEnrol"],
+          "smoke": "SM3"
+        },
+        {
+          "id": "F7",
+          "rule": "Assigning a course to a group enrols everyone in it now and everyone who joins later.",
+          "decidedIn": [
+            "app/server/learning.server.ts:assignGroup",
+            "app/server/learning.server.ts:ensureGroupEnrolments"
+          ],
+          "database": true,
+          "tests": [
+            "A course assigned to a group of three: all three are enrolled.",
+            "Someone who joins the group later: enrolled on it.",
+            "Someone already on the course: not enrolled twice.",
+            "A course archived since: later joiners are not enrolled."
+          ]
+        },
+        {
+          "id": "F8",
+          "rule": "A group filled by a rule takes in every active person who meets it, and takes out only people the rule itself added: people added by hand, by import or by a manager stay.",
+          "decidedIn": [
+            "app/server/group-rules.server.ts:syncGroup",
+            "app/server/group-rules.server.ts:planRule"
+          ],
+          "database": true,
+          "tests": [
+            "A person who meets the rule: put in the group, as the rule's doing.",
+            "A person the rule added who no longer meets it: taken out.",
+            "A person added by hand who does not meet it: stays.",
+            "A deactivated person who meets it: not put in."
+          ]
+        },
+        {
+          "id": "F9",
+          "rule": "Where the site allows one group each, nobody is put in two.",
+          "decidedIn": [
+            "app/server/members.server.ts:applyMembership",
+            "app/server/members.server.ts:readRule"
+          ],
+          "database": true,
+          "tests": [
+            "On a one-group site, a person in one group is added to another: they are in the new group only.",
+            "On a site allowing several: they are in both.",
+            "Two changes at once that would leave someone in two groups on a one-group site: one is refused."
+          ]
+        },
+        {
+          "id": "F10",
+          "rule": "An import checks every row first, saves the good rows together or not at all, and its undo is refused once anything it changed has changed again or anyone it added has signed in.",
+          "decidedIn": [
+            "app/server/imports.server.ts:applyImport",
+            "app/server/imports.server.ts:undoImport"
+          ],
+          "database": true,
+          "tests": [
+            "One bad row among good ones: the check names the row and what is wrong.",
+            "Applied: the good rows are saved together, as one entry in the history.",
+            "A failure part-way through saving: nothing is saved.",
+            "Undo, with nothing changed since: everything the import did is reversed.",
+            "Undo after one of its people was changed again, or after someone it added has signed in: refused."
+          ]
+        },
+        {
+          "id": "F11",
+          "rule": "A deactivated person cannot sign in and keeps their record.",
+          "decidedIn": ["app/server/people-admin.server.ts:applyBulkPeople"],
+          "smoke": "SM75"
+        },
+        {
+          "id": "F12",
+          "rule": "Taking someone off a course keeps their record and their completions.",
+          "decidedIn": ["app/server/learning.server.ts:removeEnrolment"],
+          "database": true,
+          "tests": [
+            "A person taken off a course: no longer on it, with their record and any completion kept.",
+            "The removal is in the audit log."
+          ]
+        },
+        {
+          "id": "F13",
+          "rule": "Undoing a recorded change puts back exactly what was there, as a new recorded change, and is refused if that has changed since. Undoing needs the same permission as making the change did.",
+          "decidedIn": [
+            "app/server/user-types.server.ts:undoAnyChange",
+            "app/server/members.server.ts:undoMembership"
+          ],
+          "database": true,
+          "tests": [
+            "A change undone: the values before it are back, as a new entry in the history.",
+            "A change that has been changed again since: undo is refused until the later change is undone.",
+            "Someone without the permission the change needed: cannot undo it."
+          ]
+        },
+        {
+          "id": "F14",
+          "rule": "The last administrator cannot be deactivated, deleted or given another user type.",
+          "decidedIn": [
+            "app/server/people-admin.server.ts:applyBulkPeople",
+            "app/server/person.server.ts:deletePerson"
+          ],
+          "database": true,
+          "tests": [
+            "The only administrator is deactivated: refused.",
+            "One of two administrators is deactivated: allowed.",
+            "The only administrator is deleted, or given another user type: refused."
+          ]
+        },
+        {
+          "id": "F15",
+          "rule": "A group with people in it cannot be deleted.",
+          "decidedIn": ["app/server/groups.server.ts:applyGroupChange"],
+          "database": true,
+          "tests": [
+            "A group with one person in it is deleted: refused, saying to take them out first.",
+            "A group with nobody in it: deleted."
+          ]
+        },
+        {
+          "id": "F16",
+          "rule": "A category or tag that courses use can only be merged, never deleted.",
+          "decidedIn": ["app/server/catalogue.server.ts:changeCatalogue"],
+          "database": true,
+          "tests": [
+            "A category a course uses is deleted: refused.",
+            "The same category merged into another: the course now has the other.",
+            "A category no course uses: deleted."
+          ]
+        },
+        {
+          "id": "F17",
+          "rule": "Self sign-up is open only to an address on a listed domain, matched exactly.",
+          "decidedIn": ["app/server/sign-in.server.ts:requestSignInLink"],
+          "database": true,
+          "tests": [
+            "With example.org listed, someone at example.org signs up: an account is made.",
+            "Someone at staff.example.org: no account.",
+            "With self sign-up off: no account for anyone new."
+          ]
+        },
+        {
+          "id": "F18",
+          "rule": "Home greets a person by their first name, skipping a title in front of it (such as Dr, Mr, Mrs, Ms, Miss, Mx or Prof).",
+          "decidedIn": ["app/config/names.ts:firstNameOf"],
+          "database": false,
+          "tests": [
+            "\"Dr Helen Marsh\": greeted as Helen.",
+            "\"Helen Marsh\": greeted as Helen.",
+            "\"Prof. Ann Lee\": greeted as Ann.",
+            "A name that is only a title (\"Dr\"): greeted with no name rather than the title."
+          ]
+        }
+      ]
+    },
+    {
+      "letter": "G",
+      "area": "Building, reviewing and publishing courses",
+      "rules": [
+        {
+          "id": "G1",
+          "rule": "A course is kept only when it fits the course model, and its text is cleaned to the allowed marks and safe links.",
+          "decidedIn": [
+            "app/config/course-model.ts:courseSchema",
+            "app/config/markup.ts:cleanMarkup",
+            "app/config/markup.ts:parseInline"
+          ],
+          "database": false,
+          "tests": [
+            "A course that fits the model: kept.",
+            "A module or an item with an id in the wrong form: refused.",
+            "Text holding characters that are not text, or hidden direction marks: they are taken out.",
+            "A colour that is not one of the site's or a picked colour: its marks go and its words stay.",
+            "A link that is not an https or email address: not made a link."
+          ]
+        },
+        {
+          "id": "G2",
+          "rule": "A course can go for review only when nothing on its readiness list is left.",
+          "decidedIn": ["app/config/course-model.ts:readiness", "app/config/course-stages.ts:stageChecks"],
+          "database": false,
+          "tests": [
+            "A course with no title, no outcomes or an empty page: each is listed, with where to fix it.",
+            "A course with everything in place: nothing is listed.",
+            "A block from an add-on that is not available: listed."
+          ]
+        },
+        {
+          "id": "G3",
+          "rule": "A course may be published only as the site's review rule allows. A template is never published.",
+          "decidedIn": ["app/config/review-rule.ts:publishGate"],
+          "database": false,
+          "tests": [
+            "Reviewers must approve, and the course is a draft: Publish is closed, saying why.",
+            "The same, and the course is approved: Publish is open.",
+            "No review needed, and the course is a draft: open. In review: closed.",
+            "Where the site needs a final sign-off and it has not been given: closed.",
+            "A template: never published."
+          ]
+        },
+        {
+          "id": "G4",
+          "rule": "A branching scenario is ready only when every choice leads somewhere, every ending has its words and a good ending can be reached from the first decision.",
+          "decidedIn": ["app/config/scenario.ts:scenarioGap"],
+          "database": false,
+          "tests": [
+            "A choice that leads to a decision that is not there: named.",
+            "An ending with no words: named.",
+            "Endings, but none of them a good one: named.",
+            "A good ending that cannot be reached from the first decision: named.",
+            "A sound scenario: nothing is missing."
+          ]
+        },
+        {
+          "id": "G5",
+          "rule": "A suggested wording goes in only where the quoted words appear exactly once.",
+          "decidedIn": ["app/config/review-model.ts:applySuggestion"],
+          "database": false,
+          "tests": [
+            "The quoted words appear once in the block: replaced.",
+            "They appear twice, or not at all: refused.",
+            "Nothing quoted, on a block of text: the whole block's words are replaced.",
+            "The block is no longer in the course: refused."
+          ]
+        },
+        {
+          "id": "G6",
+          "rule": "A reviewer's link is kept only as an ordinary web address.",
+          "decidedIn": ["app/config/review-model.ts:cleanLink"],
+          "database": false,
+          "tests": [
+            "\"example.org/page\": kept as an https address.",
+            "An address that is not a web one (javascript, ftp): refused.",
+            "An address with a space in it, or over 2,000 characters: refused.",
+            "A host with no dot in it: refused."
+          ]
+        },
+        {
+          "id": "G7",
+          "rule": "Comparing the draft with the live version lists every change, and putting one back restores exactly the live part.",
+          "decidedIn": ["app/config/course-compare.ts:compareCourse", "app/config/course-compare.ts:putBack"],
+          "database": false,
+          "tests": [
+            "A title changed in the draft: one change is listed.",
+            "A page added in the draft: listed as new.",
+            "A draft the same as the live version: nothing is listed.",
+            "A changed title put back: the draft's title is the live one again, and nothing else moves.",
+            "A change that does not exist, put back: the draft is left as it is."
+          ]
+        },
+        {
+          "id": "G8",
+          "rule": "Find and replace changes every match and nothing else.",
+          "decidedIn": ["app/config/find-replace.ts:replaceInCourse"],
+          "database": false,
+          "tests": [
+            "A word that appears four times: all four are replaced, and the count is four.",
+            "A word that appears nowhere: nothing changes, and the count is nought.",
+            "Limited to one item: only that item's matches change.",
+            "Words that merely contain the one searched for are treated as the search options say."
+          ]
+        },
+        {
+          "id": "G9",
+          "rule": "A draft from Claude is kept only when it fits the course model and the part it would replace has not changed since. An outline must name every item already in the course, so nothing can be removed that way.",
+          "decidedIn": [
+            "app/config/course-claude.ts:checkOutline",
+            "app/config/course-claude.ts:checkPage",
+            "app/config/course-claude.ts:basisOf"
+          ],
+          "database": false,
+          "tests": [
+            "An outline that leaves out an item already in the course: refused.",
+            "An outline that adds an item: taken, with a new id for it.",
+            "A page with no blocks, or with more than 200: refused.",
+            "A draft made before the part it replaces was changed: marked as out of date.",
+            "A page of sound blocks, for a part that has not changed: taken."
+          ]
+        },
+        {
+          "id": "G10",
+          "rule": "A copied course or a course made from a template gets new ids throughout.",
+          "decidedIn": ["app/config/course-model.ts:withNewIds"],
+          "database": false,
+          "tests": [
+            "A copied course: every module, item and block has a new id.",
+            "A background set for certain modules: it follows them to their new ids."
+          ]
+        },
+        {
+          "id": "G11",
+          "rule": "What is binned waits its set days, then is deleted for good; a deleted course can be brought back until its undo ends.",
+          "decidedIn": [
+            "app/config/recycle-bin.ts:goneOn",
+            "app/config/recycle-bin.ts:daysLeft",
+            "app/server/course-files-clear.server.ts:deleteUndoable"
+          ],
+          "database": false,
+          "tests": [
+            "Something binned today: it goes for good 30 days on.",
+            "With a day and a half left: 2 days are shown. Once due: none.",
+            "A deleted course within its undo days: can be brought back. After them: cannot."
+          ]
+        },
+        {
+          "id": "G12",
+          "rule": "A live session's date and time are read on the UK clock, through the clock changes, and its calendar file gives the same moment.",
+          "decidedIn": [
+            "app/config/live.ts:sessionStart",
+            "app/config/live.ts:sessionCalendar",
+            "app/config/live.ts:hasStarted"
+          ],
+          "database": false,
+          "tests": [
+            "A session at 09:30 on 1 February: 09:30 in world time.",
+            "A session at 09:30 on 1 July: 08:30 in world time.",
+            "A session with no date: has no start, and has not started.",
+            "The calendar file's start and end are the same moments, an hour apart for a 60-minute session.",
+            "At its start time a session counts as started."
+          ]
+        },
+        {
+          "id": "G13",
+          "rule": "Places left on a session are its limit less those booked.",
+          "decidedIn": ["app/config/live.ts:placesLeft"],
+          "database": false,
+          "tests": [
+            "A limit of 10 with 7 booked: 3 left.",
+            "A limit of 10 with 12 booked: none left.",
+            "No limit: no number is given."
+          ]
+        },
+        {
+          "id": "G14",
+          "rule": "A course moves through draft, review, approved and published in that order, and is locked while in review.",
+          "decidedIn": ["app/server/courses.server.ts:changeState"],
+          "smoke": "SM60"
+        },
+        {
+          "id": "G15",
+          "rule": "Sending for review needs reviewers who may review and a date that has not passed, and the round keeps the course and sources as sent.",
+          "decidedIn": ["app/server/reviews.server.ts:sendForReview"],
+          "database": true,
+          "tests": [
+            "No reviewer chosen, or no date: refused.",
+            "A date that has passed: refused.",
+            "A reviewer whose user type cannot review: refused.",
+            "A sound request: round 1 starts, the course is locked, and the round holds the course and sources as sent."
+          ]
+        },
+        {
+          "id": "G16",
+          "rule": "A round closes when every reviewer has decided: approved, or back to its designer. Only the named final approver signs off, once, and only after every reviewer has approved; that opens Publish.",
+          "decidedIn": [
+            "app/server/reviews.server.ts:closeIfDecided",
+            "app/server/review-stage.server.ts:signOff"
+          ],
+          "database": true,
+          "tests": [
+            "One of two reviewers has decided: the round stays open.",
+            "Both approve: the round closes as approved.",
+            "One asks for changes: the round closes and the course is a draft again.",
+            "Someone other than the named final approver signs off: refused.",
+            "The approver signs off before every reviewer has approved, or a second time: refused.",
+            "The named approver signs off once every reviewer has approved: Publish opens."
+          ]
+        },
+        {
+          "id": "G17",
+          "rule": "Only a course never published can be deleted outright; a published one is archived.",
+          "decidedIn": ["app/server/courses.server.ts:deleteCourse"],
+          "database": true,
+          "tests": [
+            "A course never published: deleted.",
+            "A course that has been published: refused, as it is archived, never deleted."
+          ]
+        },
+        {
+          "id": "G18",
+          "rule": "A learner on a version sees that version, as published, whatever the draft now says.",
+          "decidedIn": ["app/server/learning.server.ts:versionDoc"],
+          "database": true,
+          "tests": [
+            "A learner on version 1, and the draft is then edited: they still have version 1's content.",
+            "Version 2 is published and the course says learners stay: they still have version 1."
+          ]
+        },
+        {
+          "id": "G19",
+          "rule": "A place on a session can be booked only while it is open to the learner, dated, not started and not full, and cancelled only before it starts. Two people never take the last place.",
+          "decidedIn": [
+            "app/server/live-sessions.server.ts:bookSession",
+            "app/server/live-sessions.server.ts:cancelSession"
+          ],
+          "database": true,
+          "tests": [
+            "A session not open to the learner yet, with no date, already started or full: each is refused.",
+            "A session with a place left: booked.",
+            "Two learners booking the last place at the same moment: one gets it.",
+            "Cancelled before the start: the place is free again. After the start: refused."
+          ]
+        },
+        {
+          "id": "G20",
+          "rule": "Attendance can be marked only once the session has started, and only for people with a place on it.",
+          "decidedIn": ["app/server/live-sessions.server.ts:markAttendance"],
+          "database": true,
+          "tests": [
+            "Attendance marked before the session starts: refused.",
+            "Someone with no place on the session marked: refused.",
+            "A booked learner marked Attended after the start: recorded, and the session is done for them."
+          ]
+        },
+        {
+          "id": "G21",
+          "rule": "A comment or a reference is removed only by the person who added it, while its round is open.",
+          "decidedIn": [
+            "app/server/review-tools.server.ts:removeComment",
+            "app/server/review-tools.server.ts:removeReference"
+          ],
+          "database": true,
+          "tests": [
+            "The person who wrote an open comment removes it: gone, with its replies.",
+            "Someone else removes it: refused.",
+            "A resolved comment, or one from an earlier round: cannot be removed.",
+            "A reference removed by the reviewer who added it, while the round is open: gone. By anyone else: refused."
+          ]
+        },
+        {
+          "id": "G22",
+          "rule": "A question bank that a course still uses cannot be binned.",
+          "decidedIn": ["app/server/recycle-bin.server.ts:binBank"],
+          "database": true,
+          "tests": [
+            "A bank whose questions a course's exam uses: cannot be binned.",
+            "A bank no course uses: binned."
+          ]
+        },
+        {
+          "id": "G23",
+          "rule": "A course is held back from review and publishing while one of its packages fails its checks, where the site holds such packages back.",
+          "decidedIn": ["app/server/package-checks/packages.server.ts:heldBack"],
+          "database": true,
+          "tests": [
+            "Holding back is on and a package failed its checks: the course is held, saying which package.",
+            "An exception is recorded for that package: not held.",
+            "Holding back is off: not held."
+          ]
+        },
+        {
+          "id": "G24",
+          "rule": "A package is flagged for anything that flashes more than three times a second, and for heading levels that skip.",
+          "decidedIn": [
+            "app/server/package-checks/package-check.ts:flashes",
+            "app/server/package-checks/package-check.ts:skippedHeadings"
+          ],
+          "database": false,
+          "tests": [
+            "A style that repeats for ever every fifth of a second: flagged as flashing.",
+            "One that repeats every second: not flagged.",
+            "Blinking text: flagged.",
+            "A level 2 heading followed by a level 4: named as skipping. Level 2 then 3: nothing."
+          ]
+        },
+        {
+          "id": "G25",
+          "rule": "Something in the bin is left out of every list and cannot be opened.",
+          "decidedIn": ["app/server/recycle-bin.server.ts:courseNotBinned"],
+          "database": true,
+          "tests": [
+            "A binned course: in no list of courses.",
+            "Opened by its address: not found.",
+            "Taken out of the bin: back in the lists."
+          ]
+        }
+      ]
+    },
+    {
+      "letter": "H",
+      "area": "Files and uploads",
+      "rules": [
+        {
+          "id": "H1",
+          "rule": "A file is judged by its contents, never by its name or the type the browser claims.",
+          "decidedIn": [
+            "app/config/file-kind.ts:detectSource",
+            "app/config/evidence.ts:evidenceFileProblem",
+            "app/server/uploads.ts:detectImageType"
+          ],
+          "database": false,
+          "tests": [
+            "A PDF named photo.jpg: found to be a PDF.",
+            "A picture named report.pdf: found to be a picture.",
+            "Plain text named picture.png: not a picture.",
+            "A program renamed as a PDF and offered as evidence: refused.",
+            "Evidence over the size allowed: refused.",
+            "A true PDF offered as evidence: taken."
+          ]
+        },
+        {
+          "id": "H2",
+          "rule": "Each kind of picture is kept only within its limits of size and dimensions.",
+          "decidedIn": [
+            "app/server/images.ts:checkCoursePicture",
+            "app/server/images.ts:checkIcon",
+            "app/server/images.ts:imageSize"
+          ],
+          "database": false,
+          "tests": [
+            "A course picture of 1,600 by 900: kept.",
+            "One of 1,599 by 900: refused, giving its own size.",
+            "One over 5 MB: refused.",
+            "A browser icon that is not square, or not a PNG: refused.",
+            "A file whose picture details cannot be read: refused."
+          ]
+        },
+        {
+          "id": "H3",
+          "rule": "An upload is refused when it would take the person or the site past the storage allowed.",
+          "decidedIn": ["app/server/upload-quota.ts:quotaProblem"],
+          "database": true,
+          "tests": [
+            "An upload that fits: kept.",
+            "One that takes the person past their storage, or past their number of files: refused.",
+            "One that takes the site past its storage: refused.",
+            "A file the site stores for itself: counted against the site only."
+          ]
+        },
+        {
+          "id": "H4",
+          "rule": "An upload the virus scanner finds infected, or could not check, is refused.",
+          "decidedIn": ["app/server/file-scan.ts:scanProblem"],
+          "database": false,
+          "tests": [
+            "A file the scanner passes: kept.",
+            "A file it finds infected: refused.",
+            "A file it could not check: refused.",
+            "No scanner chosen by the hosting: kept."
+          ]
+        },
+        {
+          "id": "H5",
+          "rule": "A course package is taken only when every path in it is safe, it is within the limits and its describing file can be read.",
+          "decidedIn": [
+            "app/config/scorm-package.ts:isSafePackagePath",
+            "app/config/scorm-package.ts:readPackage"
+          ],
+          "database": false,
+          "tests": [
+            "A path holding \"..\", starting with a slash, or holding a backslash: the package is refused.",
+            "A single file over 50 MB: refused.",
+            "The odd files an operating system adds: ignored.",
+            "No describing file: refused, saying so.",
+            "A sound package: its start page and version are read."
+          ]
+        },
+        {
+          "id": "H6",
+          "rule": "An office file that would unpack too large, or lists too many parts, is refused.",
+          "decidedIn": ["app/server/source-text.ts:unzip"],
+          "database": false,
+          "tests": [
+            "An office file with a part that would unpack past the limit: refused.",
+            "One whose parts together pass the limit: refused.",
+            "One listing more parts than allowed: refused.",
+            "An ordinary document: its parts are read."
+          ]
+        },
+        {
+          "id": "H7",
+          "rule": "A link to a package's content works for 24 hours and only for that package; a forged or damaged one is refused.",
+          "decidedIn": [
+            "app/server/content.server.ts:readToken",
+            "app/server/content.server.ts:packageToken"
+          ],
+          "database": false,
+          "tests": [
+            "A link made for a package, used within 24 hours: opens that package.",
+            "The same link after 25 hours: refused.",
+            "A link with its package changed, its signature changed, or something added: refused.",
+            "A link signed under the site's previous secret, while the secret is being changed: still opens."
+          ]
+        },
+        {
+          "id": "H8",
+          "rule": "A download is given a safe name and is always handed over as a file, never shown as a page.",
+          "decidedIn": ["app/server/download-name.ts:downloadName", "app/server/download-name.ts:attachment"],
+          "database": false,
+          "tests": [
+            "A name of \"../../page.html\" for a PDF: given a safe name ending .pdf.",
+            "No name at all: called \"download\" with the right ending.",
+            "A name with the wrong ending for its type: the right ending is added.",
+            "Every download is marked to be saved as a file."
+          ]
+        },
+        {
+          "id": "H9",
+          "rule": "An uploaded or drawn icon is redrawn from its allowed shapes only.",
+          "decidedIn": [
+            "app/config/course-icon.ts:parseArt",
+            "app/config/course-icon.ts:serialiseArt",
+            "app/config/icon-upload.ts:iconArtFromSvg"
+          ],
+          "database": false,
+          "tests": [
+            "A picture made only of allowed shapes: written out again the same.",
+            "A picture holding a script, text, a link or an entity: refused.",
+            "An uploaded picture file with set-up lines or hidden sections: refused.",
+            "An uploaded picture file over 200 KB: refused.",
+            "An ordinary uploaded picture file: only its shapes are taken."
+          ]
+        },
+        {
+          "id": "H10",
+          "rule": "A source file is read into its own words, or refused with the reason: a type that cannot be read, too large, protected, damaged or holding no text.",
+          "decidedIn": ["app/server/source-text.ts:extractSourceText", "app/server/pdf-text.ts:pdfText"],
+          "database": false,
+          "tests": [
+            "A text file: its words.",
+            "A type that cannot be read: refused, saying which.",
+            "A file too large for its type: refused.",
+            "A password-protected PDF: \"protected\". A damaged one: \"damaged\".",
+            "A file with no text in it: refused as holding none."
+          ]
+        },
+        {
+          "id": "H11",
+          "rule": "A stored file's key is accepted only in the shapes the site itself makes.",
+          "decidedIn": [
+            "app/server/storage/types.ts:isValidKey",
+            "app/server/storage/types.ts:assertValidKey"
+          ],
+          "database": false,
+          "tests": [
+            "A key in one of the site's own shapes: accepted.",
+            "A key that climbs out of its folder: refused.",
+            "A key in a folder the site does not use: refused."
+          ]
+        },
+        {
+          "id": "H12",
+          "rule": "A request's body larger than its limit is not read, counting what arrives and not what the sender claims.",
+          "decidedIn": ["app/server/request-body.ts:readWithin", "server/hardening.ts:limitBody"],
+          "database": false,
+          "tests": [
+            "A body that says it is over the limit: not read.",
+            "A body that says nothing of its size and turns out over the limit: stopped as it passes it.",
+            "A body within the limit: read."
+          ]
+        },
+        {
+          "id": "H13",
+          "rule": "What a learner's page sends is taken only in its exact shape.",
+          "decidedIn": ["app/config/request-shapes.ts:answerShape", "app/server/json-input.ts:jsonInput"],
+          "database": false,
+          "tests": [
+            "An answer in its question format's shape: taken.",
+            "An answer with a field the shape does not have: refused.",
+            "A matching answer with more pairs than allowed: refused.",
+            "A body not sent as JSON, or over its size: refused."
+          ]
+        },
+        {
+          "id": "H14",
+          "rule": "A course package is served only from the separate content address, which holds no sign-in and no site pages.",
+          "decidedIn": ["server/app.ts:content", "server/app.ts:isContent"],
+          "database": false,
+          "tests": [
+            "A package's file asked for at the content address with a good link: served.",
+            "A site page asked for at the content address: not found.",
+            "The site's own address: not treated as the content address."
+          ]
+        }
+      ]
+    },
+    {
+      "letter": "I",
+      "area": "Personal data, privacy and keeping records",
+      "rules": [
+        {
+          "id": "I1",
+          "rule": "A name, an email address or another personal value is stored encrypted and read back exactly as given.",
+          "decidedIn": [
+            "app/server/crypto.server.ts:sealPersonal",
+            "app/server/crypto.server.ts:openPersonal",
+            "app/server/db.ts:sealLeaves"
+          ],
+          "database": false,
+          "tests": [
+            "A name stored and read back: the same name.",
+            "The stored form of a name: marked as encrypted, and the name cannot be found in it.",
+            "A number or a yes-or-no value stored and read back: the same value, of the same kind.",
+            "A value that was never encrypted: read back as it is.",
+            "A value encrypted under another secret: not read, and left as stored.",
+            "A record stored piece by piece: its text is encrypted, its numbers and the names it is looked up by are not, and nothing is encrypted twice."
+          ]
+        },
+        {
+          "id": "I2",
+          "rule": "People are found by a keyed hash of each word of their name, their address and its domain, with nothing stored in the clear.",
+          "decidedIn": ["app/server/crypto.server.ts:searchHash", "app/server/person-index.ts:indexTexts"],
+          "database": false,
+          "tests": [
+            "The same word under the same secret: the same hash every time.",
+            "The same word under another secret: a different hash.",
+            "\"Mary O'Brien-Smith\": indexed by each word, and by each part of the joined ones.",
+            "An address: indexed whole and by its domain, in small letters."
+          ]
+        },
+        {
+          "id": "I3",
+          "rule": "While the site's secret is being changed, values written under the previous one are still read.",
+          "decidedIn": ["app/server/crypto.server.ts:readStored", "app/server/crypto.server.ts:reencrypt"],
+          "database": false,
+          "tests": [
+            "A value written under the previous secret, while that secret is remembered: read.",
+            "The same value once the previous secret is forgotten: not read.",
+            "Asked to write it again: a value under the old secret is rewritten; one under the current secret is left; one that cannot be read is reported."
+          ]
+        },
+        {
+          "id": "I4",
+          "rule": "A deleted person's names and addresses are replaced everywhere they appear in text, and their label gives no part of either. Names are matched as whole words, and a name under three letters is not searched for.",
+          "decidedIn": [
+            "app/server/personal-data.server.ts:scrubber",
+            "app/server/personal-data.server.ts:deletedLabel"
+          ],
+          "database": false,
+          "tests": [
+            "\"Sam Jones\" in a sentence, and inside a nested record: replaced by the label in both.",
+            "\"Samantha\", for a person called Sam: left alone.",
+            "A name of two letters: not searched for.",
+            "Their email address in any mix of capitals: replaced.",
+            "The label itself: holds no part of their name or address."
+          ]
+        },
+        {
+          "id": "I5",
+          "rule": "A person's export of their data leaves out the right answers a course's records may carry.",
+          "decidedIn": ["app/server/personal-data.server.ts:withoutAnswerKeys"],
+          "database": false,
+          "tests": [
+            "A course record holding the right answers beside the learner's own: the right answers are gone, at any depth.",
+            "The learner's own answers: still there."
+          ]
+        },
+        {
+          "id": "I6",
+          "rule": "The site's logs never keep an email address, a credential or what followed an address's question mark.",
+          "decidedIn": ["app/server/log.ts:scrub", "app/server/log.ts:safePath"],
+          "database": false,
+          "tests": [
+            "A message holding an email address: the address is hidden.",
+            "An address with a code after its question mark: the code is hidden.",
+            "A message holding a sign-in credential, or a database address with its password: hidden.",
+            "A very long message: cut short.",
+            "A page address kept for a record: its path only, with any email address or long code in the path hidden.",
+            "A message holding none of these: left as it is."
+          ]
+        },
+        {
+          "id": "I7",
+          "rule": "Words searched for are sealed before they go in a page's address, and open only for the sign-in that made them.",
+          "decidedIn": ["app/server/crypto.server.ts:sealSearch", "app/server/crypto.server.ts:openSearch"],
+          "database": false,
+          "tests": [
+            "Words sealed and opened by the same sign-in: the words.",
+            "Opened by another sign-in: nothing.",
+            "A sealed value that has been altered: nothing.",
+            "Words that were never sealed: nothing."
+          ]
+        },
+        {
+          "id": "I8",
+          "rule": "A review note keeps a page's address without any secret or token in it.",
+          "decidedIn": ["app/lib/review-notes.ts:safeAddress", "app/lib/review-notes.ts:looksLikeToken"],
+          "database": false,
+          "tests": [
+            "A part of the address named token, key or secret: its value is hidden.",
+            "A value that looks like a token, or an email address: hidden, in the query or in the path.",
+            "An ordinary id or ordinary words: kept.",
+            "What follows a # in the address: dropped."
+          ]
+        },
+        {
+          "id": "I9",
+          "rule": "What an AI sends is refused when it carries a field the site has no place for, or what reads as the person's conversation; the refusal repeats nothing that was sent, and the record keeps its size, never its content.",
+          "decidedIn": ["app/config/ai-privacy.ts:checkArrival"],
+          "database": false,
+          "tests": [
+            "Work sent in the fields the site has: accepted.",
+            "A field the site has no place for: refused, naming the field and nothing it held.",
+            "Text that reads as the person's conversation: refused.",
+            "The size recorded for what arrived: its length as sent."
+          ]
+        },
+        {
+          "id": "I10",
+          "rule": "Install statistics give sizes as bands, never exact counts, and only plain names.",
+          "decidedIn": ["app/config/statistics.ts:band", "app/config/statistics.ts:isPlainName"],
+          "database": false,
+          "tests": [
+            "0 people: \"0\". 99: \"1-99\". 100: \"100-999\". 1,000: \"1000-9999\". 10,000: \"10000+\".",
+            "A name of letters, digits and . _ + -: plain.",
+            "A name with a space or a slash, or over 60 characters: not plain."
+          ]
+        },
+        {
+          "id": "I11",
+          "rule": "Signing out clears what the session left in the browser tab, keeping display choices only.",
+          "decidedIn": ["app/lib/trail.ts:forgetAll"],
+          "database": false,
+          "tests": [
+            "After signing out: what the visit kept in the tab is gone.",
+            "The choice of light or dark and the text size: kept.",
+            "Anything else kept on the device: removed.",
+            "A browser that will not let storage be read: no error.",
+            "Every Sign out button loads a fresh page, so the page signed out from, with the person's name and email address in the data it was first given, is gone."
+          ]
+        },
+        {
+          "id": "I12",
+          "rule": "An adjustment note is stored encrypted.",
+          "decidedIn": [
+            "app/server/adjustment-notes.server.ts:sealNote",
+            "app/server/adjustment-notes.server.ts:readNote"
+          ],
+          "database": false,
+          "tests": [
+            "A note stored and read back: the same note, and the stored form does not hold its words.",
+            "No note: stored as nothing.",
+            "A note that can no longer be read: shown as one that could not be read."
+          ]
+        },
+        {
+          "id": "I13",
+          "rule": "Deleting a person removes everything that identifies them and keeps their learning records without it.",
+          "decidedIn": [
+            "app/server/personal-data.server.ts:eraseIdentity",
+            "app/server/person.server.ts:deletePerson"
+          ],
+          "smoke": "SM105"
+        },
+        {
+          "id": "I14",
+          "rule": "Each kind of record is deleted once past its keeping time, and nothing is deleted sooner.",
+          "decidedIn": [
+            "app/server/retention.server.ts:clearOut",
+            "app/server/activity.server.ts:pruneActivity"
+          ],
+          "smoke": "SM104"
+        },
+        {
+          "id": "I15",
+          "rule": "A person's export holds everything about them and nothing about anyone else.",
+          "decidedIn": [
+            "app/server/person.server.ts:exportEverything",
+            "app/server/personal-data.server.ts:heldAbout"
+          ],
+          "database": true,
+          "tests": [
+            "A person's export: holds their groups, sign-ins, courses, attempts and emails.",
+            "The administrator who enrolled them, and other candidates named by a check: not named in it.",
+            "It holds no secret, and no right answers.",
+            "Asked for someone who does not exist: nothing."
+          ]
+        },
+        {
+          "id": "I16",
+          "rule": "A person must accept the current terms and confirm the privacy notice before carrying on, and each acceptance is recorded.",
+          "decidedIn": ["app/server/policies.server.ts:outstanding", "app/server/policies.server.ts:accept"],
+          "smoke": "SM2"
+        },
+        {
+          "id": "I17",
+          "rule": "No install statistics are sent before the choices are confirmed, or with the switches off.",
+          "decidedIn": [
+            "app/server/statistics.server.ts:statisticsWaiting",
+            "app/config/statistics.ts:statisticsOffByHosting"
+          ],
+          "database": false,
+          "tests": [
+            "The hosting has switched statistics off: nothing is sent, saying why.",
+            "The site's switch is off: nothing is sent.",
+            "On, but the choices not yet confirmed: nothing is sent.",
+            "On and confirmed: the report goes.",
+            "The hosting's setting of \"off\", \"false\", \"no\" or \"0\": off."
+          ]
+        },
+        {
+          "id": "I18",
+          "rule": "Changing the site's secret writes every stored personal value again under the new one.",
+          "decidedIn": ["app/server/reencrypt.server.ts:reencryptAll"],
+          "database": true,
+          "tests": [
+            "After the secret is changed and everything written again: every stored value reads under the new secret alone.",
+            "A value already under the new secret: left as it is.",
+            "A value that could not be read: reported, not lost silently."
+          ]
+        },
+        {
+          "id": "I19",
+          "rule": "A saved key or secret for another service is stored encrypted, and only its last four characters are ever shown again.",
+          "decidedIn": [
+            "app/server/ai.server.ts:saveKey",
+            "app/server/ai.server.ts:keyHint",
+            "app/integrations/payments/secrets.server.ts:secretHints"
+          ],
+          "database": true,
+          "tests": [
+            "A key saved: what is stored is not the key, and only its last four characters are kept to show.",
+            "A key that is too short, or has a space in it: refused.",
+            "The change history and the audit log: neither holds the key."
+          ]
+        },
+        {
+          "id": "I20",
+          "rule": "A learner is named to a course package by an account on the site, never by their name or email address.",
+          "decidedIn": ["app/server/xapi/launch.server.ts:actorFor"],
+          "database": false,
+          "tests": [
+            "A learner named to a course package: by the site's address and their id on it.",
+            "Their name and email address: not in what the package is given."
+          ]
+        },
+        {
+          "id": "I21",
+          "rule": "A deleted person is also removed from what other systems are sent or hold about them: queued webhook messages, connection references and single sign-on records.",
+          "decidedIn": [
+            "app/integrations/webhooks/index.server.ts:eraseFromMessages",
+            "app/integrations/connections/store.server.ts:erasePerson",
+            "app/integrations/sso/state.server.ts:erasePeople"
+          ],
+          "database": true,
+          "tests": [
+            "A person is deleted with a webhook message about them still to send: it is not sent.",
+            "Messages kept about them: their email address is gone from each.",
+            "Their reference in another system's connection, and their single sign-on record: gone.",
+            "What other systems are then told: that they were deleted, by id only.",
+            "Messages about other people: still sent."
+          ]
+        },
+        {
+          "id": "I22",
+          "rule": "The log of another system's calls keeps the form of an address, never what the request carried.",
+          "decidedIn": ["app/integrations/connections/api.server.ts:loggedPath"],
+          "database": false,
+          "tests": [
+            "A call to check a certificate: logged as the address's form, without the number.",
+            "A call for one person's results: logged without their id.",
+            "What followed the address's question mark: not kept."
+          ]
+        },
+        {
+          "id": "I23",
+          "rule": "Feedback to Kanati carries the page's address on this site without anything after its question mark.",
+          "decidedIn": ["app/server/feedback.server.ts:pagePath"],
+          "database": false,
+          "tests": [
+            "A page address with something after its question mark: only the path is sent.",
+            "An address on another site: not sent.",
+            "An address on this site with nothing after it: sent as it is."
+          ]
+        }
+      ]
+    },
+    {
+      "letter": "J",
+      "area": "Emails and reminders",
+      "rules": [
+        {
+          "id": "J1",
+          "rule": "The sign-in link and a purchase's own emails are always sent, whatever the switches say.",
+          "decidedIn": ["app/config/notifications.ts:alwaysSent"],
+          "database": false,
+          "tests": [
+            "The sign-in link: on the list of emails always sent.",
+            "A purchase's own emails: on it.",
+            "A reminder, a result or a summary: not on it."
+          ]
+        },
+        {
+          "id": "J2",
+          "rule": "An email names the site's sender address only when that address is confirmed.",
+          "decidedIn": ["app/config/email-sender.ts:senderFor", "app/config/email-sender.ts:senderStatus"],
+          "database": false,
+          "tests": [
+            "No sender address set: the site's own address is used.",
+            "A sender address the email service is set up for: used.",
+            "One it is not set up for: the sender's name is used, without the address.",
+            "Something that is not an address: marked as not valid."
+          ]
+        },
+        {
+          "id": "J3",
+          "rule": "An address with no domain, or on a domain set aside for examples and testing, is not sent to.",
+          "decidedIn": ["app/config/undeliverable.ts:undeliverableReason"],
+          "database": false,
+          "tests": [
+            "An address at example.com, or ending .test, .example or .invalid: not sent to, saying why.",
+            "An address with no domain: not sent to.",
+            "An ordinary address: may be sent to."
+          ]
+        },
+        {
+          "id": "J4",
+          "rule": "Sending slows when the email service says too fast and never stops altogether; the time to finish is worked out from the pace and the daily limit.",
+          "decidedIn": ["app/lib/email-pace.ts:nextPerRun", "app/lib/email-pace.ts:finishTime"],
+          "database": false,
+          "tests": [
+            "The service says \"too fast\" after 40 of 100 went: the next run sends at most 20.",
+            "However often it is slowed: never below the least a run may send.",
+            "A slowed run that goes through without complaint: the next sends twice as many, up to the full amount.",
+            "4,000 waiting at 4,000 an hour, within the day's limit: gone in about an hour.",
+            "More waiting than the day's limit allows: the rest go on the following days.",
+            "Nothing waiting: no finish time is given."
+          ]
+        },
+        {
+          "id": "J5",
+          "rule": "Reminders about lessons fall on working days only.",
+          "decidedIn": ["app/config/learner-plan.ts:workingDay", "app/config/learner-plan.ts:nextWorkingDay"],
+          "database": false,
+          "tests": [
+            "A Saturday or a Sunday: not a working day.",
+            "A Monday: a working day.",
+            "The working day on or after a Saturday: the Monday. On or after a Wednesday: that Wednesday."
+          ]
+        },
+        {
+          "id": "J6",
+          "rule": "An automatic email goes only when its switch is on and the person has not turned it off where they may, and never to a deactivated person.",
+          "decidedIn": [
+            "app/server/reviews.server.ts:queueReviewEmail",
+            "app/server/notifications.server.ts:preferencesFor"
+          ],
+          "database": true,
+          "tests": [
+            "An email whose switch is off: not queued.",
+            "An email the person has turned off, where they may: not sent, and logged as turned off by them.",
+            "A deactivated person: not sent to.",
+            "Switch on, person active and not opted out: queued."
+          ]
+        },
+        {
+          "id": "J7",
+          "rule": "An email in the queue is sent once, even when two runs overlap.",
+          "decidedIn": ["app/server/email-queue.server.ts:processEmailQueue"],
+          "database": true,
+          "tests": [
+            "Two runs of the queue at the same moment, with ten emails due: ten are sent, none twice.",
+            "One run alone, with ten due: ten are sent."
+          ]
+        },
+        {
+          "id": "J8",
+          "rule": "Past the day's limit, or while the service's quota is used, emails wait; none is dropped. Sign-in links are never counted or held back.",
+          "decidedIn": [
+            "app/server/email-queue.server.ts:processEmailQueue",
+            "app/server/email-pace.server.ts:pausedNow"
+          ],
+          "database": true,
+          "tests": [
+            "A day's limit of 50 with 60 due: 50 go and 10 wait.",
+            "The next day: the 10 go.",
+            "While the service's quota is used: none go, and none is lost.",
+            "A sign-in link asked for with the limit reached: sent at once."
+          ]
+        },
+        {
+          "id": "J9",
+          "rule": "Nobody is reminded about the same course twice within a day.",
+          "decidedIn": ["app/server/reminders.server.ts:remindedRecently"],
+          "database": true,
+          "tests": [
+            "Someone reminded about a course 2 hours ago: left out of the next reminder.",
+            "Someone reminded 25 hours ago: reminded.",
+            "A reminder sent by hand and one sent automatically: each counts."
+          ]
+        },
+        {
+          "id": "J10",
+          "rule": "Due-soon, overdue and summary emails go to the right people on the right day and hour, on the UK clock.",
+          "decidedIn": [
+            "app/server/notifications.server.ts:scheduleNotifications",
+            "app/server/notifications.server.ts:ukTime"
+          ],
+          "database": true,
+          "tests": [
+            "A course due within the days the site sets: its due-soon email is queued, once.",
+            "A course overdue: its overdue email is queued, and again only as often as the site sets.",
+            "The weekly summary: queued on its day and hour by the UK clock, in winter and in summer.",
+            "A deactivated person: nothing is queued for them.",
+            "A course not yet near its due date: nothing is queued for it."
+          ]
+        },
+        {
+          "id": "J11",
+          "rule": "An email is filled with the details of the person it goes to.",
+          "decidedIn": ["app/server/email-queue.server.ts:renderQueued"],
+          "database": true,
+          "tests": [
+            "The same email queued for two people: each is filled with their own name and their own course."
+          ]
+        },
+        {
+          "id": "J12",
+          "rule": "A visitor demo sends no email at all.",
+          "decidedIn": ["app/server/email-queue.server.ts:processEmailQueue"],
+          "database": true,
+          "tests": [
+            "The queue run on a visitor demo with emails waiting: none is sent.",
+            "The same queue on an ordinary site: the emails are sent."
+          ]
+        },
+        {
+          "id": "J13",
+          "rule": "A security notice is sent even with every automatic email switched off.",
+          "decidedIn": ["app/server/email-queue.server.ts:queueSecurityNotice"],
+          "database": true,
+          "tests": [
+            "Every automatic email switched off: a security notice is still queued.",
+            "Its wording: the fixed wording, whatever the site's templates say."
+          ]
+        },
+        {
+          "id": "J14",
+          "rule": "What is filled into an email is escaped, so a name or a title cannot change the message.",
+          "decidedIn": [
+            "app/server/email/templates.ts:templatedEmail",
+            "app/server/email/templates.ts:fillPlaceholders"
+          ],
+          "database": false,
+          "tests": [
+            "A name of \"<b>Sam</b>\" filled into an email: shown as typed, not as bold.",
+            "A course title holding a web address: does not become the email's button.",
+            "A placeholder the email does not have: left as typed.",
+            "An ordinary name: filled in as it is."
+          ]
+        },
+        {
+          "id": "J15",
+          "rule": "The development and test email senders refuse to run on a live site.",
+          "decidedIn": [
+            "app/server/email/log.ts:createLogEmailSender",
+            "server/outbox.ts:createOutboxEmailSender"
+          ],
+          "database": false,
+          "tests": [
+            "The development sender started on a live site: refuses to start.",
+            "The test sender started on a live site: refuses to start.",
+            "Either started in development: starts."
+          ]
+        },
+        {
+          "id": "J16",
+          "rule": "The email service's \"too fast\" and \"quota used\" answers are told apart from any other refusal.",
+          "decidedIn": ["app/server/email/limits.ts:providerLimit", "app/server/email/limits.ts:smtpLimit"],
+          "database": false,
+          "tests": [
+            "The service's own code for its daily quota: read as \"quota used\".",
+            "Its code for sending too fast: read as \"too fast\".",
+            "A mail server's reply of 421 or 454, or the words \"rate limit\": \"too fast\".",
+            "A mail server's reply that the mailbox does not exist: neither."
+          ]
+        },
+        {
+          "id": "J17",
+          "rule": "If the email service refuses the sender set in branding, the email goes again from the site's own address.",
+          "decidedIn": ["app/server/email/send.ts:sendFromSite"],
+          "database": false,
+          "tests": [
+            "The service refuses the sender set in branding: the email goes again from the site's own address.",
+            "The service accepts it: sent once.",
+            "The service refuses for another reason: not sent again this way."
+          ]
+        },
+        {
+          "id": "J18",
+          "rule": "The sign-in email's wording must keep its link, and a sign-in email is logged without it.",
+          "decidedIn": [
+            "app/server/email/templates.ts:signInEmail",
+            "app/server/email-queue.server.ts:logSignIn"
+          ],
+          "database": true,
+          "tests": [
+            "Sign-in wording saved without its link: refused.",
+            "A sign-in email in the log: its link is not there.",
+            "Sign-in wording that keeps its link: saved."
+          ]
+        },
+        {
+          "id": "J19",
+          "rule": "A test email goes only to the administrator who sent it.",
+          "decidedIn": ["app/server/notifications.server.ts:sendTests"],
+          "database": true,
+          "tests": [
+            "A test sent by an administrator: queued to that administrator only, filled with sample details."
+          ]
+        },
+        {
+          "id": "J20",
+          "rule": "A lesson reminder goes only to learners who chose a time, on a working day from that hour, once a day, and not once they have opened the course that day.",
+          "decidedIn": ["app/server/learner-plan.server.ts:lessonReminders"],
+          "database": true,
+          "tests": [
+            "A learner who chose 7am, at 7:05 on a working day: reminded.",
+            "The same learner on a Saturday, or at 6:30: not reminded.",
+            "Already reminded today, or already in the course today: not reminded.",
+            "A learner who chose no time, or has finished: not reminded."
+          ]
+        },
+        {
+          "id": "J21",
+          "rule": "On a demonstration site no automatic email goes out, nor one a demo administrator starts.",
+          "decidedIn": ["app/server/email-queue.server.ts:processEmailQueue"],
+          "database": true,
+          "tests": [
+            "An automatic email on a demonstration site: not sent.",
+            "An email a demo administrator starts: not sent.",
+            "An email another member of staff starts: sent."
+          ]
+        }
+      ]
+    },
+    {
+      "letter": "K",
+      "area": "Settings, safety of the site and its history",
+      "rules": [
+        {
+          "id": "K1",
+          "rule": "Every setting is checked against the one model before it is kept, and stored sign-in times above the limits are brought within them.",
+          "decidedIn": ["app/config/model.ts:settingsSchema", "app/config/model.ts:upgradeStored"],
+          "database": false,
+          "tests": [
+            "A section with every value in its right form: accepted.",
+            "A site name left empty, or a support address that is not one: refused, saying which.",
+            "A value of the wrong kind: refused."
+          ]
+        },
+        {
+          "id": "K2",
+          "rule": "A preview of a change lists exactly the values that would differ.",
+          "decidedIn": ["app/config/model.ts:diffSection", "app/config/claude-settings.ts:fullChanges"],
+          "database": false,
+          "tests": [
+            "One value changed: that value alone is listed, with what it was and what it would be.",
+            "Nothing changed: nothing is listed.",
+            "A value inside a group changed: listed on its own row. A list changed: shown whole, before and after."
+          ]
+        },
+        {
+          "id": "K3",
+          "rule": "A number typed into a setting is kept only within its rule.",
+          "decidedIn": ["app/config/number-field.ts:readNumber", "app/config/number-field.ts:numberProblem"],
+          "database": false,
+          "tests": [
+            "\"5\" in a box for 1 to 10: kept.",
+            "\"0\", \"11\" or \"2.5\" in the same box: refused, saying the rule and what the setting stays at.",
+            "A box that takes halves: \"2.5\" is kept.",
+            "An empty box that may be empty: kept as empty. One that may not: refused."
+          ]
+        },
+        {
+          "id": "K4",
+          "rule": "A site refuses to go live without an https address, with a secret that is short, an example or plainly not random, or with an unencrypted database connection.",
+          "decidedIn": [
+            "app/server/readiness.ts:readinessProblems",
+            "app/server/readiness.ts:unsafeSecret",
+            "app/server/readiness.ts:databaseEncryptionProblem"
+          ],
+          "database": false,
+          "tests": [
+            "A live site at an http address: stopped, saying so.",
+            "A secret under 32 characters: stopped.",
+            "A known example secret, or one made of a few repeated characters: stopped.",
+            "A database on another machine without an encrypted connection: stopped. One on this computer: allowed.",
+            "Everything in order: nothing is listed."
+          ]
+        },
+        {
+          "id": "K5",
+          "rule": "Every answer carries the security headers, and a page's scripts run only with that page's one-off code.",
+          "decidedIn": [
+            "app/server/security.ts:securityHeaders",
+            "app/server/response-defaults.ts:defaultsFor"
+          ],
+          "database": false,
+          "tests": [
+            "Every answer: tells the browser not to guess file types, not to be framed by other sites, and how much to say of where it came from.",
+            "A live site: also tells the browser to use https only.",
+            "A page's script rule: names that page's one-off code and no other inline script.",
+            "A course preview shown inside the site's own page: may be framed by the site, and by nothing else.",
+            "An answer with no caching rule: marked not to be stored. An answer for programs: marked as a download."
+          ]
+        },
+        {
+          "id": "K6",
+          "rule": "A request to any address but the site's own is sent on to the site's own.",
+          "decidedIn": ["app/server/canonical.ts:canonicalRedirect"],
+          "database": false,
+          "tests": [
+            "A request at an earlier address of the site: sent on, for good, to the same page at the site's own.",
+            "A request at the site's own address: left alone.",
+            "A path written to look like another site: still lands on the site's own address."
+          ]
+        },
+        {
+          "id": "K7",
+          "rule": "A key's end date must not have passed and must be at most two years ahead; the key stops at the end of that day, UK time, so one that ends today works until tonight.",
+          "decidedIn": ["app/lib/key-dates.ts:keyEndProblem", "app/lib/key-dates.ts:endOfDayInLondon"],
+          "database": false,
+          "tests": [
+            "Today as the end date: accepted, and the key works until the end of today. Yesterday: refused.",
+            "A date more than two years ahead: refused.",
+            "Something that is not a date: refused.",
+            "A key ending on 30 June: stops at the last second of 30 June in London. One ending on 31 December: the last second of that day there.",
+            "A date two years less a day ahead: accepted."
+          ]
+        },
+        {
+          "id": "K8",
+          "rule": "An address typed in for the site to send to must be https, carry no name or password, and not point inside the site's own network.",
+          "decidedIn": ["app/server/outgoing.ts:typedAddressProblem"],
+          "database": false,
+          "tests": [
+            "An http address: refused.",
+            "An address carrying a name and password: refused.",
+            "An address on this computer, or in a private network: refused.",
+            "A public https address: accepted.",
+            "Something that is not an address: refused."
+          ]
+        },
+        {
+          "id": "K9",
+          "rule": "A form sent back faster than a person could write it, or without the page's own stamp, is refused.",
+          "decidedIn": ["app/server/form-timing.ts:formTiming"],
+          "database": false,
+          "tests": [
+            "A form with no stamp, or a made-up one: refused.",
+            "A form whose stamp is too old, or from the future: refused.",
+            "A form sent back sooner than its least time: refused as too quick.",
+            "A form sent back after its least time: accepted."
+          ]
+        },
+        {
+          "id": "K10",
+          "rule": "A contrast ratio is worked out by the accessibility standard's own sum, and shown rounded down.",
+          "decidedIn": ["app/config/contrast.ts:contrastRatio", "app/config/skins.ts:shownRatio"],
+          "database": false,
+          "tests": [
+            "Black on white: 21 to 1. A colour on itself: 1 to 1.",
+            "A ratio of 4.49: shown as 4.4, never 4.5."
+          ]
+        },
+        {
+          "id": "K11",
+          "rule": "A main colour, a skin or a course's colour scheme whose words cannot be read is refused or flagged.",
+          "decidedIn": [
+            "app/config/accent.ts:textOn",
+            "app/config/skins.ts:readabilityProblem",
+            "app/config/course-look.ts:schemeProblem"
+          ],
+          "database": false,
+          "tests": [
+            "A dark main colour: white words, readable.",
+            "A pale main colour: near-black words, readable.",
+            "A main colour on which neither reaches 4.5 to 1: marked as unusable.",
+            "A skin that fails a readability check: refused, naming the check and its ratio.",
+            "A course scheme whose main colour cannot carry button words, or whose colours are not written as colours: refused."
+          ]
+        },
+        {
+          "id": "K12",
+          "rule": "A change to the database counts as safe to roll back only when it adds and takes nothing away.",
+          "decidedIn": ["app/server/migration-safety.ts:isAdditive"],
+          "database": false,
+          "tests": [
+            "A change that adds a table or a column: counts as only adding.",
+            "A change that removes or renames a column: does not.",
+            "A change that says of itself it is not only adding: does not.",
+            "A removal written only inside a comment: ignored."
+          ]
+        },
+        {
+          "id": "K13",
+          "rule": "Every change to settings goes by one route, is recorded with who made it, and can be undone; a stored value that no longer fits is read as its default, and a change prepared against an older state is refused as out of date.",
+          "decidedIn": ["app/config/store.server.ts:applyChange", "app/config/store.server.ts:undoChange"],
+          "database": true,
+          "tests": [
+            "A change saved: in the history with who made it and the values before and after, and in the audit log.",
+            "That change undone: the earlier values are back, as a new entry.",
+            "A change that does not fit the model: refused, and nothing is saved.",
+            "A stored value that no longer fits: read as the default.",
+            "A change prepared before someone else's change to the same section: refused as out of date.",
+            "An undo of a change that has been changed again since: refused."
+          ]
+        },
+        {
+          "id": "K14",
+          "rule": "A security alert is raised once when its count reaches the number set, in an hour, to the people named. With nobody named who can still see the audit log, every administrator is told.",
+          "decidedIn": [
+            "app/server/security-alerts.server.ts:countTowardsAlert",
+            "app/server/security-alerts.server.ts:alertRecipients"
+          ],
+          "database": true,
+          "tests": [
+            "A threshold of 20: the 19th event raises nothing; the 20th raises the alert; the 21st raises nothing more.",
+            "An hour later: the count starts again.",
+            "A threshold of nought: never raised.",
+            "People named who can see the audit log: they are told. Nobody named who still can: every administrator is told."
+          ]
+        },
+        {
+          "id": "K15",
+          "rule": "The visitor's address is taken from the trusted source only, never from what the visitor sends; one that cannot be told still counts against the limits.",
+          "decidedIn": [
+            "server/hardening.ts:trustedClientAddress",
+            "app/server/rate-limit.server.ts:clientAddress"
+          ],
+          "database": false,
+          "tests": [
+            "No proxy trusted: the connection's own address is used, whatever address the visitor claims.",
+            "A proxy trusted: the address it reports is used.",
+            "A proxy trusted but reporting nothing: the address cannot be told, and the request is counted with the others like it.",
+            "An address that is not in an address's form: treated as unknown."
+          ]
+        },
+        {
+          "id": "K16",
+          "rule": "A request that reached a live site over plain http is sent on to https.",
+          "decidedIn": ["server/hardening.ts:httpsTarget"],
+          "database": false,
+          "tests": [
+            "A trusted proxy says the request came over plain http to a live site: sent on to the same page over https.",
+            "It says https: left alone.",
+            "No proxy trusted: left alone."
+          ]
+        },
+        {
+          "id": "K17",
+          "rule": "An error nothing else dealt with is answered with a plain page, never its details.",
+          "decidedIn": ["server/logging.ts:lastResortHandler"],
+          "database": false,
+          "tests": [
+            "An error nothing else dealt with: answered with a plain page that gives no detail of it.",
+            "The record of it: holds the page's path, never what followed its question mark."
+          ]
+        },
+        {
+          "id": "K18",
+          "rule": "The health address shows a mark made from the version, never the version itself.",
+          "decidedIn": ["app/server/app-version.ts:releaseMark"],
+          "database": false,
+          "tests": [
+            "The same version and key: the same mark every time.",
+            "The same version under another key: a different mark.",
+            "The mark itself: does not hold the version."
+          ]
+        },
+        {
+          "id": "K19",
+          "rule": "The key that signs Claude connections is given an end date, so none is used for ever.",
+          "decidedIn": ["app/server/signing-keys.server.ts:dateSigningKeys"],
+          "database": true,
+          "tests": ["A signing key with no end date: given one.", "A key that already has one: left alone."]
+        },
+        {
+          "id": "K20",
+          "rule": "Each nightly reset of a demonstration site puts its courses, groups and learners back to the example set and leaves staff accounts and settings alone.",
+          "decidedIn": ["app/server/demo/reset.server.ts:resetDemoSite"],
+          "database": true,
+          "tests": [
+            "After the nightly reset: the example courses, groups and learners are as they began.",
+            "Staff accounts and settings: as they were before it.",
+            "An ordinary site: nothing is reset.",
+            "The reset: recorded in the audit log."
+          ]
+        }
+      ]
+    },
+    {
+      "letter": "L",
+      "area": "Add-ons, skins and updates",
+      "rules": [
+        {
+          "id": "L1",
+          "rule": "An add-on's or skin's description file is taken only when it passes every check.",
+          "decidedIn": ["app/config/addons.ts:checkDescription", "app/config/skins.ts:checkSkinFile"],
+          "database": false,
+          "tests": [
+            "A sound description file: accepted.",
+            "An add-on that adds an email without asking for the access to send: refused, naming the field.",
+            "A skin file that is not readable, or that describes an add-on: refused.",
+            "A skin file holding something the format does not know: refused."
+          ]
+        },
+        {
+          "id": "L2",
+          "rule": "The list of published add-ons, and the list of releases, are trusted only with the maker's signature.",
+          "decidedIn": [
+            "app/server/addon-list.ts:verifyAddonList",
+            "app/server/release-list.ts:verifyReleaseList"
+          ],
+          "database": false,
+          "tests": [
+            "A list signed with the maker's key: used.",
+            "The same list with one character changed: not used.",
+            "A list signed with another key, or in the wrong shape: not used.",
+            "The same three for the list of releases."
+          ]
+        },
+        {
+          "id": "L3",
+          "rule": "A downloaded add-on is used only when its size, fingerprint and seal match its entry in the list.",
+          "decidedIn": ["app/server/addon-list.ts:openPackage"],
+          "database": false,
+          "tests": [
+            "A package whose size, fingerprint and seal match its entry: opened.",
+            "One a single byte different: refused.",
+            "One sealed with another key: refused.",
+            "One that names a different add-on or version from its entry: refused."
+          ]
+        },
+        {
+          "id": "L4",
+          "rule": "An add-on is offered only on the versions it says it works with, and not once a release's re-test has flagged it.",
+          "decidedIn": ["app/server/addon-list.ts:entryProblem", "app/config/versions.ts:satisfies"],
+          "database": false,
+          "tests": [
+            "An add-on for versions from 0.6.0 up to 0.8.0, on a site running 0.7.1: offered.",
+            "The same on a site running 0.8.0: not offered, saying what it works with.",
+            "An add-on flagged at 0.7.0, on a site running 0.7.1: not offered, with the reason. On 0.6.5: offered.",
+            "A range written wrongly: never met."
+          ]
+        },
+        {
+          "id": "L5",
+          "rule": "Versions are put in order by their numbers, a pre-release before its release, and a site is told of newer ones only.",
+          "decidedIn": [
+            "app/server/release-list.ts:compareVersions",
+            "app/server/updates.server.ts:newerThan"
+          ],
+          "database": false,
+          "tests": [
+            "1.0.0-beta comes before 1.0.0; beta.2 before beta.10; 1.2.0 before 1.10.0.",
+            "A site running 1.0.0-beta.6: told of 1.0.0, and not of beta.5.",
+            "Any newer version marked urgent: the site is told it is urgent.",
+            "A development build of 0.5.1: counts as 0.5.1."
+          ]
+        },
+        {
+          "id": "L6",
+          "rule": "An add-on is handed only the stored settings that still fit; the rest take their defaults.",
+          "decidedIn": ["app/config/addons.ts:settingValues"],
+          "database": false,
+          "tests": [
+            "A stored setting that fits: handed to the add-on.",
+            "One that no longer fits, or is missing: the add-on gets its default."
+          ]
+        },
+        {
+          "id": "L7",
+          "rule": "An add-on is switched on only when it is built in, works with the site's version and its access has been confirmed.",
+          "decidedIn": ["app/server/addons/admin.server.ts:switchAddon"],
+          "database": true,
+          "tests": [
+            "An add-on that is not built into the site: cannot be switched on.",
+            "One that does not work with the site's version: cannot.",
+            "One whose access has not been confirmed: cannot.",
+            "One that meets all three: switched on, and in the change history.",
+            "Switching one off: always allowed."
+          ]
+        },
+        {
+          "id": "L8",
+          "rule": "An add-on may contact only the address it declared: https, the same host, at or under its path.",
+          "decidedIn": ["app/server/addons/site.server.ts:mayContact"],
+          "database": false,
+          "tests": [
+            "An address under the one declared: allowed.",
+            "Another host, plain http, or a path beside the declared one: refused.",
+            "An address carrying a name and password, or not an address at all: refused.",
+            "An address that only begins like the declared one (/v1evil for /v1): refused."
+          ]
+        },
+        {
+          "id": "L9",
+          "rule": "An add-on reads a course's words, never a test's questions or answers.",
+          "decidedIn": ["app/server/addons/site.server.ts:courseContent"],
+          "database": false,
+          "tests": [
+            "A page of a course: its words are given.",
+            "An exam or a knowledge check: its title only, with no questions.",
+            "A quick question inside a page: given without which answer is right.",
+            "Another add-on's block: given without its data."
+          ]
+        },
+        {
+          "id": "L10",
+          "rule": "A published skin is added only when it is on the list, not withdrawn, works with this version and carries the maker's seal.",
+          "decidedIn": ["app/server/addons/published.server.ts:addPublishedSkin"],
+          "database": true,
+          "tests": [
+            "A skin on the list, sealed and right for this version: added, through the settings and their history.",
+            "One that has been withdrawn, or is not on the list: refused.",
+            "One for another version, or changed since it was sealed: refused.",
+            "An add-on with code, offered here: refused."
+          ]
+        },
+        {
+          "id": "L11",
+          "rule": "One add-on failing, or taking too long, never stops another, or the site.",
+          "decidedIn": [
+            "app/server/addons/run.server.ts:runPart",
+            "app/server/addons/run.server.ts:runEvent"
+          ],
+          "database": true,
+          "tests": [
+            "A part of an add-on that fails: the page still opens, with plain words in its place.",
+            "A part that takes too long: stopped, and the page still opens.",
+            "Two add-ons told of the same event, the first failing: the second is still told."
+          ]
+        },
+        {
+          "id": "L12",
+          "rule": "An add-on can use only the access it asked for and an administrator confirmed.",
+          "decidedIn": ["app/server/addons/site.server.ts:addonSite"],
+          "database": true,
+          "tests": [
+            "An add-on using the access it asked for: works.",
+            "The same add-on using access it did not ask for: refused, and recorded.",
+            "One add-on reaching for another's stored records: gets nothing."
+          ]
+        }
+      ]
+    },
+    {
+      "letter": "M",
+      "area": "Integrations, where they are switched on",
+      "rules": [
+        {
+          "id": "M1",
+          "rule": "A price as typed becomes the right amount in pence, within the least and most a course can cost. Three figures after the point are refused, never rounded.",
+          "decidedIn": [
+            "app/integrations/payments/config.ts:parseAmount",
+            "app/integrations/payments/config.ts:priceProblem",
+            "app/integrations/payments/config.ts:formatMoney"
+          ],
+          "database": false,
+          "tests": [
+            "\"45\": 4500 pence. \"45.5\": 4550. \"£1,200\": 120000.",
+            "\"45.505\": refused, not rounded.",
+            "A price below nothing, or words: refused, saying why.",
+            "A price under the least the payment provider takes, or over 100,000: refused.",
+            "4500 pence shown: \"£45\". 4550: \"£45.50\".",
+            "A price of exactly 100,000: accepted."
+          ]
+        },
+        {
+          "id": "M2",
+          "rule": "A purchase counts as paid only when the payment provider's session matches its reference, course, amount, currency and live or test mode, and each word from the provider puts it in the right state.",
+          "decidedIn": [
+            "app/integrations/payments/purchases.server.ts:matches",
+            "app/integrations/payments/purchases.server.ts:stateFrom"
+          ],
+          "database": false,
+          "tests": [
+            "A session matching the purchase in every way: counts.",
+            "One that differs in amount, in currency or in course: does not.",
+            "A test session against a live purchase: does not.",
+            "The provider says paid: paid. Complete but unpaid: waiting. Refunded in full: refunded. In part: part-refunded.",
+            "A dispute opened: disputed. Lost: dispute lost. A session that ran out before paying: not completed."
+          ]
+        },
+        {
+          "id": "M3",
+          "rule": "An outgoing webhook is signed so its receiver can check it, and a signature that is wrong, or more than five minutes old, fails the check.",
+          "decidedIn": [
+            "app/integrations/webhooks/signing.ts:signatureHeader",
+            "app/integrations/webhooks/signing.ts:verifySignature"
+          ],
+          "database": false,
+          "tests": [
+            "A message checked with its own secret: passes.",
+            "The same message with its body changed: fails.",
+            "A message 6 minutes old: fails. One 4 minutes old: passes.",
+            "A message signed with two secrets: passes with either.",
+            "Checked with another secret: fails."
+          ]
+        },
+        {
+          "id": "M4",
+          "rule": "A webhook that fails is tried again after growing waits, then stops.",
+          "decidedIn": ["app/integrations/webhooks/deliver.server.ts:nextWait"],
+          "database": false,
+          "tests": [
+            "After a first failed try: another is due, after a short wait.",
+            "Each wait is longer than the one before, with a little added at random.",
+            "After the last try: no more are made."
+          ]
+        },
+        {
+          "id": "M5",
+          "rule": "A connection's token is taken only with a good signature, within its time, and ends when its key is replaced.",
+          "decidedIn": [
+            "app/integrations/connections/tokens.server.ts:readToken",
+            "app/integrations/connections/tokens.server.ts:keyFingerprint"
+          ],
+          "database": false,
+          "tests": [
+            "A token read within its time: gives what it was issued for.",
+            "The same token after its time: expired.",
+            "A token with one character changed: not valid.",
+            "A token carries a mark of the key it came from; another key gives another mark.",
+            "A token signed under the previous secret, while the secret is being changed: still valid."
+          ]
+        },
+        {
+          "id": "M6",
+          "rule": "A single sign-on connection cannot be switched on with every certificate run out, or untied without a fresh confirmation.",
+          "decidedIn": [
+            "app/integrations/sso/checks.server.ts:samlSwitchOnProblem",
+            "app/integrations/sso/checks.server.ts:needsConfirmation"
+          ],
+          "database": false,
+          "tests": [
+            "A SAML connection whose every certificate has run out: cannot be switched on.",
+            "One with a certificate still in date: can.",
+            "One not tied to email domains, without its tick: cannot.",
+            "An untied connection newly switched on, or with its login service changed: needs a fresh confirmation.",
+            "A connection tied to domains: needs none."
+          ]
+        },
+        {
+          "id": "M7",
+          "rule": "A full refund or a lost dispute ends the buyer's access and keeps their record.",
+          "decidedIn": ["app/server/learning.server.ts:endPurchasedAccess"],
+          "database": true,
+          "tests": [
+            "A payment refunded in full: the buyer is off the course, and their record is kept.",
+            "A dispute lost: the same.",
+            "A refund for someone no longer on the course: nothing changes."
+          ]
+        },
+        {
+          "id": "M8",
+          "rule": "A buyer is enrolled once, however many times the provider's message arrives.",
+          "decidedIn": [
+            "app/integrations/payments/purchases.server.ts:refreshPurchase",
+            "app/server/learning.server.ts:enrolFromPurchase"
+          ],
+          "database": true,
+          "tests": [
+            "The provider's \"paid\" message arriving twice: one enrolment.",
+            "The message and the buyer's return to the site at the same moment: one enrolment."
+          ]
+        },
+        {
+          "id": "M9",
+          "rule": "Another system's access token works for 15 minutes, and its key is shown once and kept only as a hash.",
+          "decidedIn": [
+            "app/integrations/connections/model.ts:ACCESS_TOKEN_SECONDS",
+            "app/integrations/connections/store.server.ts:makeKey"
+          ],
+          "database": false,
+          "tests": [
+            "A token's life: 15 minutes.",
+            "A new key: begins with the key's known start, and the hash kept for it is not the key.",
+            "Two new keys: different."
+          ]
+        },
+        {
+          "id": "M10",
+          "rule": "Each call by another system does only what its connection's permissions and courses allow, and sees only what that connection may.",
+          "decidedIn": [
+            "app/integrations/connections/api.server.ts:handleApi",
+            "app/integrations/connections/results.server.ts:personVisible"
+          ],
+          "database": true,
+          "tests": [
+            "A connection allowed only to enrol asks for results: refused.",
+            "It enrols someone on a course outside its list: refused.",
+            "It asks for results on a course outside its list: an empty page.",
+            "It asks about a person it may not see: not found, as for someone who does not exist.",
+            "It reads enrolments: its own only, never another connection's.",
+            "It enrols someone on a course in its list: enrolled."
+          ]
+        },
+        {
+          "id": "M11",
+          "rule": "A request repeated with the same Idempotency-Key is not done twice.",
+          "decidedIn": [
+            "app/integrations/connections/model.ts:isIdempotencyKey",
+            "app/integrations/connections/api.server.ts:handleApi"
+          ],
+          "database": true,
+          "tests": [
+            "The same request sent twice under one Idempotency-Key: the first answer comes back, and one enrolment is made.",
+            "A key of 300 characters: not taken as one."
+          ]
+        },
+        {
+          "id": "M12",
+          "rule": "A results cursor from another query, address or connection is refused.",
+          "decidedIn": [
+            "app/integrations/connections/results.ts:decodeCursor",
+            "app/integrations/connections/results.ts:queryFingerprint"
+          ],
+          "database": false,
+          "tests": [
+            "A cursor used with the query it came from: accepted.",
+            "The same cursor with a different filter, or from another connection: refused.",
+            "Something that is not a cursor: refused."
+          ]
+        },
+        {
+          "id": "M13",
+          "rule": "Replacing or revoking a connection's key stops the old one at once.",
+          "decidedIn": [
+            "app/integrations/connections/store.server.ts:replaceKey",
+            "app/integrations/connections/store.server.ts:revokeConnection"
+          ],
+          "database": true,
+          "tests": [
+            "A key replaced: the old one is refused at once and the new one works.",
+            "A connection revoked: its key is refused, for good.",
+            "A new key asked for on a revoked connection: refused."
+          ]
+        },
+        {
+          "id": "M14",
+          "rule": "A message from the payment provider is trusted only with a good signature no more than five minutes old.",
+          "decidedIn": ["app/integrations/payments/stripe.server.ts:verifySignature"],
+          "database": false,
+          "tests": [
+            "A message with a good signature made now: trusted.",
+            "The same message with its body changed: refused.",
+            "A message 6 minutes old: refused.",
+            "A message with no signature: refused."
+          ]
+        },
+        {
+          "id": "M15",
+          "rule": "Selling can be switched on only once both the provider's key and its webhook secret are saved, and the key must be a restricted one.",
+          "decidedIn": [
+            "app/integrations/payments/checks.server.ts:sellingProblem",
+            "app/integrations/payments/stripe.server.ts:checkKey"
+          ],
+          "database": true,
+          "tests": [
+            "Selling switched on with no key saved, or with a key and no webhook secret: refused.",
+            "With both saved: switched on.",
+            "A key that could move money: refused. A restricted one: accepted. Anything else: not a key."
+          ]
+        },
+        {
+          "id": "M16",
+          "rule": "A course with a price cannot be started without paying, even while selling is switched off.",
+          "decidedIn": ["app/integrations/payments/points.server.ts:paymentNeeded"],
+          "database": true,
+          "tests": [
+            "A course with a price, selling on: enrolling oneself needs a payment.",
+            "The same course with selling off: still needs one, so it cannot be started free.",
+            "A course with no price: needs none."
+          ]
+        },
+        {
+          "id": "M17",
+          "rule": "People who arrive by single sign-on are never given an administrator's user type, or one that changes settings or manages people.",
+          "decidedIn": ["app/integrations/sso/checks.server.ts:newTypeProblem"],
+          "database": false,
+          "tests": [
+            "The Administrator type chosen for new people: refused.",
+            "One of the organisation's own types that changes settings or manages people: refused.",
+            "The Learner type: accepted.",
+            "A type that does not exist: refused."
+          ]
+        },
+        {
+          "id": "M18",
+          "rule": "Single sign-on is offered for an email address only where its domain has been proved by its DNS record. A proved domain whose record has gone on two checks in a row loses its proof, and its connection is switched off.",
+          "decidedIn": [
+            "app/integrations/sso/points.server.ts:connectionForEmail",
+            "app/integrations/sso/domains.server.ts:lookUp",
+            "app/integrations/sso/domains.server.ts:checkDomain"
+          ],
+          "database": true,
+          "tests": [
+            "An address in a proved domain: its connection is offered.",
+            "An address in a domain not yet proved, or in another domain: none is offered.",
+            "A proved domain whose record is missing on one check: still proved. On two in a row: no longer proved, and its connection is switched off.",
+            "A check that could not be made: nothing changes."
+          ]
+        },
+        {
+          "id": "M19",
+          "rule": "A webhook is never sent to an address that is not on the public internet, or that resolves to one that is not.",
+          "decidedIn": [
+            "app/integrations/webhooks/addresses.ts:hostProblem",
+            "app/integrations/webhooks/addresses.ts:addressProblem",
+            "app/integrations/webhooks/send.ts:checkDestination"
+          ],
+          "database": false,
+          "tests": [
+            "An address in a private range, on this computer, or a cloud service's own internal address: refused.",
+            "A name that means something only inside a network, or with no dot: refused.",
+            "A public name that leads to a private address: refused.",
+            "A public address: allowed."
+          ]
+        },
+        {
+          "id": "M20",
+          "rule": "A webhook can be switched on only with a signing secret; a replaced secret still signs for 24 hours; a webhook that has failed for three days switches itself off.",
+          "decidedIn": [
+            "app/integrations/webhooks/checks.server.ts:webhooksProblem",
+            "app/integrations/webhooks/secrets.server.ts:signingSecrets",
+            "app/integrations/webhooks/deliver.server.ts:switchOffLongFailing"
+          ],
+          "database": true,
+          "tests": [
+            "A webhook switched on with no signing secret: refused. With one: on.",
+            "A secret replaced an hour ago: messages are signed with both. A day and an hour ago: with the new one only.",
+            "A webhook failing for three days: switches itself off, and the history shows it.",
+            "One failing for two days: still on."
+          ]
+        },
+        {
+          "id": "M21",
+          "rule": "Hosting cost figures are worked out from the providers' own figures at the published prices, and the forecast from the month's pace so far.",
+          "decidedIn": [
+            "app/integrations/hosting/costs.ts:costOf",
+            "app/integrations/hosting/costs.ts:forecastOf"
+          ],
+          "database": false,
+          "tests": [
+            "A provider that gives its own charges: the cost is those charges.",
+            "A provider that gives only usage: the cost is worked out at the published prices, and marked as our estimate.",
+            "Ten days into a 30-day month with 3 of extra use: the forecast is the plan's price plus 9.",
+            "No cost known: no forecast."
+          ]
+        },
+        {
+          "id": "M22",
+          "rule": "A hosting token that can change things, where reading is all that is needed, is refused.",
+          "decidedIn": ["app/integrations/hosting/cloudflare.ts:writingPermissions"],
+          "database": false,
+          "tests": [
+            "A token that can change things: named as such, and refused.",
+            "A token that can only read: accepted."
+          ]
+        },
+        {
+          "id": "M23",
+          "rule": "A connection's key opens only the exchange for a token; every other address takes only the token.",
+          "decidedIn": [
+            "app/integrations/connections/api.server.ts:handleApi",
+            "app/integrations/connections/tokens.server.ts:issueToken"
+          ],
+          "database": true,
+          "tests": [
+            "The key sent to the token exchange: a token comes back.",
+            "The key sent to any other address: refused.",
+            "A token sent to another address: works. Nothing sent: refused."
+          ]
+        },
+        {
+          "id": "M24",
+          "rule": "A course for chosen groups, or for people who meet a rule, is offered for sale only to them; a signed-out visitor is offered only a priced course everyone can see, and never its content.",
+          "decidedIn": [
+            "app/integrations/payments/points.server.ts:offersFor",
+            "app/server/learning.server.ts:publicCoursePage"
+          ],
+          "database": true,
+          "tests": [
+            "A priced course for one group: someone in the group is offered it; someone outside is not.",
+            "Signed out, a priced course everyone can see: its page and Buy are shown.",
+            "Signed out, a free, draft, archived or group course: not found.",
+            "The signed-out page: holds none of the course's lessons."
+          ]
+        },
+        {
+          "id": "M25",
+          "rule": "Starting a payment is limited for each person and each address in an hour, and each payment session carries the purchase's own reference so a repeat never makes two.",
+          "decidedIn": ["app/integrations/payments/routes/buy.ts:action"],
+          "database": true,
+          "tests": [
+            "An 11th payment started in an hour from one address, signed out: refused. A 31st by one signed-in person: refused.",
+            "The same purchase started twice: one payment session.",
+            "The 10th payment started in an hour from one address, signed out: goes ahead."
+          ]
+        },
+        {
+          "id": "M26",
+          "rule": "A person in a domain whose connection does not allow emailed links cannot be signed in by one, whoever sent it.",
+          "decidedIn": ["app/integrations/sso/points.server.ts:linkSignInRefused"],
+          "database": true,
+          "tests": [
+            "A person in a domain whose connection does not allow emailed links follows one: refused.",
+            "The same where the connection allows them: signed in.",
+            "A person in a domain with no connection: signed in."
+          ]
+        },
+        {
+          "id": "M27",
+          "rule": "A single sign-on answer is taken only from the expected login service, for this site, at the right address and in answer to the site's own request.",
+          "decidedIn": ["app/integrations/sso/saml.server.ts:checkAnswer"],
+          "database": false,
+          "tests": [
+            "An answer from the expected login service, for this site, at the right address, to the site's own request: taken.",
+            "One from another service, for another site, or sent to another address: refused.",
+            "One that answers a request the site did not make: refused.",
+            "One that has been altered, or is out of its time: refused."
+          ]
+        },
+        {
+          "id": "M28",
+          "rule": "A webhook message names a person by id and email address only.",
+          "decidedIn": ["app/integrations/webhooks/events.server.ts:personRef"],
+          "database": true,
+          "tests": [
+            "A message about a person: gives their id and email address, and not their name.",
+            "A message about someone who is not on the site: names nobody."
+          ]
+        }
+      ]
+    },
+    {
+      "letter": "N",
+      "area": "Learning records from course packages (xAPI and cmi5)",
+      "rules": [
+        {
+          "id": "N1",
+          "rule": "A learning record sent by a course package is taken only when it is well formed.",
+          "decidedIn": ["app/server/xapi/statements.ts:prepareStatement"],
+          "database": false,
+          "tests": [
+            "A well-formed record: taken, and given its id and time.",
+            "Something that is not a record at all, or a record with an empty value in it: refused.",
+            "A record with a part the standard does not have, or without who, what or which: refused."
+          ]
+        },
+        {
+          "id": "N2",
+          "rule": "A batch of learning records is stored whole or not at all, within the limits for one launch.",
+          "decidedIn": [
+            "app/server/xapi/store.server.ts:storeStatements",
+            "app/server/xapi/store.server.ts:launchBudget"
+          ],
+          "database": true,
+          "tests": [
+            "Three records with one bad: none is stored.",
+            "Three good records: all are stored.",
+            "A record sent again unchanged: left as it was.",
+            "More records in one go, or in a minute, than a launch may send: refused, to try again later."
+          ]
+        },
+        {
+          "id": "N3",
+          "rule": "A package's results count only from records sent by a launch of the same attempt for the same learner, or written by the site itself.",
+          "decidedIn": ["app/server/xapi/store.server.ts:countableFor"],
+          "database": true,
+          "tests": [
+            "A record sent by the learner's own launch of this attempt: counts towards the result.",
+            "A record sent by another tool's connection: kept, and does not count.",
+            "A record sent by another learner's launch: does not count."
+          ]
+        },
+        {
+          "id": "N4",
+          "rule": "A course package may read and write saved documents for its own learner only.",
+          "decidedIn": ["app/server/xapi/store.server.ts:documentRefusal"],
+          "database": false,
+          "tests": [
+            "A launch reads its own learner's saved state: allowed.",
+            "It reads another learner's, or another attempt's: refused.",
+            "It reads the launch data the site wrote: allowed. It changes it: refused.",
+            "It changes what every learner of the activity shares: refused."
+          ]
+        },
+        {
+          "id": "N5",
+          "rule": "A cmi5 package may send only what the standard allows in a session.",
+          "decidedIn": ["app/server/xapi/launch.server.ts:cmi5Refusal"],
+          "database": true,
+          "tests": [
+            "A record sent before the session has begun, or after it has ended: refused.",
+            "A second \"completed\" or \"passed\": refused. \"Failed\" after \"passed\": refused.",
+            "\"Passed\" with a score under the pass mark: refused.",
+            "A record carrying another attempt's reference: refused.",
+            "A session in its proper order: stored."
+          ]
+        },
+        {
+          "id": "N6",
+          "rule": "A browser may call the record store only from a website on its list, and \"null\" is never on it.",
+          "decidedIn": ["app/server/xapi/cors.ts:originAllowed"],
+          "database": false,
+          "tests": [
+            "A call from the site's own pages: allowed.",
+            "A call from a website not on the list: not allowed.",
+            "A call from a page with no address of its own: never allowed."
+          ]
+        },
+        {
+          "id": "N7",
+          "rule": "A record store connection's secret is shown once, kept only as a hash and given an end date.",
+          "decidedIn": [
+            "app/server/xapi/admin.server.ts:createConnection",
+            "app/server/xapi/admin.server.ts:dateConnectionSecrets"
+          ],
+          "database": true,
+          "tests": [
+            "A connection made: its secret is given once, and what is stored is not the secret.",
+            "A connection made with no end date, or one over two years ahead: refused.",
+            "An older connection with no end date: given one."
+          ]
+        },
+        {
+          "id": "N8",
+          "rule": "A launch's token is handed over once.",
+          "decidedIn": ["app/server/xapi/launch.server.ts:fetchToken"],
+          "database": true,
+          "tests": [
+            "A launch's token fetched for the first time: handed over.",
+            "Fetched a second time: refused.",
+            "Fetched with a wrong code: refused."
+          ]
+        },
+        {
+          "id": "N9",
+          "rule": "A launch sends and reads records only for its own learner and its own attempt.",
+          "decidedIn": [
+            "app/server/xapi/store.server.ts:authenticate",
+            "app/server/xapi/store.server.ts:findStatements"
+          ],
+          "database": true,
+          "tests": [
+            "A launch sends a record about its own learner: stored.",
+            "It sends one about another learner: refused.",
+            "It reads records: its own learner's, in its own attempt, and no others."
+          ]
+        },
+        {
+          "id": "N10",
+          "rule": "A launch or a connection can void only records it sent itself; a cmi5 course can void none, and a voiding record cannot itself be voided.",
+          "decidedIn": ["app/server/xapi/store.server.ts:storeStatements"],
+          "database": true,
+          "tests": [
+            "A launch voids a record it sent: voided.",
+            "It voids a record another launch sent: refused.",
+            "A cmi5 course voids anything: refused.",
+            "A record that voids is itself voided: refused."
+          ]
+        }
+      ]
+    }
+  ]
+}

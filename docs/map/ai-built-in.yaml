@@ -1,0 +1,27 @@
+# AI built into the site. The documentation map (docs/features/documentation.md): this feature's pages at each level.
+id: ai-built-in
+name: AI built into the site
+area: ai
+integrations: false
+summary: "The organisation's own key for Claude, kept for AI features built into the site (none uses it yet), and the public statement of how AI is used."
+roadmap: [53]
+code:
+  - app/routes/admin/ai.tsx
+  - app/server/ai.server.ts
+  - app/config/ai.ts
+  - app/routes/statement.tsx
+screens:
+  - { path: /admin/ai, guides: [ADM-AIS-HT-01] }
+levels:
+  learners: not-applicable
+  staff: not-applicable
+  admins:
+    pages:
+      - { guide: ADM-AIS-HT-01, published: [in-app, help-site] }
+  it:
+    pages:
+      - { doc: docs/ai-policy.md, published: [in-app, github, help-site] }
+  integrators: not-applicable
+  contributors:
+    pages:
+      - { doc: "docs/features/admin-completion.md#9-the-ai-connection-claude", published: [github] }

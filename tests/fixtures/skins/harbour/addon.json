@@ -1,0 +1,33 @@
+{
+  "id": "examples/harbour",
+  "name": "Harbour",
+  "version": "1.0.0",
+  "kind": "skin",
+  "summary": "Sea greens and blues, glass panels and rounded headings.",
+  "author": {
+    "name": "Kanati examples"
+  },
+  "licence": "MIT",
+  "worksWith": ">=0.6.0",
+  "skin": {
+    "light": {
+      "ground": "#edf4f7",
+      "card": "#fbfdfe",
+      "ink": "#0f2a36",
+      "muted": "#445e6a",
+      "line": "#d3e2e8"
+    },
+    "dark": {
+      "ground": "#0c1a20",
+      "card": "#13252d",
+      "ink": "#e3f1f5",
+      "muted": "#9fbac4",
+      "line": "#24404b"
+    },
+    "panels": "glass",
+    "corners": "round",
+    "shadows": "soft",
+    "headings": "rounded",
+    "text": "system"
+  }
+}

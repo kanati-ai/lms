@@ -1,0 +1,7 @@
+# The Integrations package's hints for the help hint check's tests.
+integrations: true
+hints:
+  - id: sso.who
+    screens: [/admin/integrations/sso]
+    part: Who it covers
+    text: Email domains suit work accounts. Not tied to email domains suits a membership portal.

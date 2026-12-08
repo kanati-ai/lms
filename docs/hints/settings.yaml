@@ -1,0 +1,80 @@
+# Help hints for Settings: Sign-in and sessions, Labels, Data retention and the Integrations home
+# (docs/features/context-help.md).
+hints:
+  - id: sign-in.staying
+    screens: [/admin/sign-in]
+    part: Staying signed in
+    text: >-
+      Whichever limit runs out first signs a person out. Someone signed out for not being active is told why on
+      the sign-in page, and asks for a new link there.
+    guide: ADM-SEC-HT-02
+  - id: sign-in.links
+    screens: [/admin/sign-in]
+    part: Sign-in links
+    text: >-
+      Each link works once, until the time set here runs out. An address the site does not know gets the same
+      check-your-email page and no email, so the sign-in page never shows who has an account.
+    guide: ADM-SEC-RF-01
+  - id: sign-in.self
+    screens: [/admin/sign-in]
+    part: Who can get a sign-in link
+    text: >-
+      People who sign themselves up become learners, are asked their name the first time and accept the terms
+      like everyone else. A sign-up not completed within 7 days is removed.
+    guide: ADM-SEC-HT-03
+  - id: sign-in.records
+    screens: [/admin/sign-in]
+    part: Records
+    text: >-
+      This clears the sign-in history and the daily learning time behind activity figures. Course results and
+      certificates are kept for as long as Data retention says.
+    guide: ADM-SEC-RF-01
+  - id: labels.words
+    screens: [/admin/labels]
+    part: Your words
+    text: >-
+      Your words also appear in the guides and help hints. Emails keep the wording set for each one on the
+      Notifications page, so change any email that names these things there.
+    guide: ADM-SET-HT-02
+  - id: retention.learning
+    screens: [/admin/retention]
+    part: Learning records and certificates
+    text: >-
+      The period counts from the person's last activity on each course, so someone still working on a course
+      keeps their record. Once a certificate's record is deleted, its number no longer checks on the site.
+    guide: ADM-SEC-RF-02
+  - id: retention.accounts
+    screens: [/admin/retention]
+    part: Accounts not used
+    text: >-
+      Only deactivated people are counted, from when they last signed in; anyone still active is never removed
+      this way. Their account goes with everything held about them.
+    guide: ADM-SEC-RF-02
+  - id: retention.answers
+    screens: [/admin/retention]
+    part: Exam answers
+    text: >-
+      Only the questions drawn, each answer and what was recorded during the exam are deleted. The result and
+      score stay, so records and reports still show who passed.
+    guide: ADM-SEC-RF-02
+  - id: retention.next
+    screens: [/admin/retention]
+    part: Next clear-out
+    text: >-
+      This is what the next clear-out, within the hour, would delete with the periods saved now. A change you save applies
+      from that clear-out, and what each one deletes is counted in the audit log.
+    guide: ADM-SEC-RF-02
+  - id: integrations.set-up
+    screens: [/admin/integrations]
+    part: Set up on this site
+    text: >-
+      Each tile says whether it is on, off or needs something from you, and opens the page where it is set up.
+      You see only the tiles your user type may open.
+    guide: ADM-SET-EX-03
+  - id: integrations.ai
+    screens: [/admin/integrations]
+    part: "AI: two different ways to use it"
+    text: >-
+      Neither is needed: the site works fully without AI. Each is switched on by itself, so using one does not
+      turn on the other.
+    guide: ADM-SET-EX-03

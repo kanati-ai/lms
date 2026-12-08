@@ -1,0 +1,444 @@
+# The glossary-and-variables register (docs/features/documentation.md, section 3).
+#
+# Every term on the screens and in the guides: the plain name people see, the known technical term (or null when the
+# plain name is the term), a one-line meaning, whether an organisation may change the word (a Labels variable, with
+# who may change it), words that must not be used for it, and where it appears (screen addresses or files).
+# `npm run docs:check` fails when an "avoid" word is used in screen text or a guide, when a Labels word has no term,
+# or when a place named under "appears" does not exist. Terms marked integrations: true belong to the Integrations
+# package and are left out of everything public until it is released.
+terms:
+  # The six Labels words (app/config/labels.ts): an organisation may use its own word for each.
+  - id: group
+    plain: Group
+    technical: null
+    meaning: People who belong together, such as a team, an office or a member organisation, who can be enrolled on courses together.
+    variable: { key: group, changedBy: "Administrators, on Settings › Labels" }
+    avoid: [cohort, user group]
+    appears: [/admin/groups, app/config/labels.ts, app/guides/administrators.ts]
+  - id: group-lead
+    plain: Group lead
+    technical: null
+    meaning: The person named as a group's lead, who can also be made the group's manager.
+    variable: { key: groupLead, changedBy: "Administrators, on Settings › Labels" }
+    avoid: [team leader]
+    appears: [/admin/groups, app/config/labels.ts]
+  - id: learner
+    plain: Learner
+    technical: null
+    meaning: Someone taking courses on the site.
+    variable: { key: learner, changedBy: "Administrators, on Settings › Labels" }
+    avoid: [student, trainee]
+    appears: [/admin/people, app/config/labels.ts, app/guides/learners.ts]
+  - id: course
+    plain: Course
+    technical: null
+    meaning: A piece of learning made of modules and items, with its own versions, rules and, often, a final exam.
+    variable: { key: course, changedBy: "Administrators, on Settings › Labels" }
+    avoid: [e-learning module]
+    appears: [/admin/courses, /catalogue, app/config/labels.ts]
+  - id: certificate
+    plain: Certificate
+    technical: null
+    meaning: Proof that someone completed a course, with a number anyone can check and any CPD hours.
+    variable: { key: certificate, changedBy: "Administrators, on Settings › Labels" }
+    avoid: [diploma]
+    appears: [/record, /check, app/config/labels.ts]
+  - id: exam
+    plain: Exam
+    technical: Summative assessment
+    meaning: A marked test at the end of a course, with a pass mark and, if set, a time limit and a number of attempts.
+    variable: { key: exam, changedBy: "Administrators, on Settings › Labels" }
+    avoid: [test paper]
+    appears: [/learn/:courseId, app/config/labels.ts, app/guides/learners.ts]
+
+  # Signing in and accounts
+  - id: sign-in-link
+    plain: Sign-in link
+    technical: Passwordless sign-in by email
+    meaning: A link emailed to someone that signs them in once, so there is no password to remember.
+    variable: null
+    avoid: [magic link]
+    appears: [/sign-in, app/guides/learners.ts]
+  - id: second-sign-in-check
+    plain: Second sign-in check
+    technical: Multi-factor authentication (MFA)
+    meaning: A code from an authenticator app asked for after the sign-in link, for the user types an administrator chooses.
+    variable: null
+    avoid: [two-factor, 2FA]
+    appears: [/sign-in/check, /admin/sign-in]
+  - id: user-type
+    plain: User type
+    technical: Role
+    meaning: What a kind of person may do on the site, from learner to administrator, set in one matrix of permissions.
+    variable: null
+    avoid: [superuser, sub-admin]
+    appears: [/admin/people/settings, app/config/permissions.ts]
+  - id: session
+    plain: Staying signed in
+    technical: Session
+    meaning: How long someone stays signed in, and when they are signed out after a time without using the site.
+    variable: null
+    avoid: []
+    appears: [/admin/sign-in]
+
+  # People and groups
+  - id: group-manager
+    plain: Group manager
+    technical: Delegated administrator
+    meaning: Someone who looks after one group's people, their progress and reports, without seeing the rest of the site.
+    variable: null
+    avoid: []
+    appears: [/manage, docs/features/group-managers.md]
+  - id: profile-field
+    plain: Profile field
+    technical: Custom user field
+    meaning: An organisation's own field on each person's record, such as a membership number.
+    variable: null
+    avoid: [custom fields]
+    appears: [/admin/profile-fields]
+  - id: group-rule
+    plain: Group rule
+    technical: Dynamic membership rule
+    meaning: A test on people's profiles that puts everyone who matches it into a group, now and as they change.
+    variable: null
+    avoid: []
+    appears: [/admin/groups/:groupId]
+  - id: view-as-learner
+    plain: View as learner
+    technical: Impersonation
+    meaning: An administrator seeing the site as one learner sees it, without being able to act as them.
+    variable: null
+    avoid: [impersonate]
+    appears: [/admin/people/:userId]
+  - id: progress-reset
+    plain: Progress reset
+    technical: null
+    meaning: Starting someone's course again, with what they did before kept in the record.
+    variable: null
+    avoid: []
+    appears: [/admin/progress-resets]
+
+  # Courses
+  - id: course-builder
+    plain: Course builder
+    technical: Authoring tool
+    meaning: The staged workflow every course is built in, from the brief to publishing.
+    variable: null
+    avoid: []
+    appears: [/admin/courses/:courseId]
+  - id: course-package
+    plain: Course package
+    technical: SCORM, cmi5 or xAPI package
+    meaning: A course or part of one made in another tool and uploaded as a file, checked before it is used.
+    variable: null
+    avoid: []
+    appears: [/admin/courses/:courseId/checks, docs/features/package-checks.md]
+  - id: question-bank
+    plain: Question bank
+    technical: Item bank
+    meaning: A collection of questions that knowledge checks and exams draw from.
+    variable: null
+    avoid: []
+    appears: [/admin/courses/banks]
+  - id: knowledge-check
+    plain: Knowledge check
+    technical: Formative assessment
+    meaning: A few questions inside a course to check understanding; it is not marked towards passing.
+    variable: null
+    avoid: [quiz]
+    appears: [/learn/:courseId]
+  - id: enrol
+    plain: Enrol
+    technical: Enrolment
+    meaning: Putting someone on a course, by hand, through a group, by a rule or by themselves from the catalogue.
+    variable: null
+    avoid: [enroll, enrollment]
+    appears: [/admin/courses/:courseId/learners, app/guides/administrators.ts]
+  - id: review-round
+    plain: Review round
+    technical: null
+    meaning: One pass of a draft course by its reviewers, with their comments for the author to answer.
+    variable: null
+    avoid: []
+    appears: [/admin/courses/:courseId/review]
+
+  # Taking courses, exams and records
+  - id: catalogue
+    plain: Catalogue
+    technical: Course catalogue
+    meaning: The courses a learner may choose for themselves.
+    variable: null
+    avoid: [catalog]
+    appears: [/catalogue, app/guides/learners.ts]
+  - id: record
+    plain: Record
+    technical: Training transcript
+    meaning: A learner's own list of completed courses and certificates, which they can download.
+    variable: null
+    avoid: []
+    appears: [/record, app/guides/learners.ts]
+  - id: certificate-check
+    plain: Certificate check
+    technical: Certificate verification
+    meaning: The public page where anyone can check a certificate's number.
+    variable: null
+    avoid: []
+    appears: [/check]
+  - id: exam-integrity
+    plain: Exam integrity
+    technical: Unproctored assessment integrity
+    meaning: What an exam without a supervisor notices and allows, such as leaving the page or pasting, and its report.
+    variable: null
+    avoid: [proctoring software]
+    appears: [/admin/reports/integrity]
+
+  # Reports and records of changes
+  - id: report
+    plain: Report
+    technical: null
+    meaning: A standard list of who has done what, filtered by group and date and exported to a spreadsheet.
+    variable: null
+    avoid: []
+    appears: [/admin/reports, app/guides/administrators.ts]
+  - id: needs-you
+    plain: Needs you
+    technical: null
+    meaning: The dashboard's list of things waiting for an administrator.
+    variable: null
+    avoid: []
+    appears: [/admin]
+  - id: change-history
+    plain: Change history
+    technical: Configuration history with undo
+    meaning: Every settings change, who made it and when, each one previewed first and able to be undone.
+    variable: null
+    avoid: []
+    appears: [/admin/history]
+  - id: audit-log
+    plain: Audit log
+    technical: null
+    meaning: A record of every administrative action, kept for security and never changed.
+    variable: null
+    avoid: []
+    appears: [/admin/audit]
+
+  # Notifications and help
+  - id: notification
+    plain: Notification
+    technical: null
+    meaning: A message inside the site, often also sent by email, such as a reply to a help request.
+    variable: null
+    avoid: []
+    appears: [/notifications, /admin/notifications]
+  - id: email-log
+    plain: Email log
+    technical: Outbound mail queue
+    meaning: Every email the site has sent, is waiting to send or could not send, with a way to send it again.
+    variable: null
+    avoid: []
+    appears: [/admin/notifications]
+  - id: help-request
+    plain: Help request
+    technical: Support ticket
+    meaning: A question someone asks from the site, with the page they asked from, answered by email and notification.
+    variable: null
+    avoid: [ticket]
+    appears: [/admin/help-requests, app/guides/administrators.ts]
+  - id: support-options
+    plain: Support options
+    technical: Support channels
+    meaning: "The ways an organisation offers to reach a person: help requests, email, phone, live chat or a forum."
+    variable: null
+    avoid: []
+    appears: [/admin/help, app/guides/administrators.ts]
+  - id: guide
+    plain: Guide
+    technical: null
+    meaning: A quick answer, how-to, explainer or reference page, checked against the screens at every change.
+    variable: null
+    avoid: []
+    appears: [/guides, app/guides/index.ts]
+  - id: help-hint
+    plain: Help hint
+    technical: contextual help
+    meaning: A small help icon beside a tricky part of a page, which opens two or three sentences and the guide for it.
+    variable: null
+    avoid: [tooltip]
+    appears: [/account/settings, docs/hints/people.yaml]
+  - id: getting-started-courses
+    plain: Getting-started courses
+    technical: Onboarding courses
+    meaning: Two short courses made from the guides, one for learners and one for administrators, on by default.
+    variable: null
+    avoid: []
+    appears: [/admin/help, docs/features/training-and-guides.md]
+
+  # Settings, branding and add-ons
+  - id: labels
+    plain: Labels
+    technical: Custom terminology
+    meaning: An organisation's own words for the site's main terms, such as Department for Group.
+    variable: null
+    avoid: []
+    appears: [/admin/labels, app/config/labels.ts]
+  - id: main-colour
+    plain: Main colour
+    technical: Brand accent colour
+    meaning: The one colour that brands the whole site, its emails and certificates.
+    variable: null
+    avoid: []
+    appears: [/admin/settings, app/guides/administrators.ts]
+  - id: skin
+    plain: Skin
+    technical: Theme
+    meaning: A change to how the whole site looks that holds no code.
+    variable: null
+    avoid: []
+    appears: [/admin/add-ons/skins]
+  - id: add-on
+    plain: Add-on
+    technical: Plug-in
+    meaning: A feature made outside the product that plugs into the places the product offers.
+    variable: null
+    avoid: [plugin]
+    appears: [/admin/add-ons, docs/add-ons/interface.md]
+  - id: integrations
+    plain: Integrations
+    technical: null
+    meaning: The page of everything the site connects to, each in plain words with its technical term under it.
+    variable: null
+    avoid: []
+    appears: [/admin/integrations]
+
+  # Install, updates and privacy
+  - id: test-site
+    plain: Test site
+    technical: Staging environment
+    meaning: A copy of a site where a new version is tried before it goes to the live site.
+    variable: null
+    avoid: []
+    appears: [docs/it/releases-and-updates.md]
+  - id: kanati-installer
+    plain: Kanati installer
+    technical: MCP connector for Claude
+    meaning: The connector that lets a person's own Claude install a site for them, step by step.
+    variable: null
+    avoid: []
+    appears: [docs/install.md]
+  - id: install-statistics
+    plain: Install statistics
+    technical: Usage telemetry
+    meaning: A short weekly report of counts and versions to Kanati, which an administrator can switch off.
+    variable: null
+    avoid: [telemetry]
+    appears: [/admin/statistics, docs/statistics.md]
+  - id: data-retention
+    plain: Data retention
+    technical: Retention policy
+    meaning: How long the site keeps each kind of record before clearing it away.
+    variable: null
+    avoid: []
+    appears: [/admin/retention]
+  - id: terms-of-use
+    plain: Terms of use
+    technical: null
+    meaning: The rules for using the site, which everyone accepts before carrying on, and again when they change.
+    variable: null
+    avoid: []
+    appears: [/admin/terms, /terms, app/guides/administrators.ts]
+  - id: privacy-notice
+    plain: Privacy notice
+    technical: Privacy policy
+    meaning: What the organisation does with people's information, which everyone confirms they have read.
+    variable: null
+    avoid: []
+    appears: [/admin/terms, /privacy]
+
+  # AI and Claude (decision 47's plain names)
+  - id: ai-built-in
+    plain: AI built into this site
+    technical: "Claude, with your organisation's key"
+    meaning: AI built into the site's pages with one key for the whole site, paid for by the organisation. No feature uses it yet; it will power AI features as they arrive.
+    variable: null
+    avoid: []
+    appears: [/admin/ai, /admin/integrations, docs/ai-policy.md]
+  - id: your-own-claude-app
+    plain: Your own Claude app
+    technical: Connect Claude
+    meaning: Each member of staff asks the Claude app they already use to work with the site, signed in as themselves.
+    variable: null
+    avoid: []
+    appears: [/admin/claude, /admin/integrations]
+  - id: learning-records
+    plain: Learning records
+    technical: xAPI learning record stores
+    meaning: A copy of every learning record sent to an organisation's own record store, or other tools sending theirs here.
+    variable: null
+    avoid: []
+    appears: [/admin/xapi-connections, /admin/learning-records, /admin/integrations]
+
+  # The Integrations package: kept out of public outputs until it is released.
+  - id: organisation-sign-in
+    plain: Organisation sign-in
+    technical: Single sign-on (OpenID Connect or SAML)
+    meaning: People sign in with their organisation's own login, such as Microsoft 365, instead of an emailed link.
+    variable: null
+    avoid: [SSO login]
+    integrations: true
+    reveals: [Organisation sign-in, single sign-on, OpenID Connect, SAML]
+    appears: [/admin/integrations/sso, docs/features/single-sign-on.md]
+  - id: sell-courses
+    plain: Sell courses
+    technical: Payments through Stripe
+    meaning: Learners buy courses on Stripe's payment page, paid into the organisation's own Stripe account.
+    variable: null
+    avoid: []
+    integrations: true
+    reveals: [Sell courses, Stripe, buy a course]
+    appears: [/admin/integrations/payments, /courses, docs/features/course-purchases.md]
+  - id: tell-other-systems
+    plain: Tell other systems
+    technical: Webhooks
+    meaning: The site sends another system a signed message each time something happens, such as a course completed.
+    variable: null
+    avoid: [callback URL]
+    integrations: true
+    reveals: [Tell other systems, webhook, webhooks]
+    appears: [/admin/integrations/webhooks, docs/features/webhooks.md, docs/api/openapi.yaml]
+  - id: hosting-costs
+    plain: Hosting costs
+    technical: Usage and billing
+    meaning: The dashboard shows which plans the site runs on, how much of what they include is used and what it costs, read from the organisation's own hosting accounts.
+    variable: null
+    avoid: [billing integration]
+    integrations: true
+    reveals: [Hosting costs, Hosting this month]
+    appears: [/admin/integrations/hosting, /admin, docs/features/hosting-costs.md]
+  - id: let-other-systems-in
+    plain: Let other systems in
+    technical: API keys
+    meaning: Another system, such as an online shop or HR system, gets a key so it can enrol people and read results.
+    variable: null
+    avoid: [API connection, integration key]
+    integrations: true
+    reveals: [Let other systems in, API key, API keys]
+    appears:
+      [/admin/integrations/connections, docs/features/integrations-connections.md, docs/api/openapi.yaml]
+  - id: connection
+    plain: Connection
+    technical: API client
+    meaning: One other system's access to the site through Let other systems in, with its courses, permissions and key.
+    variable: null
+    avoid: [API user]
+    integrations: true
+    reveals: [API client]
+    appears: [/admin/integrations/connections]
+  - id: key
+    plain: Key
+    technical: API key (bearer token)
+    meaning: The secret a connection sends with every call, shown once when it is made or replaced.
+    variable: null
+    avoid: [API password, access token]
+    integrations: true
+    reveals: [API key, bearer token]
+    appears: [/admin/integrations/connections, docs/api/openapi.yaml]

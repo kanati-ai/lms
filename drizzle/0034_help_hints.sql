@@ -1,0 +1,1 @@
+ALTER TABLE "learner_state" ADD COLUMN "help_hints" boolean DEFAULT true NOT NULL;

@@ -1,0 +1,77 @@
+# Course sources and reviews. The documentation map (docs/features/documentation.md): this feature's pages at each level.
+id: course-reviews
+name: Course sources and reviews
+area: courses
+integrations: false
+summary: "Authors gather a subject expert's brief and sources; reviewers check drafts in rounds, with comments and @mentions; a final approver signs off where the site asks."
+roadmap: [41, 42, 43, 44, 45, 46, 87, 145]
+code:
+  - app/routes/admin/course-sources.tsx
+  - app/routes/admin/course-source-download.ts
+  - app/routes/admin/course-review.tsx
+  - app/routes/admin/course-review-report.tsx
+  - app/routes/admin/course-review-report-file.ts
+  - app/routes/admin/course-review-file.ts
+  - app/server/review-tools.server.ts
+  - app/routes/admin/reviews.tsx
+  - app/server/reviews.server.ts
+  - app/config/review-model.ts
+  - app/server/course-source-text.server.ts
+  - app/components/mention-field.tsx
+  - "app/components/review/**"
+  - app/review.css
+  # The Review stage: the site's rule, the designer's actions, the feedback both the Review stage and
+  # the Design screen read, the final sign-off, and Claude's tools for reviewing.
+  - app/config/review-rule.ts
+  - app/config/review-stage.ts
+  - app/server/review-stage.server.ts
+  - app/server/review-stage-actions.server.ts
+  - app/server/review-feedback.server.ts
+  - app/server/claude-review-tools.server.ts
+  - app/routes/admin/review-rules.tsx
+  - app/routes/admin/course-sign-off.tsx
+  - app/review-stage.css
+  - app/components/course-art.tsx
+  - app/components/course-player.tsx
+  - app/components/course-text.tsx
+  - app/components/link-pop.tsx
+  - app/components/outcome-map.tsx
+  - app/components/picture-box.ts
+  - app/components/role-menu.tsx
+  - app/components/role-tour.tsx
+  - app/config/course-look.ts
+  - app/config/course-settings.ts
+  - app/config/file-kind.ts
+  - app/config/role-tours.ts
+  - app/lib/keep-focus.ts
+  - app/lib/outside/pdf.ts
+  - app/lib/outside/zip.ts
+  - app/server/pdf-text.ts
+  - app/server/source-text.ts
+  - app/server/upload-quota.ts
+screens:
+  - { path: /admin/reviews, guides: [REV-REV-HT-01, REV-REV-HT-02] }
+  - { path: "/admin/courses/:courseId/sources", guides: [ADM-CRS-HT-04] }
+  - { path: "/admin/courses/:courseId/review", guides: [ADM-RVW-EX-01, ADM-RVW-HT-01] }
+  - { path: "/admin/courses/:courseId/review/report", guides: [ADM-RVW-EX-01] }
+  - { path: /admin/review-rules, guides: [ADM-RVW-EX-02] }
+  - { path: "/admin/courses/:courseId/sign-off", guides: [ADM-RVW-EX-02] }
+levels:
+  learners: not-applicable
+  staff:
+    pages:
+      - { guide: REV-REV-HT-01, published: [in-app, help-site] }
+      - { guide: REV-REV-HT-02, published: [in-app, help-site] }
+      - { guide: AUT-REV-HT-01, published: [in-app, help-site] }
+  admins:
+    pages:
+      - { guide: ADM-RVW-HT-01, published: [in-app, help-site] }
+      - { guide: ADM-RVW-EX-01, published: [in-app, help-site] }
+      - { guide: ADM-RVW-EX-02, published: [in-app, help-site] }
+      - { guide: ADM-CRS-HT-04, published: [in-app, help-site] }
+  it: not-applicable
+  integrators: not-applicable
+  contributors:
+    pages:
+      - { doc: docs/features/course-reviews.md, published: [github] }
+      - { doc: "docs/features/admin-completion.md#8-mentions-in-review-comments", published: [github] }

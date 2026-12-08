@@ -1,0 +1,35 @@
+# Dashboard. The documentation map (docs/features/documentation.md): this feature's pages at each level.
+id: dashboard
+name: Dashboard
+area: reports
+integrations: false
+summary: Administration opens on the key figures and the things that need the administrator.
+roadmap: [35, 71, 73]
+code:
+  - app/routes/admin/index.tsx
+  - app/server/dashboard.server.ts
+  - app/components/dash-time.tsx
+  - app/components/dash-figures.tsx
+  - app/components/dash-needs.tsx
+  - app/components/dash-pick.tsx
+  - app/lib/dashboard-time.ts
+  - app/components/course-art.tsx
+  - app/config/when.ts
+  - app/lib/email-pace.ts
+  - app/server/email-pace.server.ts
+  - app/server/reminders.server.ts
+  - app/server/secret-age.server.ts
+screens:
+  - { path: /admin, guides: [ADM-STA-EX-01, ADM-STA-EX-02] }
+levels:
+  learners: not-applicable
+  staff: not-applicable
+  admins:
+    pages:
+      - { guide: ADM-STA-EX-01, published: [in-app, help-site] }
+  it: not-applicable
+  integrators: not-applicable
+  contributors:
+    pages:
+      - { doc: docs/features/dashboard.md, published: [github] }
+      - { doc: docs/features/dashboard-design.md, published: [github] }

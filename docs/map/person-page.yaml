@@ -1,0 +1,42 @@
+# A person's page. The documentation map (docs/features/documentation.md): this feature's pages at each level.
+id: person-page
+name: "A person's page"
+area: people
+integrations: false
+summary: "Everything about one person: their learning, results, activity and exam attempts."
+roadmap: []
+code:
+  - app/routes/admin/person.tsx
+  - app/routes/admin/person-attempt.tsx
+  - app/routes/admin/person-file.ts
+  - app/server/person.server.ts
+  - app/server/activity.server.ts
+  - app/components/person-view.tsx
+  - app/components/field-input.tsx
+  - app/config/device.ts
+  - app/lib/outside/pdf.ts
+  - app/lib/outside/sheets.ts
+  - app/server/adjustment-notes.server.ts
+  - app/server/copies-store.server.ts
+  - app/server/copy-places.ts
+  - app/server/results-store.server.ts
+  - app/server/secret-age.server.ts
+  - app/server/signing-keys.server.ts
+screens:
+  - {
+      path: "/admin/people/:userId",
+      guides: [ADM-PEO-HT-07, ADM-PEO-HT-06, ADM-PEO-HT-13, ADM-PEO-EX-01, ADM-SEC-HT-07],
+    }
+  - { path: "/admin/people/:userId/attempts/:attemptId", guides: [ADM-PEO-EX-01] }
+levels:
+  learners: not-applicable
+  staff: not-applicable
+  admins:
+    pages:
+      - { guide: ADM-PEO-HT-07, published: [in-app, help-site] }
+      - { guide: ADM-PEO-EX-01, published: [in-app, help-site] }
+  it: not-applicable
+  integrators: not-applicable
+  contributors:
+    pages:
+      - { doc: docs/features/person-page.md, published: [github] }

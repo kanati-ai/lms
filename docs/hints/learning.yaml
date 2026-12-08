@@ -1,0 +1,44 @@
+# Help hints for learners: Learning, Record and the course home (docs/features/context-help.md).
+hints:
+  - id: learning.courses
+    screens: [/learning]
+    part: Courses to do
+    text: >-
+      Your courses stay in the order they were given to you, so each one is always in the same place. The ring
+      fills as you finish the parts that count, and a badge shows when one is due soon or overdue. Finished
+      courses move to Record.
+    guide: LRN-LRN-HT-01
+  - id: record.completed
+    screens: [/record]
+    part: Completed courses
+    text: >-
+      Each certificate has a number anyone can check on this site, so you can show it to an employer or an
+      assessor. Download a certificate here whenever you need it.
+    guide: LRN-REC-HT-01
+  - id: record.others
+    screens: [/record]
+    part: Other courses
+    text: >-
+      Courses you left or were taken off are listed here, with any exam result or certificate you earned on
+      them, so they stay part of your record.
+    guide: LRN-REC-QA-01
+  - id: course.start-again
+    screens: [/learn/:courseId/about]
+    part: Start again
+    text: >-
+      Starting again keeps the pages you finished, your exam results and any certificate you have earned. Only
+      your place, which goes back to the first page, and the practice checks start afresh.
+  - id: course.parts
+    screens: [/learn/:courseId/about]
+    part: Your place in the course
+    text: >-
+      Your place is saved on every page, on any device, so you can stop whenever you like and carry on later.
+      Continue takes you back to where you were.
+    guide: LRN-LRN-QA-01
+  - id: course.assessed
+    screens: [/learn/:courseId/about]
+    part: How you are assessed
+    text: >-
+      Practice checks never count towards your result. When the questions come from a bank, each attempt draws
+      a fresh set of them.
+    guide: LRN-EXM-QA-01

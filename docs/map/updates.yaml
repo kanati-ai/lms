@@ -1,0 +1,37 @@
+# New versions and updates. The documentation map (docs/features/documentation.md): this feature's pages at each level.
+id: updates
+name: New versions and updates
+area: install
+integrations: false
+summary: "How a site learns of a new version, is updated through the test site first, and can go back."
+roadmap: [88, 89, 95]
+code:
+  - app/routes/admin/statistics.tsx
+  - app/server/updates.server.ts
+  - app/server/update-checks.ts
+  - app/server/release-list.ts
+  - app/config/releases.ts
+  - app/config/versions.ts
+  - app/server/migration-safety.ts
+  - scripts/update-site.ts
+  - CHANGELOG.md
+  - public/releases.json
+screens: []
+levels:
+  learners: not-applicable
+  staff: not-applicable
+  admins:
+    pages:
+      - { guide: ADM-INS-EX-01, published: [in-app, help-site] }
+  it:
+    pages:
+      - {
+          doc: "docs/install.md#the-recommended-route-cloudflare-and-planetscale",
+          published: [github, help-site],
+        }
+      - { doc: docs/it/releases-and-updates.md, published: [github, help-site] }
+  integrators: not-applicable
+  contributors:
+    pages:
+      - { doc: docs/features/updates.md, published: [github] }
+      - { doc: CHANGELOG.md, published: [github] }

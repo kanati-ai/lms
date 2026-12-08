@@ -1,0 +1,44 @@
+# Home, Learning and the catalogue. The documentation map (docs/features/documentation.md): this feature's pages at each level.
+id: learner-home
+name: "Home, Learning and the catalogue"
+area: learning
+integrations: false
+summary: "The learner's pages: Home fitted to where they are, Learning, the catalogue and each course's page."
+roadmap: [7, 8, 12, 66]
+code:
+  - app/routes/app/home.tsx
+  - app/routes/app/learning.tsx
+  - app/routes/app/catalogue.tsx
+  - app/routes/learn/about.tsx
+  - app/routes/old-address.ts
+  - app/server/home.server.ts
+  - app/server/catalogue.server.ts
+  - app/config/learner-menu.ts
+  - app/config/learner-pages.ts
+  - app/components/course-card.tsx
+  - app/components/learner-courses.tsx
+  - app/components/learner-tiles.tsx
+  - app/learner.css
+  - app/components/course-art.tsx
+  - app/components/learning.tsx
+  - app/components/preview-device.tsx
+  - app/config/certificate-expiry.ts
+  - app/config/course-look.ts
+  - app/config/done-rule.ts
+  - app/config/progress.ts
+  - app/config/streak.ts
+  - app/lib/examples.ts
+screens: []
+levels:
+  learners:
+    pages:
+      - { guide: LRN-LRN-HT-01, published: [in-app, help-site] }
+  staff: not-applicable
+  admins: not-applicable
+  it: not-applicable
+  integrators: not-applicable
+  contributors:
+    pages:
+      - { doc: docs/features/learner-journey.md, published: [github] }
+      - { doc: docs/features/learner-design.md, published: [github] }
+      - { doc: docs/features/learner-menu.md, published: [github] }

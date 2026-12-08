@@ -1,0 +1,25 @@
+# Review notes on a test site. The documentation map (docs/features/documentation.md): this feature's pages at each level.
+id: review-notes
+name: Review notes on a test site
+area: install
+integrations: false
+summary: "On a test site with Review notes switched on, an administrator leaves notes on any part of a page for the developer to answer."
+roadmap: []
+code:
+  - app/routes/review-notes.ts
+  - app/components/review-notes.tsx
+  - app/lib/review-notes.ts
+  - "app/server/review-notes/**"
+  - scripts/review-notes.ts
+screens: []
+levels:
+  learners: not-applicable
+  staff: not-applicable
+  admins: not-applicable
+  it:
+    pages:
+      - { doc: docs/it/hosting-reference.md, published: [github, help-site] }
+  integrators: not-applicable
+  contributors:
+    pages:
+      - { doc: docs/features/review-notes.md, published: [github] }

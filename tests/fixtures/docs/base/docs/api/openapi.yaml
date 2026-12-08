@@ -1,0 +1,18 @@
+openapi: 3.1.0
+info:
+  title: Fixture API
+  version: 1.0.0
+  description: The fixture's API, used with organisation sign-in.
+paths:
+  /courses:
+    get:
+      operationId: listCourses
+      summary: The courses
+      responses:
+        "200":
+          description: The courses.
+webhooks:
+  course.completed:
+    post:
+      operationId: courseCompleted
+      summary: Someone completes a course

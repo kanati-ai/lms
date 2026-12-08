@@ -1,0 +1,438 @@
+/* Detail pages in the next-gen look (docs/features/next-gen-look.md, "Detail pages"): one person, group, question,
+   report or request filling the main pane. A summary at the top (who or what it is, its key facts as dense rows),
+   identical tiles for its figures, then its sections as dense rows under fine lines: no stacked cards. The tiles
+   are the dashboard's (`k-dtile`, app.css), the facts the list panel's rows (`k-sp-kv`), and the controls the
+   shared ones; every class here is this pattern's own (`k-dp-`). Colours and sizes are the look's tokens, so light,
+   dark and skins follow. Outside the layers, so these win over the shared parts they reshape inside a detail page.
+
+   Everything inside the page lines up on one inset (`--dp-in`): the summary, the headings, the rows and the first
+   column of a table. On a phone there is no inset, as the screen's own margin is enough. */
+
+.k-dp {
+  --dp-in: 16px;
+  /* A third shade for a split bar, as on the dashboard: quieter than --ink2 and still 3 to 1 on a tile. */
+  --k-dquiet: color-mix(in srgb, var(--ink2) 72%, var(--tile));
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  font-size: var(--fs-text);
+  line-height: 1.35;
+  color: var(--ink);
+}
+.k-dp > * {
+  min-width: 0;
+}
+/* Messages about what just happened, and notes that need attention, sit between the summary and the rest. */
+.k-dp > :is(.k-note, .k-dp-msg) {
+  margin: 0 0 12px;
+}
+/* The views of the page (a person's tabs) are the shared segmented control, under the summary. */
+.k-dp > .k-seg {
+  align-self: flex-start;
+  max-width: 100%;
+  margin: 0 var(--dp-in) 12px;
+}
+
+/* ---------- the summary ---------- */
+.k-dp-sum {
+  container-type: inline-size;
+  padding: 2px 0 12px;
+}
+.k-dp-who {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 0 var(--dp-in) 8px;
+  min-width: 0;
+}
+.k-dp-who > .k-avt {
+  width: 2.75rem;
+  height: 2.75rem;
+  font-size: 0.875rem;
+}
+.k-dp-who > .k-tl {
+  flex: none;
+}
+/* The mark of a thing that is not a person (a group, a question, a request): neutral, as initials are. */
+.k-dp-mk {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 12px;
+  background: var(--ink4);
+  color: var(--ink);
+}
+.k-dp-lines {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  color: var(--ink2);
+  overflow-wrap: anywhere;
+}
+.k-dp-lines > :first-child {
+  color: var(--ink);
+}
+.k-dp-lines .k-tag {
+  white-space: normal;
+}
+/* Name and value rows anywhere on the page are the list panel's rows, on the page's inset. */
+.k-dp .k-sp-kv {
+  margin: 0 var(--dp-in);
+}
+/* The key facts: the list panel's rows, in two columns where there is room for both. */
+.k-dp-sum .k-sp-kv {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  column-gap: 32px;
+  margin: 0 var(--dp-in);
+}
+@container (min-width: 640px) {
+  .k-dp-sum .k-sp-kv {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.k-dp-sum .k-sp-kv dd {
+  overflow-wrap: anywhere;
+}
+.k-dp-sum .k-sp-kv dd a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.k-dp-sum > .k-dp-p {
+  margin-top: 8px;
+}
+
+/* ---------- the figures: the dashboard's tiles, all the same size ---------- */
+.k-dp-tw {
+  container-type: inline-size;
+  container-name: dash;
+  margin: 0 0 16px;
+}
+.k-dp-tw > .k-dp-tiles {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12.5rem), 1fr));
+}
+/* Every tile has its parts in the same places: the label, then the number straight under it, then its figure. */
+.k-dp-tiles > .k-dtile {
+  min-height: 7.5rem;
+}
+.k-dp-tiles .k-dtb {
+  flex: 0 1 auto;
+  align-items: flex-start;
+}
+.k-dp-tiles .k-dtb > .k-dcol {
+  justify-content: flex-start;
+}
+/* On a phone two tiles share a row. */
+@container dash (max-width: 499px) {
+  .k-dp-tw > .k-dp-tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .k-dp-tiles > .k-dtile {
+    padding: 8px 12px 12px;
+  }
+}
+/* A count of what is overdue or failed is the only figure in red, and only when it is above nought. */
+.k-dtile[data-bad] .k-dbig {
+  color: var(--badt);
+}
+.k-dp-tiles .k-dleg {
+  flex: 1 1 100%;
+  margin-top: 4px;
+}
+.k-dp-tiles .k-dstack {
+  flex: 1 1 100%;
+  margin-top: 8px;
+}
+
+/* ---------- sections: a small heading, then dense rows under fine lines ---------- */
+.k-dp-sec,
+.k-page.k-dp .k-card {
+  min-width: 0;
+  padding: 0 0 8px;
+  background: none;
+  border: 0;
+  border-top: 1px solid var(--hair);
+  border-radius: 0;
+  box-shadow: none;
+  transition: none;
+}
+.k-dp-sh,
+.k-page.k-dp .k-ch {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  min-height: 2.75rem;
+  padding: 8px var(--dp-in) 2px;
+}
+.k-dp-st,
+.k-page.k-dp .k-ch .k-ct {
+  min-width: 0;
+  font-size: var(--fs-label);
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  line-height: 1.35;
+  text-transform: uppercase;
+  color: var(--ink2);
+  overflow-wrap: anywhere;
+}
+/* What a card's header says under its title stays in ordinary words. */
+.k-page.k-dp .k-ch .k-cs {
+  font-size: var(--fs-text);
+  text-transform: none;
+  letter-spacing: 0;
+}
+.k-dp-sa {
+  margin-left: auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.k-page.k-dp .k-cb {
+  padding: 4px var(--dp-in) 8px;
+}
+.k-page.k-dp .k-cf {
+  padding: 8px var(--dp-in) 4px;
+  border-top: 1px solid var(--hair2);
+  justify-content: flex-start;
+}
+.k-page.k-dp .k-set {
+  margin-inline: var(--dp-in);
+}
+.k-page.k-dp .k-set ~ .k-set,
+.k-page.k-dp .k-set-line {
+  border-top: 1px solid var(--hair2);
+}
+/* Words in a section line up with its heading. */
+.k-dp-p {
+  padding: 0 var(--dp-in);
+  color: var(--ink2);
+}
+.k-dp-p + .k-dp-p {
+  margin-top: 8px;
+}
+.k-dp-ink {
+  color: var(--ink);
+}
+.k-dp-pad {
+  padding: 4px var(--dp-in) 4px;
+}
+/* A table's first column lines up with the heading; its rows are the shared dense rows. */
+.k-page.k-dp .k-table :is(th, td):first-child {
+  padding-left: var(--dp-in);
+}
+.k-page.k-dp .k-table :is(th, td):last-child {
+  padding-right: var(--dp-in);
+}
+
+/* Rows of a section: a name with a quiet line under it, and what goes at the right (a mark, a figure, a link). */
+.k-dp-rows {
+  list-style: none;
+  margin: 0 var(--dp-in);
+  padding: 0;
+}
+.k-dp-rows > li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px 12px;
+  align-items: center;
+  min-height: 2.375rem;
+  padding: 8px 0;
+  border-top: 1px solid var(--hair2);
+}
+.k-dp-rows > li:first-child {
+  border-top-color: var(--hair);
+}
+.k-dp-rows > li > :first-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.k-dp-rows small {
+  display: block;
+  margin-top: 1px;
+  font-size: 0.75rem;
+  color: var(--ink2);
+}
+.k-dp-rows > li > :last-child:not(:first-child) {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px;
+}
+/* A row's words that run long, such as a whole question or a message, wrap under the row's name. */
+.k-dp-rows > li.k-dp-row-full {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* In a thread of messages a reply is set in from the left, with a fine rule, so the two read apart. */
+.k-dp-rows > li.k-dp-reply {
+  margin-left: 20px;
+  padding-left: 12px;
+  box-shadow: inset 2px 0 0 var(--hair);
+}
+
+/* A form inside a section: its fields in a column, as wide as is easy to read. */
+.k-dp-form {
+  display: grid;
+  gap: 8px;
+  max-width: 40rem;
+  padding: 4px var(--dp-in) 8px;
+}
+.k-dp-form > .k-dp-acts {
+  padding: 0;
+}
+
+/* A row of buttons inside a section: quiet ones, and the one main button where the section has its own. */
+.k-dp-acts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 8px var(--dp-in) 4px;
+}
+
+/* ---------- actions that remove or reset: kept apart, in red words, and still confirmed ---------- */
+.k-dp-bad,
+.k-bar .k-dp-bad,
+.k-page .k-dp-bad {
+  color: var(--badt);
+}
+.k-btn.k-dp-bad:not(:disabled) {
+  background: var(--sel);
+}
+.k-dp-danger .k-dp-st {
+  color: var(--badt);
+}
+/* Inside a pop-up or a row's menu, the actions that remove or reset come last, under a fine line. */
+.k-dp-apart {
+  margin-top: 4px;
+  padding-top: 8px;
+  border-top: 1px solid var(--hair2);
+}
+/* An action in a menu: a row of words to press, at least 40 pixels high. */
+.k-dp-mi {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 2.5rem;
+  padding: 0 8px;
+  border-radius: 8px;
+  text-align: left;
+  font-weight: 600;
+  color: var(--ink);
+  cursor: pointer;
+}
+.k-dp-mi:hover {
+  background: var(--sel);
+}
+.k-dp-mi.k-dp-bad {
+  color: var(--badt);
+}
+
+/* A form of the page's actions in the top bar or the phone's heading (Cancel and Save): its buttons in a row, as
+   the bar's own are. */
+.k-dp-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+/* ---------- pages that say something is not there ---------- */
+/* A planned page: its own heading (no top bar names it), then the section saying it is not built yet. */
+.k-dp-h1 {
+  margin: 0 var(--dp-in) 12px;
+  font-size: var(--fs-title);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+.k-dp-soon .k-dp-p + .k-dp-p {
+  margin-top: 4px;
+}
+/* The error page: one neutral pane on the window, with the site's name, what happened and the way on. */
+.k-dp-err {
+  width: 100%;
+  max-width: 440px;
+  padding: 24px 24px 20px;
+  border-radius: 16px;
+  background: var(--pane);
+  border: 1px solid var(--hair);
+  color: var(--ink);
+  font-size: var(--fs-text);
+  line-height: 1.4;
+}
+.k-dp-err-site {
+  margin-bottom: 16px;
+  font-weight: 600;
+  color: var(--ink2);
+  overflow-wrap: anywhere;
+}
+.k-dp-err h1 {
+  font-size: var(--fs-title);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  line-height: 1.25;
+}
+.k-dp-err-why {
+  margin-top: 8px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--hair2);
+  color: var(--ink2);
+}
+.k-dp-err-acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+}
+@media (max-width: 699px) {
+  .k-dp-err-acts .k-btn {
+    flex: 1 1 auto;
+  }
+}
+
+/* ---------- tablets and phones ---------- */
+@media (max-width: 1023px) {
+  .k-dp-rows > li {
+    min-height: 2.75rem;
+  }
+}
+@media (max-width: 699px) {
+  .k-dp {
+    --dp-in: 0px;
+  }
+  .k-dp-mi {
+    min-height: 2.75rem;
+  }
+  /* The phone's heading holds the page's actions: each as wide as it needs, wrapping onto more rows. */
+  .k-dp .k-pacts {
+    flex-wrap: wrap;
+  }
+  .k-dp .k-pacts .k-btn {
+    flex: 1 1 auto;
+  }
+  .k-dp .k-pacts form {
+    display: flex;
+    flex: 1 1 auto;
+  }
+  .k-dp .k-pacts form .k-btn {
+    flex: 1;
+  }
+  .k-dp-sa {
+    margin-left: 0;
+    flex-basis: 100%;
+  }
+  /* A planned page's own heading gives way to the phone's heading, so the page has one main heading. */
+  .k-dp-h1 {
+    display: none;
+  }
+}

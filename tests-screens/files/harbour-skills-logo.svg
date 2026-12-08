@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120">
+  <title>Harbour Skills</title>
+  <!-- A made-up academy for the website's pictures: a sail over two waves. -->
+  <rect x="4" y="4" width="112" height="112" rx="28" fill="#1E3A6E"/>
+  <circle cx="84" cy="36" r="11" fill="#F4C76B"/>
+  <path d="M58 22 L58 74 L30 74 Z" fill="#FFFFFF"/>
+  <path d="M63 34 L63 74 L84 74 Z" fill="#9CC3F0"/>
+  <rect x="56.5" y="20" width="3" height="58" rx="1.5" fill="#FFFFFF"/>
+  <path d="M20 84 q10 -7 20 0 t20 0 t20 0 t20 0" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round"/>
+  <path d="M28 97 q8 -6 16 0 t16 0 t16 0 t16 0" fill="none" stroke="#9CC3F0" stroke-width="4.5" stroke-linecap="round"/>
+</svg>

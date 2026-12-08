@@ -1,0 +1,53 @@
+# The course view. The documentation map (docs/features/documentation.md): this feature's pages at each level.
+id: course-view
+name: The course view
+area: learning
+integrations: false
+summary: "A course's own focused page, built from the course model, that saves progress as the learner goes."
+roadmap: [13]
+code:
+  - app/routes/learn/course.tsx
+  - app/routes/learn/example.tsx
+  - app/routes/learn/check-api.ts
+  - app/routes/learn/time-api.ts
+  - app/routes/learn/place-api.ts
+  - app/routes/learn/start.tsx
+  - app/routes/learn/follow-up.tsx
+  - app/server/learner-plan.server.ts
+  - app/config/learner-plan.ts
+  - app/components/form-question.tsx
+  - "app/components/course-view/**"
+  - app/config/course-view.ts
+  - app/config/learner-doc.ts
+  - app/course-view.css
+  - app/components/course-art.tsx
+  - app/components/course-text.tsx
+  - app/components/learning.tsx
+  - app/components/link-pop.tsx
+  - app/components/preview-device.tsx
+  - app/config/certificate-expiry.ts
+  - app/config/course-look.ts
+  - app/config/device.ts
+  - app/config/done-rule.ts
+  - app/config/evidence.ts
+  - app/config/file-kind.ts
+  - app/config/progress.ts
+  - app/lib/examples.ts
+  - app/lib/keep-focus.ts
+  - app/lib/page-titles.ts
+screens: []
+levels:
+  learners:
+    pages:
+      - { guide: LRN-LRN-QA-01, published: [in-app, help-site] }
+      - { guide: LRN-LRN-HT-02, published: [in-app, help-site] }
+      - { guide: LRN-LRN-QA-02, published: [in-app, help-site] }
+      - { guide: LRN-LRN-QA-03, published: [in-app, help-site] }
+  staff: not-applicable
+  admins: not-applicable
+  it: not-applicable
+  integrators: not-applicable
+  contributors:
+    pages:
+      - { doc: docs/features/course-view.md, published: [github] }
+      - { doc: docs/features/learner-plan.md, published: [github] }

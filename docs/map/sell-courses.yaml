@@ -1,0 +1,35 @@
+# Sell courses. The documentation map (docs/features/documentation.md): this feature's pages at each level.
+id: sell-courses
+name: Sell courses
+area: sell-courses
+integrations: true
+summary: "Learners buy courses on Stripe's payment page, paid into the organisation's own Stripe account."
+roadmap: [117, 136, 137, 138, 157, 158]
+code:
+  - "app/integrations/payments/**"
+  - app/components/form-stamp.tsx
+  - app/server/problem.ts
+screens:
+  - { path: /admin/integrations/payments, guides: [ADM-INT-HT-01, ADM-INT-RF-01] }
+  - { path: /admin/purchases, guides: [ADM-INT-EX-01] }
+levels:
+  learners:
+    pages:
+      - { doc: docs/integrations/buying-a-course.md, published: [github, help-site] }
+  staff: not-applicable
+  admins:
+    pages:
+      - { guide: ADM-INT-HT-01, published: [help-site] }
+      - { guide: ADM-INT-HT-02, published: [help-site] }
+      - { guide: ADM-INT-RF-01, published: [help-site] }
+      - { guide: ADM-INT-EX-01, published: [help-site] }
+  it: not-applicable
+  integrators:
+    pages:
+      - { api: receiveStripeMessage, published: [api-reference, github] }
+      - { api: purchasePaid, published: [api-reference, github] }
+      - { api: purchaseRefunded, published: [api-reference, github] }
+      - { doc: docs/integrations/stripe-set-up.md, published: [github, help-site] }
+  contributors:
+    pages:
+      - { doc: docs/features/course-purchases.md, published: [github] }

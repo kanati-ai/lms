@@ -1,0 +1,52 @@
+{
+  "id": "LRN-STA-HT-01",
+  "title": "Sign in, on this device or another",
+  "sub": "Kanati LMS · Learners · Signing in",
+  "version": 2,
+  "history": [
+    {
+      "version": 1,
+      "date": "2026-11-22",
+      "note": "First version, written for a first-time viewer."
+    },
+    {
+      "version": 2,
+      "date": "2026-11-26",
+      "note": "Recorded again on the new look; captions move to the top when they would cover what is outlined; room under Need help? at the end."
+    }
+  ],
+  "lines": [
+    [
+      "01-opening",
+      "In this video you'll sign in to your learning site, on a computer or a phone. There's no password to remember."
+    ],
+    [
+      "02-enter",
+      "Go to your site's address, and the sign-in page opens. Enter your “Email address”, and select “Email me a sign-in link”."
+    ],
+    [
+      "03-check",
+      "The page looks the same whether or not your address has an account, so check you've typed it correctly."
+    ],
+    [
+      "04-wait",
+      "Nothing after a couple of minutes? Look in your spam or junk folder, or select “Send it again”. If the address is wrong, select “Use a different email”."
+    ],
+    [
+      "05-email",
+      "Open the email on the device you want to use, and select the link. It works once, and expires after the minutes the email says."
+    ],
+    [
+      "06-in",
+      "You're signed in on that device, usually for thirty days. Signing in on a new device doesn't sign you out of the others."
+    ],
+    [
+      "07-trouble",
+      "If a link has expired, the sign-in page tells you, and you can ask for a new one. Still stuck? Ask your administrator."
+    ],
+    [
+      "signoff",
+      "For more information and support on this topic, click “Need help?” at the bottom of the screen."
+    ]
+  ]
+}

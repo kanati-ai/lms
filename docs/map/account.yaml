@@ -1,0 +1,29 @@
+# Your account. The documentation map (docs/features/documentation.md): this feature's pages at each level.
+id: account
+name: Your account
+area: sign-in
+integrations: false
+summary: "Each person's own profile, theme, language, accessibility and notification choices."
+roadmap: []
+code:
+  - app/routes/account/layout.tsx
+  - app/routes/account/profile.tsx
+  - app/routes/account/settings.tsx
+  - app/routes/account/notifications.tsx
+  - app/routes/account/language.tsx
+  - app/routes/account/accessibility.tsx
+  - app/lib/preferences.ts
+  - app/components/field-input.tsx
+screens: []
+levels:
+  learners:
+    pages:
+      - { guide: LRN-MSG-QA-01, published: [in-app, help-site] }
+      - { guide: LRN-STA-HT-02, published: [in-app, help-site] }
+  staff: not-applicable
+  admins: not-applicable
+  it: not-applicable
+  integrators: not-applicable
+  contributors:
+    pages:
+      - { doc: docs/features/learner-menu.md, published: [github] }

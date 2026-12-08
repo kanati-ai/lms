@@ -1,0 +1,84 @@
+{
+  "id": "ADM-PEO-HT-02",
+  "title": "Add people from a spreadsheet",
+  "sub": "Kanati LMS · Administrators · People",
+  "version": 6,
+  "history": [
+    {
+      "version": 1,
+      "date": "2026-11-21",
+      "note": "Pilot: the steps from the written guide."
+    },
+    {
+      "version": 2,
+      "date": "2026-11-21",
+      "note": "Eleven v4 voice, matched lines, outlines on everything named."
+    },
+    {
+      "version": 3,
+      "date": "2026-11-21",
+      "note": "Standard sign-off, larger logo."
+    },
+    {
+      "version": 4,
+      "date": "2026-11-21",
+      "note": "Animated opening card."
+    },
+    {
+      "version": 5,
+      "date": "2026-11-22",
+      "note": "Rewritten for a first-time viewer: where it is, what's safe, what happens next."
+    },
+    {
+      "version": 6,
+      "date": "2026-11-26",
+      "note": "Recorded again on the new look; captions move to the top when they would cover what is outlined; room under Need help? at the end. Words changed for the new look: line 02-open."
+    }
+  ],
+  "lines": [
+    [
+      "01-opening",
+      "In this video you'll add a whole team from a spreadsheet in one go, instead of adding people one at a time."
+    ],
+    [
+      "02-open",
+      "Importing is part of “People”, where you manage everyone on your site. Open “People”, select “Add people”, then “Import from a spreadsheet”."
+    ],
+    [
+      "03-kind",
+      "First, choose what your file holds. Here, it's “People allocated into groups”: one row for each person, with their group."
+    ],
+    [
+      "04-template",
+      "Your file needs a name and an email address for each person. If you're starting from scratch, download the template, which has the columns set up for you."
+    ],
+    [
+      "05-file",
+      "Choose your file. Each column's matched from its heading, so just check they're right, then select “Check rows”."
+    ],
+    [
+      "06-check",
+      "Nothing's changed yet. People are matched by their email address, so anyone already on your site is updated, never duplicated, and nobody's removed."
+    ],
+    [
+      "07-rows",
+      "Each row shows whether it's new, updated or unchanged. A row with a problem is skipped, with the reason, so you can fix it and import it again."
+    ],
+    [
+      "08-apply",
+      "When you're happy, select “Apply”. If you change your mind, you can undo the whole import."
+    ],
+    [
+      "09-done",
+      "Your people are added, and in their groups. Any group that didn't exist yet is created for you."
+    ],
+    [
+      "10-next",
+      "Importing doesn't email anyone. When you're ready, go back to “People”, tick the people to tell, and select “Send welcome email”. They'll get their group's courses when they sign in."
+    ],
+    [
+      "signoff",
+      "For more information and support on this topic, click “Need help?” at the bottom of the screen."
+    ]
+  ]
+}

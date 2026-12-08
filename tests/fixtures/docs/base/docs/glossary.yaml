@@ -1,0 +1,47 @@
+terms:
+  - id: group
+    plain: Group
+    technical: null
+    meaning: People who belong together.
+    variable: { key: group, changedBy: Administrators }
+    avoid: [cohort]
+    appears: [/admin/people]
+  - id: group-lead
+    plain: Group lead
+    technical: null
+    meaning: A group's lead.
+    variable: { key: groupLead, changedBy: Administrators }
+    appears: [/admin/people]
+  - id: learner
+    plain: Learner
+    technical: null
+    meaning: Someone taking courses.
+    variable: { key: learner, changedBy: Administrators }
+    avoid: [student]
+    appears: [/admin/people]
+  - id: course
+    plain: Course
+    technical: null
+    meaning: A piece of learning.
+    variable: { key: course, changedBy: Administrators }
+    appears: [/]
+  - id: certificate
+    plain: Certificate
+    technical: null
+    meaning: Proof of completing a course.
+    variable: { key: certificate, changedBy: Administrators }
+    appears: [/]
+  - id: exam
+    plain: Exam
+    technical: null
+    meaning: A marked test.
+    variable: { key: exam, changedBy: Administrators }
+    appears: [/]
+  - id: organisation-sign-in
+    plain: Organisation sign-in
+    technical: Single sign-on
+    meaning: People sign in with their organisation's own login.
+    variable: null
+    avoid: [SSO login]
+    integrations: true
+    appears: [/admin/integrations/sso, docs/features/single-sign-on.md]

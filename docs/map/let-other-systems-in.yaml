@@ -1,0 +1,33 @@
+# Let other systems in. The documentation map (docs/features/documentation.md): this feature's pages at each level.
+id: let-other-systems-in
+name: Let other systems in
+area: let-other-systems-in
+integrations: true
+summary: "Other systems enrol people and read results through a versioned API, each with a key of its own."
+roadmap: [82, 153]
+code:
+  - "app/integrations/connections/**"
+  - app/config/certificate-expiry.ts
+  - app/lib/key-dates.ts
+  - app/server/problem.ts
+screens:
+  - { path: /admin/integrations/connections, guides: [ADM-INT-HT-03] }
+levels:
+  learners: not-applicable
+  staff: not-applicable
+  admins:
+    pages:
+      - { guide: ADM-INT-HT-03, published: [help-site] }
+  it: not-applicable
+  integrators:
+    pages:
+      - { api: listCourses, published: [api-reference, github] }
+      - { api: createEnrolment, published: [api-reference, github] }
+      - { api: getEnrolment, published: [api-reference, github] }
+      - { api: listResults, published: [api-reference, github] }
+      - { api: listPersonResults, published: [api-reference, github] }
+      - { api: checkCertificate, published: [api-reference, github] }
+      - { doc: docs/integrations/api-getting-started.md, published: [github, help-site] }
+  contributors:
+    pages:
+      - { doc: docs/features/integrations-connections.md, published: [github] }

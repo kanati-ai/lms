@@ -1,0 +1,461 @@
+/* The review screens (docs/features/course-reviews.md, "The review screen"; decision 0054). A course under review
+   is drawn in the course view's frame and with its blocks (course-view.css): what is here is only what reviewing
+   adds to it. The list of pages is the course's Contents panel (.cv-toc) and the comments panel is where a
+   course has Help (.cv-help), wider. Colours are the neutral base of app.css, plus the one colour this screen has
+   of its own: highlighter yellow, which means "marked by a reviewer" and nothing else. Sizes that hold words are
+   in rem. */
+
+:root{--rv-mark:rgba(255,204,0,.36);--rv-markon:rgba(255,204,0,.62)}
+html[data-theme="dark"]{--rv-mark:rgba(255,214,10,.26);--rv-markon:rgba(255,214,10,.46)}
+
+/* ---------- the frame: the course view's, with comments where a course has Help ---------- */
+/* --rv-hit is the size of what is pressed in a block's margin: a pin, and the Comment button. */
+/* --rv-pw is the width of the margin's column of pins: wide enough for "Must fix" under a must-fix comment's number. */
+/* The top bar across the whole width, as on the designer's screens, with the panels beneath it (decision 0094). */
+.rv-top{flex:none;position:relative;z-index:20;display:flex;align-items:center;gap:8px;min-height:var(--k-bar-h);min-width:0;padding:0 max(12px,env(safe-area-inset-right,0px)) 0 max(12px,env(safe-area-inset-left,0px));background:var(--pane);border-bottom:1px solid var(--hair);color:var(--ink)}
+.rv-tcrs{display:flex;align-items:center;gap:8px;min-width:0;flex:1 1 0;margin-right:auto}
+.rv-tmark{flex:none;display:grid}
+.rv-tname{display:flex;flex-direction:column;gap:1px;min-width:0}
+.rv-ttitle{margin:0;font-size:.875rem;font-weight:600;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rv-tsub{margin:0;font-size:.75rem;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rv-ttools{display:flex;align-items:center;gap:8px;flex:none}
+.rv-lhead{font-size:var(--fs-label);font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--ink2)}
+.rv-frame{--cv-hw:21rem;--rv-hit:30px;--rv-pw:max(var(--rv-hit),2.75rem)}
+/* Until scripts run the comments are open on a computer and folded on a tablet or a phone. */
+@media (min-width:1024px){
+  .cv-frame.rv-frame[data-help="auto"]{--cv-c3:var(--cv-hw)}
+  .cv-frame.rv-frame[data-help="auto"] .cv-help{visibility:visible;border-left-color:var(--hair);transition:none}
+  .rv-frame[data-help="auto"] .rv-badge{display:none}
+}
+.rv-where{flex:1}
+/* While the comments are folded away their button carries the count of open comments on the page shown. */
+.rv-badge{position:absolute;top:-3px;right:-5px;min-width:17px;height:17px;padding:0 4px;border-radius:8px;background:var(--ink);color:var(--pane);font-size:var(--fs-label);font-weight:600;line-height:17px;text-align:center}
+.rv-frame[data-help="open"] .rv-badge{display:none}
+
+/* ---------- the list of pages ---------- */
+.rv-csum{margin-top:8px}
+.rv-te{display:flex;align-items:center;gap:8px}
+.rv-chw{font-size:.75rem;font-weight:600;color:var(--acct);white-space:nowrap}
+/* On the row of the page shown, whose background is tinted, "Changed" is in ink for contrast. */
+.cv-ti.h .rv-chw{color:var(--ink)}
+.rv-cn{display:inline-block;min-width:17px;height:17px;padding:0 4px;border-radius:8px;background:var(--rv-mark);color:var(--ink);font-size:var(--fs-label);font-weight:600;line-height:17px;text-align:center;white-space:nowrap}
+.rv-last{margin-top:4px}
+.rv-tfoot{display:grid;gap:2px}
+.rv-sw{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:32px;padding:2px 4px 2px 8px;cursor:pointer}
+.rv-tfoot .cv-leave{text-decoration:none}
+.rv-who{display:flex;align-items:center;gap:8px;min-width:0;margin-top:8px;padding:8px 8px 0;border-top:1px solid var(--hair2)}
+.rv-who b{display:block;font-weight:600;line-height:1.25;overflow-wrap:anywhere}
+.rv-who small{display:block;font-size:var(--fs-label);color:var(--ink2)}
+
+/* ---------- the page: the learner's column, with a margin beside it for comments ---------- */
+.rv-card{max-width:calc(var(--cv-col) + 64px + var(--rv-pw) + 4px + var(--rv-hit) + 8px)}
+/* The margin is two columns side by side, the pins and the tools, so pins add no height to a block until it has more
+   of them than it has tools. */
+.rv-b{position:relative;display:grid;grid-template-columns:minmax(0,1fr) calc(var(--rv-pw) + 4px + var(--rv-hit));column-gap:8px;align-items:start;border-radius:8px}
+.rv-bc{min-width:0}
+.rv-g{display:flex;align-items:flex-start;gap:4px}
+.rv-gp{display:grid;gap:4px;justify-items:center;width:var(--rv-pw)}
+.rv-gt{display:grid;gap:4px;justify-items:center;width:var(--rv-hit)}
+/* A tool's name, beside it while it is pointed at or has keyboard focus; Escape, wherever focus is, hides it
+   (data-tipoff). The words are left out of what a screen reader hears (the empty alternative after "/"), as the
+   button is named in full. */
+.rv-g [data-tip]{position:relative}
+/* Pointed at with a mouse (never a lingering touch), or reached with the keyboard; pressing the tool hides it. */
+.rv-g [data-tip]:focus-visible:not([data-tipoff])::after,.rv-g [data-tip][data-hover]:not([data-tipoff])::after{content:attr(data-tip);content:attr(data-tip) / "";position:absolute;z-index:5;top:50%;right:calc(100% + 6px);transform:translateY(-50%);padding:4px 8px;border-radius:8px;background:var(--ink);color:var(--pane);font-size:.75rem;font-weight:600;line-height:1.3;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.18)}
+/* The gap between a tool and its name is bridged, so the pointer can move onto the name and it stays (WCAG 1.4.13). */
+.rv-g [data-tip][data-hover]:not([data-tipoff])::before{content:"";position:absolute;top:0;bottom:0;right:100%;width:8px}
+/* What the margin's tools are, in words, at the top of a page for anyone who can comment. */
+.rv-key{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin:12px 0 0;padding:8px 12px;border-radius:12px;background:var(--tile);font-size:.8125rem;line-height:1.4;color:var(--ink2)}
+.rv-key>span{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.rv-key b{font-weight:600;color:var(--ink)}
+/* Beside its margin a block keeps to the column: its media does not run wider, or edge to edge on a phone. */
+.rv-b .cv-media,.rv-b .cv-media.wide,.rv-b .rv-bc .cv-media.full,.rv-b .rv-bc .cv-docl,.rv-b .rv-bc .cv-docl.wide,.rv-b .rv-bc .cv-docl.full{width:auto;margin-inline:0}
+.rv-b .cv-media.full .cv-plate{border-radius:var(--k-r-card,16px);border-inline-width:1px;border-inline-style:solid}
+.rv-vunder{margin-top:8px}
+/* The width learners get, for media drawn at the column's width here. */
+.rv-wnote{margin:8px 4px 0;font-size:.8125rem;line-height:1.4;color:var(--ink2)}
+.rv-b .cv-plate{border-radius:var(--k-r-card,16px);border-inline-width:1px;border-inline-style:solid}
+.rv-b .cv-mline,.rv-b .cv-more{margin-inline:0}
+/* A pin: an open comment's number, in the page's own ink. */
+.rv-pin{width:var(--rv-hit);height:var(--rv-hit);display:grid;place-items:center;border-radius:8px;flex:none;cursor:pointer}
+.rv-pinn{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 4px;border-radius:12px;background:var(--pane);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink);font-size:var(--fs-label);font-weight:600;line-height:1;flex:none}
+.rv-pinn.off{color:var(--ink2);box-shadow:inset 0 0 0 1.5px var(--ink2)}
+.rv-pin:hover .rv-pinn{background:var(--ink);color:var(--pane)}
+/* A must-fix comment's pin says so in words, under its filled number. */
+.rv-pin.must{width:var(--rv-pw);height:auto;min-height:var(--rv-hit);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px 0}
+.rv-pinw{font-size:0.75rem;font-weight:600;line-height:1;letter-spacing:.01em;color:var(--ink);white-space:nowrap}
+/* The Comment button: its icon in a block's margin, the icon and the word elsewhere. */
+.rv-cb{width:var(--rv-hit);height:var(--rv-hit);border-radius:8px;display:inline-grid;place-items:center;color:var(--ink2);flex:none;cursor:pointer}
+.rv-cb:hover{background:var(--sel);color:var(--ink)}
+.rv-cbw{width:auto;height:auto;min-height:var(--rv-hit);display:inline-flex;align-items:center;gap:8px;padding:2px 8px 2px 8px;background:var(--sel);color:var(--ink);font-size:var(--fs-text);font-weight:600;line-height:1.3}
+.rv-cbw:hover{background:var(--ink4)}
+/* On the visitor demo a button in the margin shows the lock as a mark; its words are still read out. */
+.rv-cb[data-demo-locked-entry]:not(.rv-cbw){height:auto;min-height:var(--rv-hit);gap:2px;padding:4px 0}
+.rv-cb[data-demo-locked-entry]:not(.rv-cbw)::after{content:"";width:16px;height:16px;margin:0;padding:0;border-radius:50%;background-position:50% 50%}
+/* Changed since the round before: a bar in the margin, and the words. */
+.rv-chg::before{content:"";position:absolute;left:-14px;top:3px;bottom:3px;width:3px;border-radius:4px;background:var(--acc)}
+.rv-sec.rv-chg{position:relative}
+.rv-chgl{display:inline-block;margin-top:8px;font-size:var(--fs-label);font-weight:600;line-height:1.3;color:var(--acct)}
+.rv-chgp{margin:8px 0 0}
+/* A place shown from its comment says where it is for a moment. */
+.rv-flash{animation:rv-flash 1000ms var(--ease)}
+@keyframes rv-flash{0%,60%{box-shadow:0 0 0 6px var(--rv-markon)}100%{box-shadow:0 0 0 6px transparent}}
+/* The words a comment quotes, marked on the page. A highlight takes no variables in every browser, so its two
+   shades are written out: each keeps the page's words above 4.5 to 1. */
+::highlight(rv-quote){background-color:rgba(255,204,0,.45)}
+html[data-theme="dark"] ::highlight(rv-quote){background-color:rgba(255,214,10,.3)}
+/* Under a page that is one thing (a video, a document, a check, a package): its pins and its Comment button. */
+.rv-under{display:flex;align-items:center;flex-wrap:wrap;gap:8px 8px;margin-top:16px;border-radius:8px}
+.rv-at{flex:1 1 12rem;min-width:0;font-size:var(--fs-text);line-height:1.4;color:var(--ink2)}
+.rv-exam{margin-top:24px;padding:16px 16px;border-radius:var(--k-r-card,16px);background:var(--tile);border:1px solid var(--tedge);font-size:1rem;line-height:1.55;color:var(--cv-body)}
+/* The page's settings, in a line at its foot. */
+.rv-set{margin-top:24px;padding-top:12px;border-top:1px solid var(--hair);border-radius:0}
+.rv-set p{margin:4px 0 0;font-size:.875rem;line-height:1.5;color:var(--ink2)}
+
+/* ---------- the Overview and the decision: frame text, in sections and tiles ---------- */
+.rv-ask{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;margin-top:20px;padding:16px 16px;border-radius:var(--k-r-card,16px);border:1px solid var(--hair)}
+.rv-ask>div:only-child{grid-column:1/-1}
+.rv-ask b{display:block;font-size:0.875rem;font-weight:600;line-height:1.35}
+.rv-ask q,.rv-ask p{display:block;quotes:none;margin:8px 0 0;font-size:1rem;line-height:1.55;color:var(--cv-body);overflow-wrap:anywhere}
+.rv-ask q::before,.rv-ask q::after{content:none}
+.rv-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(9rem,1fr));gap:8px;margin-top:12px}
+.rv-tl{padding:12px;border-radius:16px;background:var(--tile);border:1px solid var(--tedge);min-width:0}
+.rv-tl b{display:block;font-size:var(--fs-figure);font-weight:600;letter-spacing:-.03em;line-height:1}
+.rv-tl b small{margin-left:4px;font-size:0.875rem;font-weight:600;letter-spacing:-.01em;color:var(--ink2)}
+.rv-tl span{display:block;margin-top:8px;font-size:.75rem;line-height:1.35;color:var(--ink2)}
+/* Past its review-by date: red, and it says "Overdue". */
+.rv-tl.bad b,.rv-tl.bad b small,.rv-tl.bad span{color:var(--badt)}
+.rv-tip{margin:12px 0 0;padding:8px 12px;border-radius:12px;background:var(--tile);font-size:var(--fs-text);line-height:1.45;color:var(--ink2)}
+.rv-tip b{font-weight:600;color:var(--ink)}
+.rv-sec{margin-top:32px;min-width:0}
+.rv-sh{display:flex;align-items:center;flex-wrap:wrap;gap:8px 8px}
+.rv-sh h2{margin:0;font-size:1.25rem;font-weight:600;letter-spacing:-.02em;line-height:1.2}
+.rv-sh .rv-chgl{margin-top:0}
+.rv-acts{margin-left:auto;display:inline-flex;align-items:center;gap:4px}
+.rv-sub{margin:8px 0 0;font-size:var(--fs-text);line-height:1.45;color:var(--ink2)}
+/* A heading of the course home inside the reviewer's Course home section (decision 0096). */
+.rv-h3{margin:16px 0 0;font-size:var(--fs-text);font-weight:600;line-height:1.3;color:var(--ink)}
+.rv-brief{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 24px;margin:8px 0 0}
+.rv-brief>div{min-width:0;padding:8px 0;border-top:1px solid var(--hair2)}
+.rv-brief>.w{grid-column:1/-1}
+.rv-brief dt{font-size:var(--fs-label);font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--ink2)}
+.rv-brief dd{margin:4px 0 0;font-size:0.875rem;line-height:1.45;color:var(--cv-body);overflow-wrap:anywhere}
+.rv-outc{margin:0;padding:0 0 0 1.4em;list-style:decimal}
+.rv-outc li{padding:2px 0}
+.rv-cover{max-height:10rem;border-radius:12px}
+.rv-rows{display:grid;gap:8px;margin:8px 0 0;padding:0;list-style:none}
+.rv-srow{display:flex;align-items:center;gap:12px;min-width:0;padding:8px 12px;border-radius:16px;background:var(--tile);border:1px solid var(--tedge)}
+.rv-pic{width:32px;height:38px;border-radius:8px;background:var(--pane);border:1px solid var(--hair);display:grid;place-items:center;color:var(--ink2);flex:none}
+.rv-nm{flex:1;min-width:0}
+.rv-nm b{display:block;font-size:.875rem;font-weight:600;line-height:1.3;overflow-wrap:anywhere}
+.rv-nm small{display:block;font-size:.75rem;color:var(--ink2);overflow-wrap:anywhere}
+.rv-use{font-size:var(--fs-label);font-weight:600;color:var(--ink2);white-space:nowrap}
+.rv-links{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 0}
+.rv-sec>.k-field{display:block;margin-top:8px}
+.rv-sh label{font:inherit}
+.rv-empty{margin:8px 0 0;padding:12px;border-radius:16px;border:1px dashed var(--ink3);font-size:.875rem;color:var(--ink2);text-align:center}
+.rv-raised{margin:8px 0 0;padding:0;list-style:none}
+/* What the reviewer raised: the number, the comment, and under it where it is, on one or two lines. */
+.rv-drow{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 8px;align-items:center;width:100%;min-height:44px;padding:8px 12px;border-radius:12px;color:var(--ink);text-align:left;cursor:pointer}
+.rv-drow:hover{background:var(--sel)}
+.rv-dt{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:.875rem;line-height:1.4;overflow-wrap:anywhere}
+.rv-drow em{grid-column:2;font-style:normal;font-size:.75rem;color:var(--ink2);text-align:left;overflow-wrap:anywhere}
+/* A reviewer's note with their decision. */
+.rv-dnote{display:block;margin-top:2px;font-size:var(--fs-text);line-height:1.45;color:var(--ink2);overflow-wrap:anywhere}
+/* The comments panel never scrolls as a whole when the box takes focus: its heading and switch stay in view. */
+.cv-help.rv-fb{overflow:clip}
+/* The panel is its heading over its list, and only the list scrolls. */
+.rv-fb-in{display:flex;flex-direction:column}
+.rv-done{display:grid;justify-items:center;gap:8px;padding:32px 0 8px;text-align:center}
+.rv-done .cv-kick{margin:0}
+.rv-big{width:64px;height:64px;margin-bottom:8px;border-radius:50%;background:var(--ink);color:var(--pane);display:grid;place-items:center}
+.rv-nx{max-width:27.5rem;margin:0;font-size:0.875rem;line-height:1.55;color:var(--ink2)}
+/* The confirm step of a decision: what will happen and the note, before anything is decided. */
+.rv-will{display:grid;gap:8px;margin:8px 0 0;padding:0;list-style:none}
+.rv-will li{position:relative;padding-left:16px;font-size:1rem;line-height:1.5;color:var(--cv-body)}
+.rv-will li::before{content:"";position:absolute;left:2px;top:.6em;width:6px;height:6px;border-radius:50%;background:var(--ink2)}
+.rv-note{margin:8px 0 0;padding:12px 12px;border-radius:12px;background:var(--tile);border:1px solid var(--tedge);font-size:1rem;line-height:1.55;color:var(--cv-body);white-space:pre-wrap;overflow-wrap:anywhere}
+/* The decision's two buttons, at the right of the bottom bar. */
+.rv-end{display:flex;gap:8px;flex:none}
+
+/* ---------- the comments panel ---------- */
+.rv-hh{gap:8px;flex-wrap:wrap}
+.rv-hh h2{flex:1 0 auto;white-space:nowrap}
+/* Which comments show sits on its own row under the heading and Close, however many choices it has. */
+.rv-hh .k-seg{flex:1 0 100%;display:flex}
+.rv-hh .k-seg>button{flex:1}
+.rv-hb{padding:8px;outline:none}
+.rv-hb:focus-visible{outline:2.5px solid var(--focus);outline-offset:-3px}
+.rv-cards{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.rv-hint{margin:0;padding:24px 16px;text-align:center;line-height:1.5;color:var(--ink2)}
+.rv-hint b{display:block;margin-bottom:4px;font-size:.875rem;color:var(--ink)}
+/* The box a comment is written in. */
+.rv-comp{display:grid;gap:8px;min-width:0;margin-bottom:8px;padding:12px;border-radius:16px;background:var(--pane);box-shadow:0 0 0 1px var(--acc),0 8px 26px rgba(0,0,0,.1)}
+.rv-on{margin:0;font-size:var(--fs-label);font-weight:600;letter-spacing:.05em;text-transform:uppercase;line-height:1.35;color:var(--ink2);overflow-wrap:anywhere}
+/* The words a comment quotes: a bar of highlighter beside them. */
+.rv-cq{margin:0;padding:2px 0 2px 8px;border-left:3px solid var(--rv-markon);font-size:var(--fs-text);line-height:1.45;color:var(--ink2);overflow-wrap:anywhere}
+.rv-comp .k-field{font-size:.875rem}
+.rv-file{display:grid;gap:4px;font-size:.75rem;color:var(--ink2)}
+.rv-file input{max-width:100%;font-size:.75rem;color:var(--ink)}
+.rv-err{margin:0;font-size:var(--fs-text);font-weight:600;color:var(--badt)}
+.rv-crow{display:flex;justify-content:flex-end;gap:8px}
+.rv-crow .k-btn{min-height:32px;padding:4px 12px;border-radius:var(--k-r-ctl,12px);font-size:var(--fs-text);box-shadow:none}
+.rv-crow .k-btn-alt{background:var(--sel);color:var(--ink)}
+/* A comment's card. */
+.rv-cc{display:grid;gap:8px;min-width:0;padding:12px;border-radius:16px;background:var(--pane);box-shadow:0 0 0 1px var(--hair);outline:none}
+.rv-cc:focus{box-shadow:0 0 0 2px var(--ink)}
+.rv-cc.res{background:none}
+.rv-ch{display:flex;align-items:center;gap:8px;min-width:0}
+.rv-ch b{flex:1;min-width:0;font-weight:600;overflow-wrap:anywhere}
+.rv-ch small{font-size:var(--fs-label);color:var(--ink2);white-space:nowrap}
+.rv-cw{margin:0;font-size:.75rem;color:var(--ink2);overflow-wrap:anywhere}
+.rv-ct{margin:0;font-size:.875rem;line-height:1.45;color:var(--cv-body);white-space:pre-wrap;overflow-wrap:anywhere}
+.rv-cc.res .rv-ct{color:var(--ink2)}
+.rv-cimg{max-width:100%;max-height:12rem;border-radius:12px}
+.rv-rep{padding:8px 12px;border-radius:12px;background:var(--tile);font-size:var(--fs-text);line-height:1.45;color:var(--cv-body)}
+.rv-rep b{display:block;margin-bottom:2px;font-size:.75rem;font-weight:600;color:var(--ink)}
+.rv-rep p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.rv-cf{display:flex;flex-wrap:wrap;gap:8px}
+.rv-reply{display:flex;align-items:center;gap:8px}
+.rv-reply .k-field{min-height:2rem;padding:0.25rem 8px;border-radius:8px;font-size:var(--fs-text)}
+
+/* ---------- the reviewer's tools (decision 0057) ---------- */
+/* A must-fix comment's number is filled; a suggestion's is outlined. Its words say which as well. */
+.rv-pinn.must{background:var(--ink);color:var(--pane)}
+.rv-pinn.must.off{background:var(--ink2);color:var(--pane)}
+.rv-tags{display:flex;flex-wrap:wrap;gap:4px;margin:0}
+.rv-tag{display:inline-block;padding:1px 8px;border-radius:8px;background:var(--sel);font-size:var(--fs-label);font-weight:600;line-height:1.5;color:var(--ink)}
+/* A suggested edit: the words now struck through, the new words underlined, each named, never colour alone. */
+.rv-sg{display:grid;gap:2px}
+.rv-sgk{font-size:var(--fs-label);font-weight:600;color:var(--ink2)}
+.rv-sg del{color:var(--ink2);text-decoration:line-through;text-decoration-thickness:1.5px}
+.rv-sg ins{color:var(--ink);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
+.rv-fld{display:grid;gap:4px;font-size:.75rem;color:var(--ink2)}
+.rv-labs .k-chip{min-height:1.75rem;font-size:.75rem}
+.rv-sev{justify-self:start}
+.rv-tools{display:flex;flex-wrap:wrap;align-items:flex-start;gap:8px}
+.rv-tools .rv-file{flex:1 1 12rem}
+/* Choosing files: the site's own button, with the files chosen listed under it, each with Remove. The browser's own
+   control is kept, out of sight, so the keyboard and a plain form still reach it. */
+.rv-pick{position:relative;display:grid;gap:8px;justify-items:start;min-width:0;flex:1 1 12rem}
+.rv-pickin{position:absolute;top:0;left:0;width:1px;height:1px;opacity:0;overflow:hidden;clip-path:inset(50%)}
+.rv-pickb{gap:8px}
+.rv-pickin:focus-visible+.rv-pickb{outline:2.5px solid var(--focus);outline-offset:2px}
+/* Removing a comment asks first. */
+.rv-rmq{display:grid;gap:8px;padding:8px 12px;border-radius:12px;background:var(--tile);border:1px solid var(--tedge)}
+.rv-rmq p{margin:0;font-size:var(--fs-text);line-height:1.45;color:var(--ink)}
+.rv-rmq .rv-crow{justify-content:flex-start}
+.rv-danger{background:var(--ink);color:var(--pane)}
+.rv-danger:hover{background:var(--ink2);color:var(--pane)}
+.rv-linkf{display:grid;gap:4px;font-size:.75rem;color:var(--ink2)}
+.rv-linkf .k-field{min-height:2rem;font-size:var(--fs-text)}
+/* What a comment carries: files and links as chips, pictures shown, a spoken comment with its player. */
+.rv-atts{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
+.rv-att{display:inline-flex;align-items:center;gap:8px;max-width:100%;min-width:0;min-height:28px;padding:2px 8px;border-radius:8px;background:var(--tile);border:1px solid var(--tedge);font-size:.75rem;overflow-wrap:anywhere}
+.rv-att a{color:var(--ink);text-decoration:underline;text-underline-offset:2px}
+.rv-att small{color:var(--ink2);white-space:nowrap}
+/* A picture being attached to a comment, with the field for its short description under its name. */
+.rv-attd{display:flex;flex-wrap:wrap;width:100%;padding:8px 8px}
+.rv-desc{display:grid;gap:4px;flex-basis:100%}
+.rv-desc label{color:var(--ink);font-size:.75rem;font-weight:600}
+.rv-attx{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:8px;color:var(--ink2);cursor:pointer}
+.rv-attx:hover{background:var(--sel);color:var(--ink)}
+.rv-attp{flex-basis:100%}
+.rv-attp a{display:inline-block;max-width:100%;border-radius:12px}
+.rv-attp img{display:block}
+.rv-voice{display:grid;gap:8px;flex-basis:100%;min-width:0}
+.rv-voice audio{width:100%;height:36px}
+.rv-vt{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:.75rem;font-weight:600;color:var(--ink)}
+.rv-vs{display:block;margin:0;font-size:.75rem;font-weight:400;line-height:1.4;color:var(--ink2)}
+.rv-rec{display:grid;gap:8px;justify-items:start}
+.rv-rec .cv-tbtn{gap:8px}
+.rv-live{background:var(--ink);color:var(--pane)}
+.rv-live:hover{background:var(--ink2)}
+/* The pages ticked off as checked: a tick in the list, and how many of all. */
+.rv-tk{display:inline-grid;place-items:center;color:var(--ink)}
+.rv-prog{display:grid;gap:4px;margin-top:12px}
+.rv-bar{display:block;height:4px;border-radius:4px;background:var(--ink4);overflow:hidden}
+.rv-bar i{display:block;height:100%;border-radius:4px;background:var(--ink)}
+.rv-prog small{font-size:.75rem;color:var(--ink2)}
+.rv-chkf{display:contents}
+/* The brief, the outcomes and the sources take comments a line at a time. */
+.rv-bline dd{display:flex;align-items:flex-start;gap:8px}
+.rv-bline dd>span:first-child{flex:1;min-width:0}
+.rv-lacts{display:inline-flex;align-items:center;gap:2px;flex:none;margin-left:auto}
+.rv-outl{margin:8px 0 0;padding:0;list-style:none}
+.rv-outl li{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:8px;align-items:start;padding:8px 0;border-top:1px solid var(--hair2)}
+.rv-on1{padding-top:2px;font-size:.75rem;font-weight:600;color:var(--ink2)}
+.rv-ot{font-size:0.875rem;line-height:1.4;color:var(--cv-body);overflow-wrap:anywhere}
+.rv-ot small{display:block;margin-top:2px;font-size:.75rem;color:var(--ink2)}
+/* Adding references: two plain forms, one column each, every label above its own field. */
+.rv-refadd{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;margin-top:12px}
+.rv-refform{display:grid;gap:8px;justify-items:start;min-width:0;font-size:.75rem;color:var(--ink2)}
+.rv-refform .rv-fld{justify-self:stretch}
+.rv-reflink .k-field{width:100%;min-width:0;min-height:2rem;font-size:var(--fs-text)}
+.rv-refform .rv-err{justify-self:stretch}
+.rv-file input,.rv-linkf .k-field{min-width:0;width:100%}
+.rv-inl{display:contents}
+.rv-warn{display:flex;align-items:center;gap:12px;margin-top:12px;padding:12px 12px;border-radius:16px;border:1px solid var(--hair)}
+.rv-warn span{flex:1;min-width:0;font-size:.875rem;line-height:1.4;overflow-wrap:anywhere}
+.rv-warn b{font-weight:600}
+/* A picture's marked areas: a box in highlighter yellow with its pin at the corner. */
+.rv-pict{position:relative}
+.rv-over{position:absolute;z-index:2;pointer-events:none}
+.rv-over.drawing{pointer-events:auto;cursor:crosshair;touch-action:none;outline:2px dashed var(--acc);outline-offset:4px;border-radius:4px}
+.rv-area{position:absolute;border:2px solid var(--ink);border-radius:8px;background:var(--rv-mark)}
+.rv-area.must{border-width:3px}
+.rv-apin{position:absolute;top:calc(var(--rv-hit) / -2);right:calc(var(--rv-hit) / -2);pointer-events:auto}
+.rv-dbox{position:absolute;border:2px dashed var(--ink);border-radius:8px;background:var(--rv-mark);cursor:pointer}
+/* While an area is marked, how to do it sits above the picture, in view. */
+.rv-pict.marking{display:flex;flex-direction:column}
+.rv-pict.marking .rv-marking{order:-1;margin:0 0 8px;scroll-margin-top:calc(var(--k-bar-h,52px) + 10px)}
+.rv-marking{display:grid;gap:8px;margin-top:8px;padding:8px 12px;border-radius:12px;background:var(--tile);font-size:var(--fs-text);line-height:1.45;color:var(--ink2)}
+.rv-marking p{margin:0}
+/* A video's moments: a line under it with a pin at each moment commented on. */
+.rv-vmarks{position:relative;flex-basis:100%;height:var(--rv-hit);margin:0 calc(var(--rv-hit) / 2) 4px;padding:0;list-style:none;border-top:2px solid var(--ink4)}
+.rv-vmarks li{position:absolute;top:0;transform:translateX(-50%)}
+.rv-vmarks.plain{display:flex;gap:4px;margin-inline:0}
+.rv-vmarks.plain li{position:static;transform:none}
+
+/* ---------- the pane when it is narrow: a phone, or a computer with both panels open ---------- */
+@container cvpane (max-width:620px){
+  /* The top bar has no path under the page's name here, so it needs no room for one. */
+  .rv-frame .cv-bar{padding-bottom:0}
+  .rv-chg::before{left:-10px}
+  .rv-brief{grid-template-columns:minmax(0,1fr)}
+  .rv-srow{flex-wrap:wrap}
+  /* On a phone the margin is one column, the tools, as wide as anything to press, so the course's words keep
+     close to the width learners get; a block's pins go in a line under it instead, adding one line at most. */
+  .rv-b{grid-template-columns:minmax(0,1fr) var(--rv-hit)}
+  .rv-g{display:contents}
+  .rv-bc{grid-column:1;grid-row:1}
+  .rv-gt{grid-column:2;grid-row:1 / span 2}
+  .rv-gp{grid-column:1;grid-row:2;display:flex;flex-wrap:wrap;gap:4px;width:auto}
+  .rv-gp:empty{display:none}
+  .rv-card{max-width:calc(var(--cv-col) + 64px + var(--rv-hit) + 8px)}
+  /* The bottom bar's words stay on one line: Back is its arrow (it is named in full for a screen reader). */
+  .cv-nav .k-btn{white-space:nowrap}
+  .cv-nav .cv-bk .cv-lbl{display:none}
+  .cv-nav .k-btn.cv-bk{min-width:44px;padding-inline:12px}
+  /* The decision's two buttons have the bottom bar, with Back as its arrow; they stack if they must. */
+  .rv-two .cv-fm,.rv-two .cv-lbl,.rv-two .cv-pos{display:none}
+  .rv-two .k-btn.cv-bk{min-width:44px;padding-inline:12px}
+  .rv-two .rv-end{flex:1 1 auto;flex-wrap:wrap;justify-content:flex-end}
+  .rv-two .rv-end .k-btn{padding-inline:12px}
+}
+
+/* ---------- tablets: the panels slide over the page (course-view.css); everything to press is 44 pixels ---------- */
+@media (max-width:1023px){
+  .rv-frame{--rv-hit:44px}
+  .cv-help.rv-fb{width:min(21rem,88%)}
+  .rv-badge{top:4px;right:2px}
+  .rv-sw{min-height:44px}
+  .rv-hh .k-seg>button{min-height:44px}
+  .rv-crow .k-btn{min-height:44px;padding-inline:16px}
+  .rv-file input{min-height:44px}
+  .rv-reply .k-field{min-height:44px}
+  .rv-tfoot .cv-leave{min-height:44px}
+  .rv-labs .k-chip,.rv-sev>button{min-height:44px}
+  .rv-attx{width:44px;height:44px}
+  .rv-linkf .k-field,.rv-reflink .k-field{min-height:44px}
+  .rv-pickb{min-height:44px;padding-inline:12px}
+  /* A reference's name is pressed to open it: as tall as anything else to press. */
+  .rv-srow .rv-nm a{display:flex;align-items:center;min-height:44px}
+}
+
+/* ---------- phones: the panels come up from the bottom ---------- */
+@media (max-width:699px){
+  .cv-help.rv-fb{width:100%}
+  /* On the decision the two buttons have the bottom bar, so the list's button stays in the top bar. */
+  .rv-frame[data-deciding] .cv-btoc{display:grid}
+}
+
+@media (prefers-contrast:more){
+  .rv-cc{box-shadow:0 0 0 1px var(--ink2)}
+  .rv-ask,.rv-srow,.rv-tl,.rv-exam{border-color:var(--ink2)}
+}
+
+/* ---------- the Reviews page and the round report, in the site's frame ---------- */
+/* An open round past its review-by date: red, and it says "Overdue". */
+.rv-late{color:var(--badt);font-weight:600}
+/* The round report: a document in a reading column, which prints without the site's frame. */
+.rv-report{max-width:46rem;margin-inline:auto;font-size:0.875rem;line-height:1.5;color:var(--ink)}
+.rv-rtop{display:flex;flex-wrap:wrap;gap:8px}
+.rv-rkick{margin:20px 0 8px;font-size:var(--fs-text);font-weight:600;color:var(--ink2)}
+.rv-report h1{margin:0;font-size:1.75rem;font-weight:600;letter-spacing:-.025em;line-height:1.15;text-wrap:balance;overflow-wrap:anywhere}
+.rv-rmeta{margin:8px 0 0;color:var(--ink2)}
+.rv-rsec{margin-top:32px}
+.rv-rsec h2{margin:0 0 8px;font-size:1rem;font-weight:600;letter-spacing:-.015em;line-height:1.25;overflow-wrap:anywhere}
+.rv-rlist{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.rv-rlist .rv-cc{break-inside:avoid}
+@media print{
+  .rv-rtop{display:none}
+  .rv-report{max-width:none}
+  .rv-rlist .rv-cc{box-shadow:none;border:1px solid #999}
+}
+
+/* The course on the Overview as the designer's module cards (agreed design, decision 0072): one card a module. */
+.rv-mods{margin-top:16px}
+.rv-modsh{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:12px}
+.rv-modsh h2{font-size:var(--fs-title, 1rem);font-weight:600;margin:0}
+.rv-modsh small{color:var(--ink2);font-size:var(--fs-label)}
+/* A card is never wider than the room it has: in a narrow pane it is the pane's width. */
+.rv-mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(240px,100%),1fr));gap:12px}
+.rv-mod{display:flex;flex-direction:column;min-width:0;border-radius:16px;background:var(--pane);border:1px solid var(--hair)}
+.rv-mod.rv-modcol{box-shadow:inset 0 4px 0 var(--c)}
+.rv-modh{display:flex;align-items:center;gap:8px;padding:12px;border-bottom:1px solid var(--hair2);min-width:0}
+.rv-modh h3{flex:1;min-width:0;margin:0;font-size:var(--fs-text);font-weight:600;line-height:1.3}
+.rv-modh small{color:var(--ink2);font-size:var(--fs-label);white-space:nowrap}
+.rv-modh h3{overflow-wrap:anywhere}
+.rv-modsh{flex-wrap:wrap}
+.rv-mnum{display:inline-flex;align-items:center;justify-content:center;flex:none;width:24px;height:24px;border-radius:8px;background:var(--ink);color:var(--pane);font-size:var(--fs-label);font-weight:600}
+.rv-modcol .rv-mnum{background:var(--c);color:var(--tc-on, var(--pane))}
+.rv-mod ul{list-style:none;margin:0;padding:4px}
+.rv-mit{display:flex;align-items:flex-start;gap:8px;width:100%;min-height:44px;padding:8px;border:0;border-radius:12px;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.rv-mit:hover{background:var(--sel)}
+.rv-mit svg{flex:none;margin-top:2px;color:var(--ink2)}
+.rv-mitt{display:flex;flex-direction:column;min-width:0}
+.rv-mitt b{font-weight:600;font-size:var(--fs-text);overflow-wrap:anywhere}
+.rv-mitt small{color:var(--ink2);font-size:var(--fs-label)}
+/* The course's home line at the top of the Overview, as on the designer's Design screen. */
+.rv-home{display:flex;align-items:center;gap:12px;padding:16px;border-radius:16px;background:var(--pane);border:1px solid var(--hair)}
+.rv-homei{flex:none}
+.rv-homet{margin:0;font-size:1.25rem;font-weight:600;line-height:1.25;text-wrap:balance;overflow-wrap:anywhere}
+.rv-homes{margin:4px 0 0;color:var(--ink2);font-size:var(--fs-text);overflow-wrap:anywhere}
+/* The left column's sections (agreed design): the designer's brief and what changed, above the pages. */
+.rv-lsec{padding:12px 16px;border-bottom:1px solid var(--hair2)}
+.rv-lsec p{margin:4px 0 0;font-size:var(--fs-text);color:var(--ink);overflow-wrap:anywhere}
+.rv-lh{margin:0;font-size:var(--fs-label);font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--ink2)}
+.rv-lpages{padding:12px 16px 4px}
+.rv-lchg{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:4px}
+.rv-lchg a{display:flex;flex-direction:column;padding:8px 12px;border-radius:12px;background:var(--tile);color:var(--ink);text-decoration:none}
+.rv-lchg a:hover{background:var(--sel)}
+.rv-lchg b{font-weight:600;font-size:var(--fs-text)}
+.rv-lchg small{color:var(--ink2);font-size:var(--fs-label)}
+/* The review's own bar under the top bar (agreed design). */
+.rv-sbar{display:flex;align-items:center;justify-content:center;gap:16px;flex:none;min-width:0;white-space:nowrap}
+@media (min-width:1024px){.rv-top{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);column-gap:12px}.rv-top .rv-ttools{justify-self:end}}
+@media (max-width:1279px){.rv-sbar .rv-sl{display:none}}
+@media (max-width:1023px){.rv-sbar{display:none}}
+.rv-tsub .rv-late{font-weight:600;color:var(--badt)}
+/* The bar fits what the page's own width allows (the panels beside it take room): the round first to go, then the
+   labels, then the choices themselves, which are also in the list of pages. */
+.rv-sg{display:inline-flex;align-items:center;gap:8px;min-width:0}
+.rv-sl{font-size:var(--fs-label);font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--ink2)}
+.rv-sg b{font-size:var(--fs-text);font-weight:600}
+.rv-sbar .k-seg a{display:inline-flex;align-items:center;min-height:32px;padding:0 12px;border-radius:8px;color:var(--ink);text-decoration:none;font-size:var(--fs-text)}
+.rv-sbar .k-seg a[aria-current]{background:var(--tile);font-weight:600}
+/* Viewed as a phone: the page at a phone's width. */
+.rv-card[data-view-as="phone"],.rv-card[data-view-as="tablet"]{margin-left:auto;margin-right:auto;container-type:inline-size;container-name:cvpane}
+.rv-card[data-view-as="phone"]{max-width:390px}
+.rv-card[data-view-as="tablet"]{max-width:820px}
+.rv-card.cv-bgc,.rv-card.cv-bgp{border-radius:16px}
+.rv-logo{margin:0 0 12px}
+.rv-omap{position:relative;margin-top:8px;overflow-x:auto;contain:inline-size;border-radius:8px}
+.rv-omap .k-omap{min-width:520px}
+.rv-omap .rv-lacts{display:inline-flex;align-items:center;gap:4px}
+.rv-lfrom{display:block;margin-top:4px;color:var(--ink2);font-size:var(--fs-label)}
+.rv-sbar .rv-late{color:var(--badt)}
+/* The Overview is as broad as the designer's Design screen, so the module cards sit side by side (agreed design). */
+.rv-card[data-review-shows="overview"]{max-width:1100px}
+.rv-mgrid{grid-template-columns:repeat(auto-fill,minmax(min(280px,100%),1fr))}
