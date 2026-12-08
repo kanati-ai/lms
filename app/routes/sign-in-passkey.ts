@@ -45,5 +45,5 @@ export async function action({ request, context }: Route.ActionArgs) {
     return data({ passkeyMessage: "You can't sign in here with a passkey. Ask your administrator." }, 403);
   }
   await passed(services.db, entered.response.sessionId);
-  throw redirect(safeNext(String(form.get("next") ?? ""), "/home"), { headers: entered.headers });
+  throw redirect(safeNext(String(form.get("next") ?? ""), "/start"), { headers: entered.headers });
 }

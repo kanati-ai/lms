@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { checkDescription, settingValues } from "~/config/addons";
 import { newItem } from "~/config/course-model";
+import { updateNowFor } from "~/config/kanati-update";
 import { checkSkinFile } from "~/config/skins";
 import { satisfies } from "~/config/versions";
 import {
@@ -326,5 +327,35 @@ describe("L9 an add-on reads a course's words, never a test's questions or answe
   it("L9 another add-on's block: given without its data", () => {
     expect(content()).toContain("other/widget");
     expect(content()).not.toContain("theirs");
+  });
+});
+
+describe("L13 Update now is shown only to people who look after settings, on a site the installer built, and carries only the site's address", () => {
+  const site = "https://learn.example.org";
+  it("L13 someone who looks after settings, on a site the installer built: Kanati's update page for the site's address", () => {
+    expect(updateNowFor({ looksAfterSettings: true, hosted: true, baseURL: site })).toBe(
+      "https://install.kanati.ai/update?site=learn.example.org",
+    );
+  });
+  it("L13 someone who does not look after settings: no Update now", () => {
+    expect(updateNowFor({ looksAfterSettings: false, hosted: true, baseURL: site })).toBeUndefined();
+  });
+  it("L13 a site installed by hand: no Update now", () => {
+    expect(updateNowFor({ looksAfterSettings: true, hosted: false, baseURL: site })).toBeUndefined();
+  });
+  it("L13 the link carries the site's address alone, whatever else is in the site's address", () => {
+    const link = updateNowFor({
+      looksAfterSettings: true,
+      hosted: true,
+      baseURL: "https://Learn.Example.org:8443/home?x=1#y",
+    });
+    const u = new URL(link ?? "");
+    expect([...u.searchParams.keys()]).toEqual(["site"]);
+    expect(u.searchParams.get("site")).toBe("learn.example.org:8443");
+  });
+  it("L13 going back a version: the same page, for the same address, marked as going back", () => {
+    expect(updateNowFor({ looksAfterSettings: true, hosted: true, baseURL: site }, true)).toBe(
+      "https://install.kanati.ai/update?site=learn.example.org&back=1",
+    );
   });
 });

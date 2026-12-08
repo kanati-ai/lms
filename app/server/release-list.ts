@@ -147,6 +147,36 @@ const b64 = {
   from: (text: string) => Uint8Array.from(atob(text), (c) => c.charCodeAt(0)),
 };
 
+/** Whether a signature by the maker's key (raw, base64) holds for this content: any signed file Kanati publishes. */
+export async function sealHolds(content: unknown, signature: string, publicKeyRaw: string): Promise<boolean> {
+  try {
+    const key = await crypto.subtle.importKey("raw", b64.from(publicKeyRaw), { name: "Ed25519" }, false, [
+      "verify",
+    ]);
+    return await crypto.subtle.verify(
+      { name: "Ed25519" },
+      key,
+      b64.from(signature),
+      new TextEncoder().encode(canonical(content)),
+    );
+  } catch {
+    return false;
+  }
+}
+
+/** Signs any content with an Ed25519 private key (PKCS #8, base64), as the release list is signed. */
+export async function signContent(content: unknown, privateKeyPkcs8: string): Promise<string> {
+  const key = await crypto.subtle.importKey("pkcs8", b64.from(privateKeyPkcs8), { name: "Ed25519" }, false, [
+    "sign",
+  ]);
+  const sig = await crypto.subtle.sign(
+    { name: "Ed25519" },
+    key,
+    new TextEncoder().encode(canonical(content)),
+  );
+  return b64.to(new Uint8Array(sig));
+}
+
 /** Signs a list with an Ed25519 private key (PKCS #8, base64). */
 export async function signReleaseList(
   list: ReleaseList,
@@ -167,20 +197,7 @@ export async function verifyReleaseList(file: unknown, publicKeyRaw: string): Pr
   if (!file || typeof file !== "object") return null;
   const { list, signature } = file as Partial<SignedReleaseList>;
   if (!list || typeof signature !== "string" || !Array.isArray(list.releases)) return null;
-  try {
-    const key = await crypto.subtle.importKey("raw", b64.from(publicKeyRaw), { name: "Ed25519" }, false, [
-      "verify",
-    ]);
-    const ok = await crypto.subtle.verify(
-      { name: "Ed25519" },
-      key,
-      b64.from(signature),
-      new TextEncoder().encode(canonical(list)),
-    );
-    if (!ok) return null;
-  } catch {
-    return null;
-  }
+  if (!(await sealHolds(list, signature, publicKeyRaw))) return null;
   const valid = list.releases.every(
     (r) =>
       VERSION.test(r.version) &&

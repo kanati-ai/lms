@@ -29,7 +29,7 @@ export async function requestSignInLink(
   services: AppServices,
   request: Request,
   rawEmail: string,
-  next = "/home",
+  next = "/start",
 ): Promise<SignInRequestResult> {
   const started = Date.now();
   const email = rawEmail.trim().toLowerCase();
@@ -57,7 +57,7 @@ export async function requestSignInLink(
   if (existing && !existing.banned) {
     try {
       await services.auth.api.signInMagicLink({
-        body: { email, callbackURL: safeNext(next), errorCallbackURL: "/?error=link" },
+        body: { email, callbackURL: safeNext(next, "/start"), errorCallbackURL: "/?error=link" },
         headers: request.headers,
       });
       await services.db.insert(signInEvents).values({

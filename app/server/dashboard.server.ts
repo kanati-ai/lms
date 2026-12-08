@@ -1,6 +1,7 @@
 import { and, eq, gte, inArray, isNotNull, lt, type SQL, sql } from "drizzle-orm";
 import type { CourseIconData } from "~/config/course-icon";
 import { channelsOf } from "~/config/help";
+import { updateNowFor } from "~/config/kanati-update";
 import { isSettingKey, sectionLabels } from "~/config/model";
 import { type LogKind, logLabels } from "~/config/notifications";
 import type { Permission } from "~/config/permissions";
@@ -111,6 +112,8 @@ export type Attention =
       running: string;
       /** Installed with Kanati's hosted installer, which also updates it; otherwise from a copy on a computer. */
       hosted: boolean;
+      /** Update now: Kanati's update page for this site (rule L13); none on a site installed by hand. */
+      link?: string;
       items: { version: string; date: string; urgent: boolean; notes: string[] }[];
     }
   | {
@@ -188,6 +191,8 @@ export async function attentionFor(
   options: {
     appVersion?: string;
     hosted?: boolean;
+    /** The site's own address, for Update now's link (rule L13). */
+    baseURL?: string;
     integrations?: boolean;
     /** False where the hosting has add-ons and skins off (decision 64): nothing about them is shown. */
     addons?: boolean;
@@ -239,6 +244,11 @@ export async function attentionFor(
         urgent,
         running: baseVersion(options.appVersion) ?? options.appVersion,
         hosted: Boolean(options.hosted),
+        link: updateNowFor({
+          looksAfterSettings: true,
+          hosted: Boolean(options.hosted),
+          baseURL: options.baseURL,
+        }),
         items: versions
           .slice(0, 5)
           .map((r) => ({ version: r.version, date: r.date, urgent: r.urgent, notes: r.notes.slice(0, 4) })),
@@ -885,7 +895,7 @@ async function siteInTime(db: Database, now: Date, range: Range = "month") {
   };
 }
 
-async function readiness(db: Database, siteName?: string, statisticsOff = false) {
+export async function readiness(db: Database, siteName?: string, statisticsOff = false) {
   const s = await loadSettings(db, siteName);
   const [course] = await rows<{ n: number }>(
     db,
@@ -1266,6 +1276,8 @@ export async function dashboard(
     appVersion?: string;
     statisticsOff?: boolean;
     hosted?: boolean;
+    /** The site's own address, for Update now's link (rule L13). */
+    baseURL?: string;
     integrations?: boolean;
     addons?: boolean;
     /** The range the site-in-time line covers (`RANGES`): this month unless another is asked for. */
@@ -1282,6 +1294,7 @@ export async function dashboard(
   return {
     attention: await attentionFor(db, me.id, can, now, {
       appVersion: options.appVersion,
+      baseURL: options.baseURL,
       hosted: options.hosted,
       integrations: options.integrations,
       addons: options.addons,

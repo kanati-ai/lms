@@ -6,6 +6,13 @@ features, the third for fixes. Work that is finished but not yet released is lis
 
 ## Unreleased
 
+## 1.0.0-beta.2
+
+- One connection for life. A site the Kanati installer built is now updated, and taken back a version, from the site itself: people who look after settings see Update now on the Dashboard and in Settings, Site and branding, Version and updates. It opens Kanati's update page in the browser, where they sign in with a code, connect their hosting again and watch the update happen. Claude is no longer needed to update, so the installer is used once and then removed, and the site is the one Kanati connection a person keeps in Claude.
+- Claude's skills are kept up to date between releases. Each site fetches Kanati's latest signed copy of the skills for its version once a day, sending only its version number, and uses it only when Kanati's seal holds; otherwise it uses the skills it came with. Connect Claude shows which copy is in use.
+- An administrator's Claude now knows the eight jobs that get a brand-new site ready, in the Dashboard's order, which of them it can prepare for checking and saving, and which are done on the page.
+- A new site's administrators land on the Dashboard after signing in, where the set-up jobs are, until those jobs are done. Everyone else lands where they did before.
+
 ## 1.0.0-beta.1
 
 The first public version of Kanati LMS, a learning management system for organisations that train their own staff, members or customers. It is a beta: ready for real use, though screens and features may still change before 1.0.0. Everything below is in this version.

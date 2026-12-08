@@ -31,6 +31,7 @@ import { CLAUDE_CONNECTION_DAYS, MCP_PATH } from "~/server/auth";
 import { endClaudeConnections, usedAt } from "~/server/claude-connect.server";
 import { connectionStatus } from "~/server/course-claude.server";
 import { servicesContext } from "~/server/services";
+import { skillsStatus } from "~/server/skills.server";
 import { undoAnyChange } from "~/server/user-types.server";
 import type { Route } from "./+types/claude";
 
@@ -59,6 +60,15 @@ export function meta() {
 }
 
 /** Connect Claude (docs/features/admin-assistant.md, section 2; decision 0015). */
+/** A date as people read it: 9 December 2026. */
+const fullDate = (iso: string) =>
+  new Date(iso).toLocaleDateString("en-GB", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "Europe/London",
+  });
+
 export async function loader({ request, context }: Route.LoaderArgs) {
   const services = context.get(servicesContext);
   const { user: me } = await requireStaff(services, request, menuPermission("/admin/claude"));
@@ -84,6 +94,8 @@ export async function loader({ request, context }: Route.LoaderArgs) {
   const mine = (await connectionStatus(services.db, services.siteName, me)).state;
   return {
     on: settings.claude.on,
+    // Which copy of the skills Claude is given: Kanati's latest for this version, or the built-in one (rule L14).
+    skills: await skillsStatus(services.db, services.appVersion),
     context: settings.claude.context ?? "",
     admin,
     address,
@@ -413,7 +425,20 @@ export default function ConnectClaude({ loaderData, actionData }: Route.Componen
           after={rest}
         >
           <SettingGroup id="switch-h" title="Site-wide">
-            <SettingRow field="on" help="Off on a new site. Switched off, every connection stops working.">
+            <SettingRow
+              label="Claude's skills"
+              help="How this site works, and each role's work, as each person's Claude is told it."
+            >
+              <span data-skills-copy="">
+                {loaderData.skills.kanati
+                  ? `Kanati's latest, published ${fullDate(loaderData.skills.published ?? "")}`
+                  : `The ones that came with version ${loaderData.skills.version}`}
+              </span>
+            </SettingRow>
+            <SettingRow
+              field="on"
+              help="Switched off, every connection stops working and nobody can connect their Claude until it is on again."
+            >
               <SettingSwitch />
             </SettingRow>
             <SettingNote>

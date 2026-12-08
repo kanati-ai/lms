@@ -163,7 +163,7 @@ export async function emailSignInLink(
   if (input.message) pending.set(email, input.message);
   try {
     await services.auth.api.signInMagicLink({
-      body: { email, callbackURL: safeNext(input.next), errorCallbackURL: "/?error=link" },
+      body: { email, callbackURL: safeNext(input.next, "/start"), errorCallbackURL: "/?error=link" },
       headers: new Headers(),
     });
     return true;

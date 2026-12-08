@@ -70,7 +70,6 @@ const ACTION = (item: string) => `/admin?index&item=${encodeURIComponent(item)}`
 export const ACTIONS_KEY = "dashboard-actions";
 
 /** Opens a new Claude chat with the request typed in (not sent), for sites the hosted installer built. */
-const UPDATE_IN_CLAUDE = "https://claude.ai/new?q=Update%20Kanati%20LMS";
 
 const TZ = "Europe/London";
 const shortDate = (iso: string) =>
@@ -1027,16 +1026,16 @@ function detailOf(item: string | null, data: NeedsData, drawing: Drawing): Detai
                 ))}
               </ul>
               <p className="k-ny-text">
-                {a.hosted
-                  ? "Updating takes a few minutes in Claude, with the Kanati installer connected and signed in with the email you installed with. Claude backs up the site first and puts the old version back if anything goes wrong. You can go back to this version afterwards too."
+                {a.link
+                  ? "Update now opens Kanati's update page in a new tab. Sign in with the email you installed with, connect your hosting again, and Kanati backs up the site, updates it and puts the old version back if anything goes wrong, then withdraws its access. It takes a few minutes. You can go back to this version afterwards too."
                   : "To update, ask Claude in the folder this site was installed from: “Update Kanati LMS”. Claude backs up the database first, and stops with nothing changed if it cannot; if the update then goes wrong, it puts the old version back."}
               </p>
             </>
           ),
-          actions: a.hosted ? (
-            <a href={UPDATE_IN_CLAUDE} target="_blank" rel="noreferrer" className={main}>
-              Update now in Claude
-              <span className="sr-only"> (opens Claude in a new tab)</span>
+          actions: a.link ? (
+            <a href={a.link} target="_blank" rel="noreferrer" className={main}>
+              Update now
+              <span className="sr-only"> (opens Kanati's update page in a new tab)</span>
             </a>
           ) : undefined,
           more: { to: "/admin/settings#sec-updates", label: "Version and updates" },

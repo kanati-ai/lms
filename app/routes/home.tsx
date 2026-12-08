@@ -26,7 +26,7 @@ export async function loader({ request, context }: Route.LoaderArgs) {
   const params = new URL(request.url).searchParams;
   // Where they were going before being asked to sign in (docs/features/learner-journey.md, section 4).
   const next = safeNext(params.get("next"), "");
-  if (await getUser(services, request)) throw redirect(next || "/home");
+  if (await getUser(services, request)) throw redirect(next || "/start");
   const settings = await loadSettings(services.db, services.siteName);
   const error = params.get("error");
   const after = Number(params.get("after"));
@@ -98,7 +98,7 @@ export async function action({ request, context }: Route.ActionArgs) {
     services,
     request,
     typed,
-    safeNext(String(form.get("next") ?? "")),
+    safeNext(String(form.get("next") ?? ""), "/start"),
   );
   return data(result, { status: result.status });
 }

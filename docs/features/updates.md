@@ -15,7 +15,7 @@ How a site learns of a new version of Kanati LMS, and how it is updated.
 
 ## Updating a site the hosted installer built
 
-Sites installed with Kanati's hosted installer (Claude on the web, install.kanati.ai) say so to the site (`KANATI_INSTALLER=hosted`), and their update panel on the dashboard says to update the same way: in Claude with the Kanati installer connected, signed in with the email used to install, ask "Update Kanati LMS". The installer then:
+Sites installed with Kanati's hosted installer (install.kanati.ai) say so to the site (`KANATI_INSTALLER=hosted`). Since 1.0.0-beta.2 they are updated from the site itself, with no Claude connection: the installer is used once, to install, and the site then becomes the person's one Kanati connection in Claude. People who look after settings see **Update now** under Actions on the dashboard and in Settings, Site and branding, Version and updates (rule L13). It opens Kanati's update page, `https://install.kanati.ai/update?site=<the site's address>`, carrying the site's address and nothing else. There the person signs in with the email the site was installed with, or its first administrator's, and a six-digit code, and sees the version the site moves to with its notes. The installer then:
 
 1. Works out the version the site runs (its `/health`, which shows the version only on sites the hosted installer built, until the installer sets its own release key: `docs/it/hosting-reference.md`, `RELEASE_CHECK_KEY`) and the newest release, and asks the person to connect Cloudflare and PlanetScale again, to the same account and organisation the site is in.
 2. Backs up the database in PlanetScale, kept for two weeks. If the connection doesn't allow backups, it says the site relies on PlanetScale's scheduled backups.
@@ -24,11 +24,11 @@ Sites installed with Kanati's hosted installer (Claude on the web, install.kanat
 5. Checks the site answers with the new version and its first page loads. If not, it puts the noted version back online as it was, tells Kanati by email, and says so in the plan. The database changes stay: they only add to the database, so the previous version still works with it.
 6. Withdraws its access to both accounts again.
 
-The site's notice has an "Update now in Claude" button, which opens Claude with "Update Kanati LMS" typed in.
+Each step shows on the page as it happens, as the plan does in Claude.
 
 ### Going back to the previous version
 
-After an update made this way, Settings, Version and updates offers "Go back to the previous version in Claude". The installer asks for Cloudflare again, puts the code that was online before the update back, checks it and withdraws its access. The database stays as it is, so nothing entered since is lost; this is safe because releases only add to the database. It isn't offered after an update whose database changes didn't only add.
+After an update made this way, Settings, Version and updates offers **Go back to the previous version**, which opens the same page for going back (`&back=1`). The installer asks for Cloudflare again, puts the code that was online before the update back, checks it and withdraws its access. The database stays as it is, so nothing entered since is lost; this is safe because releases only add to the database. It isn't offered after an update whose database changes didn't only add.
 
 ## The guided update
 

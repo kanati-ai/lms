@@ -51,6 +51,7 @@ import {
 } from "~/server/claude-tools.server";
 import { logEvent, logWarning } from "~/server/log";
 import type { AppServices } from "~/server/services";
+import { useStoredSkills } from "~/server/skills.server";
 
 /**
  * Claude's connection to the site (decision 0015, docs/features/admin-assistant.md). Each request carries an access
@@ -151,6 +152,8 @@ function briefingSkills(roles: readonly BriefingRole[], context: string, siteNam
 /** The tools Claude is given for one person. Kept out of the route file so a test can ask it for its tools as Claude would. */
 export async function serverFor(services: AppServices, person: ClaudePerson) {
   const { db, baseURL, siteName } = services;
+  // Kanati's latest copy of the skills for this version, when the site holds one whose seal held (decision 101).
+  await useStoredSkills(db, services.appVersion);
   const settings = await loadSettings(db, siteName);
   const site = settings.site.name || siteName;
   const context = settings.claude.context ?? "";

@@ -1,5 +1,7 @@
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { userTypeOf } from "~/config/permissions";
 import { emailConfirmLink, hasFreshProof, takeConfirmLink } from "~/server/fresh-proof.server";
+import { landingFor } from "~/server/landing.server";
 import { limitKey } from "~/server/rate-limit.server";
 import { requestSignInLink } from "~/server/sign-in.server";
 import { checkCode, newBackupCodes, setUpKey } from "~/server/sign-in-check.server";
@@ -304,6 +306,29 @@ describe.skipIf(!hasDatabase)(
         ok: false,
       });
       expect(await takeConfirmLink(site.services, "not-a-token", who.sessionId)).toMatchObject({ ok: false });
+    });
+  },
+);
+
+describe.skipIf(!hasDatabase)(
+  "A19 while the site's set-up jobs are not all done, those who look after settings land on the Dashboard after signing in",
+  () => {
+    const can = (role: string) => userTypeOf(role, []).permissions;
+    it("A19 someone who looks after settings, on a site with set-up jobs left: the Dashboard", async () => {
+      expect(await landingFor(site.db, can("admin"), { siteName: "Rules Test" })).toBe("/admin");
+    });
+    it("A19 a learner on the same site: Home", async () => {
+      expect(await landingFor(site.db, can("learner"), { siteName: "Rules Test" })).toBe("/home");
+    });
+    it("A19 a member of staff who does not look after settings, on the same site: Home", async () => {
+      expect(can("content-manager").length).toBeGreaterThan(0);
+      expect(can("content-manager")).not.toContain("settings.manage");
+      expect(await landingFor(site.db, can("content-manager"), { siteName: "Rules Test" })).toBe("/home");
+    });
+    it("A19 someone who looks after settings, once every set-up job is done: Home", async () => {
+      expect(await landingFor(site.db, can("admin"), { siteName: "Rules Test" }, async () => null)).toBe(
+        "/home",
+      );
     });
   },
 );
