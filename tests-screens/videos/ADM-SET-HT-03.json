@@ -1,0 +1,57 @@
+{
+  "id": "ADM-SET-HT-03",
+  "title": "Choose a skin",
+  "sub": "Kanati LMS · Administrators · Settings",
+  "fromGuide": true,
+  "version": 1,
+  "history": [
+    {
+      "version": 1,
+      "date": "2026-12-09",
+      "note": "First version, on the screens of 1.0.0-beta.3."
+    }
+  ],
+  "lines": [
+    [
+      "01-opening",
+      "In this video you'll choose a skin: the site's surfaces, shapes, type and shadows. Your colour, logo and words stay on top of any skin."
+    ],
+    [
+      "02-s1",
+      "Select “Add-ons and skins”, under Settings, then the “Skins” tab. Select a skin, and the whole page shows it straight away."
+    ],
+    [
+      "03-s2",
+      "To use it, select “Review and save”, then “Save 1 change”. Everyone sees it on their next page, and “Undo” is offered straight away."
+    ],
+    [
+      "signoff",
+      "For more information and support on this topic, click “Need help?” at the bottom of the screen."
+    ]
+  ],
+  "keepSettings": ["skin"],
+  "cues": {
+    "02-s1": {
+      "Select a skin": {
+        "text": "Kanati Solid",
+        "click": true
+      }
+    },
+    "03-s2": {
+      "select “Review and save”": {
+        "role": "button",
+        "name": "Review and save",
+        "click": true
+      },
+      "then “Save 1 change”": {
+        "role": "button",
+        "name": "Save 1 change",
+        "click": true
+      },
+      "“Undo” is offered": {
+        "role": "button",
+        "name": "Undo"
+      }
+    }
+  }
+}

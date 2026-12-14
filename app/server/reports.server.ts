@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, gte, inArray, isNotNull, isNull, lte, ne, type SQL } from "drizzle-orm";
+import { and, asc, eq, gte, inArray, isNotNull, isNull, lte, ne, type SQL } from "drizzle-orm";
 import type { Course } from "~/config/course-model";
 import type { ExamItem, TopicResult } from "~/config/exam-engine";
 import { activeFields, type FieldDef, meetsRule, showValue } from "~/config/profile-fields";
@@ -21,7 +21,8 @@ import {
   user,
 } from "~/db/schema";
 import type { Database } from "~/server/db";
-import { enrolmentProgress, mapFew, versionDoc } from "~/server/learning.server";
+import { inParts } from "~/server/in-parts";
+import { enrolmentsProgress, versionDoc } from "~/server/learning.server";
 import { compareNames } from "~/server/people-store.server";
 import { valuesOf } from "~/server/profile-fields.server";
 
@@ -51,14 +52,21 @@ const mean = (xs: number[]) =>
 
 async function groupNames(db: Database, userIds: string[]) {
   if (userIds.length === 0) return new Map<string, { id: string; name: string }[]>();
-  const rows = await db
-    .select({ userId: groupMembers.userId, id: groups.id, name: groups.name })
-    .from(groupMembers)
-    .innerJoin(groups, eq(groups.id, groupMembers.groupId))
-    .where(inArray(groupMembers.userId, [...new Set(userIds)]))
-    .orderBy(asc(groups.name));
+  const rows = (
+    await inParts(userIds, (part) =>
+      db
+        .select({ userId: groupMembers.userId, id: groups.id, name: groups.name })
+        .from(groupMembers)
+        .innerJoin(groups, eq(groups.id, groupMembers.groupId))
+        .where(inArray(groupMembers.userId, part)),
+    )
+  ).sort((a, b) => a.name.localeCompare(b.name));
   const map = new Map<string, { id: string; name: string }[]>();
-  for (const r of rows) map.set(r.userId, [...(map.get(r.userId) ?? []), { id: r.id, name: r.name }]);
+  for (const r of rows) {
+    const list = map.get(r.userId);
+    if (list) list.push({ id: r.id, name: r.name });
+    else map.set(r.userId, [{ id: r.id, name: r.name }]);
+  }
   return map;
 }
 
@@ -148,53 +156,59 @@ async function learnerRows(db: Database, f: ReportFilters, now: Date) {
   const kept = rows.filter(
     (r) => (!allowed || allowed(r.e.userId)) && (!q || `${r.name} ${r.email}`.toLowerCase().includes(q)),
   );
-  const names = await groupNames(
-    db,
-    kept.map((r) => r.e.userId),
+  // Groups, exam attempts, certificates and progress for the whole list, each in a few questions to the database
+  // (a large site has hundreds of thousands of enrolments), looked up at the same time.
+  const [names, attempts, certs, progress] = await Promise.all([
+    groupNames(
+      db,
+      kept.map((r) => r.e.userId),
+    ),
+    inParts(
+      kept.map((r) => r.e.userId),
+      (part) =>
+        db
+          .select({
+            courseId: examAttempts.courseId,
+            userId: examAttempts.userId,
+            percent: examAttempts.percent,
+            passed: examAttempts.passed,
+            submittedAt: examAttempts.submittedAt,
+            number: examAttempts.number,
+          })
+          .from(examAttempts)
+          .where(and(isNotNull(examAttempts.submittedAt), inArray(examAttempts.userId, part))),
+    ),
+    inParts(
+      kept.map((r) => r.e.id),
+      (part) =>
+        db
+          .select({ enrolmentId: certificates.enrolmentId, number: certificates.number })
+          .from(certificates)
+          .where(and(inArray(certificates.enrolmentId, part), isNull(certificates.withdrawnAt))),
+    ),
+    enrolmentsProgress(
+      db,
+      kept.map((r) => r.e),
+      now,
+    ),
+  ]);
+  // Latest first, as each person's attempts at a course are listed.
+  attempts.sort(
+    (a, b) =>
+      (b.submittedAt?.getTime() ?? 0) - (a.submittedAt?.getTime() ?? 0) || (b.number ?? 0) - (a.number ?? 0),
   );
-  const attempts = kept.length
-    ? await db
-        .select({
-          courseId: examAttempts.courseId,
-          userId: examAttempts.userId,
-          percent: examAttempts.percent,
-          passed: examAttempts.passed,
-          submittedAt: examAttempts.submittedAt,
-        })
-        .from(examAttempts)
-        .where(
-          and(
-            isNotNull(examAttempts.submittedAt),
-            inArray(examAttempts.userId, [...new Set(kept.map((r) => r.e.userId))]),
-          ),
-        )
-        .orderBy(desc(examAttempts.submittedAt), desc(examAttempts.number))
-    : [];
-  const certs = kept.length
-    ? await db
-        .select({ enrolmentId: certificates.enrolmentId, number: certificates.number })
-        .from(certificates)
-        .where(
-          and(
-            inArray(
-              certificates.enrolmentId,
-              kept.map((r) => r.e.id),
-            ),
-            isNull(certificates.withdrawnAt),
-          ),
-        )
-    : [];
-  const docs = new Map<string, Course | null>();
-  // Each course version is read once, before the progress is worked out a few enrolments at a time.
-  for (const r of kept) {
-    const key = `${r.e.courseId}:${r.e.courseVersion}`;
-    if (!docs.has(key)) docs.set(key, await versionDoc(db, r.e.courseId, r.e.courseVersion));
+  const attemptsOf = new Map<string, typeof attempts>();
+  for (const a of attempts) {
+    const k = `${a.courseId}:${a.userId}`;
+    const list = attemptsOf.get(k);
+    if (list) list.push(a);
+    else attemptsOf.set(k, [a]);
   }
-  const progress = await mapFew(kept, (r) => enrolmentProgress(db, r.e, now, docs));
+  const certOf = new Map(certs.map((c) => [c.enrolmentId, c.number]));
   const out = [];
   for (const [i, r] of kept.entries()) {
-    const p = progress[i] as Awaited<ReturnType<typeof enrolmentProgress>>;
-    const mine = attempts.filter((a) => a.courseId === r.e.courseId && a.userId === r.e.userId);
+    const p = progress[i] as (typeof progress)[number];
+    const mine = attemptsOf.get(`${r.e.courseId}:${r.e.userId}`) ?? [];
     out.push({
       enrolment: r.e,
       name: r.name,
@@ -207,7 +221,7 @@ async function learnerRows(db: Database, f: ReportFilters, now: Date) {
       latest: mine[0] ?? null,
       attempts: mine.length,
       anyPassed: mine.some((a) => a.passed),
-      certificate: certs.find((c) => c.enrolmentId === r.e.id)?.number ?? null,
+      certificate: certOf.get(r.e.id) ?? null,
       cpd: r.e.status === "completed" ? (p.doc?.details.cpdHours ?? null) : null,
     });
   }
@@ -230,7 +244,11 @@ const describeFilters = (f: ReportFilters, extra: Record<string, string> = {}) =
 export async function overviewReport(db: Database, f: ReportFilters, now = new Date()): Promise<Report> {
   const rows = await learnerRows(db, f, now);
   const byCourse = new Map<string, typeof rows>();
-  for (const r of rows) byCourse.set(r.course, [...(byCourse.get(r.course) ?? []), r]);
+  for (const r of rows) {
+    const list = byCourse.get(r.course);
+    if (list) list.push(r);
+    else byCourse.set(r.course, [r]);
+  }
   const summarise = (list: typeof rows) => {
     const withExam = list.filter((r) => r.latest);
     return {

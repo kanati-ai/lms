@@ -29,10 +29,10 @@ export const handle: FrameHandle<Loaded> = {
   title: "Course builder",
   guides: [
     "ADM-CRS-EX-01",
-    "ADM-RVW-HT-01",
+    "AUT-CRS-HT-10",
     "ADM-RVW-EX-02",
-    "ADM-EXM-HT-01",
-    "ADM-CRS-HT-06",
+    "AUT-EXM-HT-02",
+    "AUT-CRS-HT-16",
     "ADM-CRS-HT-01",
     "ADM-RPT-HT-02",
   ],

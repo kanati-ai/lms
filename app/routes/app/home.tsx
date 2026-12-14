@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { Link } from "react-router";
 import { CourseIcon } from "~/components/course-art";
 import { Big, RingFigure } from "~/components/dash-figures";
@@ -7,7 +6,6 @@ import { CourseCards, DueLine, type ToDoCourse } from "~/components/learner-cour
 import { LearnerTile, PathMarks, RowMark, ThinBar, TileRow } from "~/components/learner-tiles";
 import { ExampleNotice } from "~/components/learning";
 import { Term } from "~/components/term";
-import { Tour } from "~/components/tour";
 import { waitWords } from "~/config/done-rule";
 import {
   countsLine,
@@ -27,11 +25,10 @@ import type { FrameHandle } from "~/lib/frame";
 import { useTerms } from "~/lib/terms";
 import { sentBackForMore } from "~/server/evidence.server";
 import { learnerHome, learningStreak } from "~/server/home.server";
-import { tourDone } from "~/server/learner-notifications.server";
 import { homePlans, madePlan, planNow } from "~/server/learner-plan.server";
 import {
   anyPublishedCourse,
-  catalogueCards,
+  catalogue,
   coursePage,
   learnerCourse,
   takenBack,
@@ -90,24 +87,20 @@ type Path = {
 export async function loader({ request, context }: Route.LoaderArgs) {
   const services = context.get(servicesContext);
   const user = await requireUser(services, request);
-  // The first-visit tour (docs/features/learner-journey.md, section 8): once, when switched on, never while
-  // viewing, and only once the person has a course.
-  const tourDue =
-    !readOnly(user) &&
-    (await loadSettings(services.db, services.siteName)).help.tourOn &&
-    !(await tourDone(services.db, user.id));
-  // Courses waiting for this person's review, whatever else is on their home (reviewers have one).
-  const reviews = user.viewOnly ? [] : await waitingForReview(services.db, user.id);
-  // And the designer's questions about their comments, still to answer once their review is finished.
-  const questions = user.viewOnly ? [] : await questionsWaiting(services.db, user.id);
+  // Courses waiting for this person's review, whatever else is on their home (reviewers have one), and the
+  // designer's questions about their comments, still to answer once their review is finished. Asked together.
+  const [reviews, questions, published] = await Promise.all([
+    user.viewOnly ? [] : waitingForReview(services.db, user.id),
+    user.viewOnly ? [] : questionsWaiting(services.db, user.id),
+    anyPublishedCourse(services.db),
+  ]);
   // Example content stands in only while there is nothing real to show: someone with a course to review sees their
   // real Home, never example courses mixed in with real work (decision 0083).
-  if (reviews.length === 0 && questions.length === 0 && !(await anyPublishedCourse(services.db)))
+  if (reviews.length === 0 && questions.length === 0 && !published)
     return {
       now: new Date().toISOString(),
       firstName: (user.name ?? "").trim().split(/\s+/)[0] ?? "",
       streak: 0,
-      tour: false,
       example: true,
       home: example(),
       path: EXAMPLE_PATH as Path | null,
@@ -121,29 +114,37 @@ export async function loader({ request, context }: Route.LoaderArgs) {
       catalogueCount: exampleCourses.length,
     };
   const now = new Date();
-  const home = await learnerHome(services.db, user.id, now, readOnly(user));
-  const starterId = home.courses.length === 0 ? await learnerStarterId(services.db) : null;
   const lists = (await loadSettings(services.db, services.siteName)).catalogue;
-  const catalogueCount = (await catalogueCards(services.db, user.id, lists, now, readOnly(user))).length;
-  // The course to carry on with shows its path, as its own page does.
+  // The page's parts are looked up at the same time, not one after another (each waits on the database). The
+  // catalogue's count needs only the courses on offer, not where the person stands on each.
+  const [home, catalogueCount, plans, takeBacks, sentBack, streak] = await Promise.all([
+    learnerHome(services.db, user.id, now, readOnly(user)),
+    catalogue(services.db, user.id, lists).then((c) => c.length),
+    readOnly(user) ? { followUps: [] } : homePlans(services.db, user.id, now),
+    // Courses whose finishing staff took back (decision 0081): the learner is told here, plainly.
+    takenBack(services.db, user.id, now),
+    // Evidence sent back for more: the course waits on the learner adding to it.
+    sentBackForMore(services.db, user.id),
+    // The streak (the agreed learner design): days in a row.
+    readOnly(user) ? 0 : learningStreak(services.db, user.id, now),
+  ]);
+  const resumeId = home.resume?.courseId ?? null;
+  const [starterId, found, lc] = await Promise.all([
+    home.courses.length === 0 ? learnerStarterId(services.db) : null,
+    // The course to carry on with shows its path, as its own page does.
+    resumeId ? coursePage(services.db, user.id, resumeId, { now, readOnly: readOnly(user), lists }) : null,
+    resumeId ? learnerCourse(services.db, user.id, resumeId, now, true) : null,
+  ]);
   let path: Path | null = null;
-  if (home.resume) {
-    const found = await coursePage(services.db, user.id, home.resume.courseId, {
-      now,
-      readOnly: readOnly(user),
-      lists,
-    });
-    if (found.kind === "page" && found.page.view.strip.some((g) => g.marks.length > 0))
-      path = {
-        groups: found.page.view.strip,
-        label: found.page.view.stripLabel,
-        next: found.page.view.placeName,
-      };
-  }
+  if (found?.kind === "page" && found.page.view.strip.some((g) => g.marks.length > 0))
+    path = {
+      groups: found.page.view.strip,
+      label: found.page.view.stripLabel,
+      next: found.page.view.placeName,
+    };
   // The next lesson, the lessons done and the plan's finish date (docs/features/learner-plan.md, "Home").
   let next: NextLesson | null = null;
   if (home.resume) {
-    const lc = await learnerCourse(services.db, user.id, home.resume.courseId, now, true);
     if (lc) {
       // What is next and the finish date, as the course itself and the reminders give them: Continue opens this page.
       const plan = madePlan(lc.enrolment);
@@ -165,21 +166,14 @@ export async function loader({ request, context }: Route.LoaderArgs) {
         };
     }
   }
-  const plans = readOnly(user) ? { followUps: [] } : await homePlans(services.db, user.id, now);
-  // Courses whose finishing staff took back (decision 0081): the learner is told here, plainly.
-  const takeBacks = await takenBack(services.db, user.id, now);
-  // Evidence sent back for more: the course waits on the learner adding to it.
-  const sentBack = await sentBackForMore(services.db, user.id);
-  // The greeting and the streak (the agreed learner design): the person's first name, and days in a row.
+  // The greeting (the agreed learner design): the person's first name.
   const firstName = firstNameOf(user.name);
-  const streak = readOnly(user) ? 0 : await learningStreak(services.db, user.id, now);
   return {
     now: now.toISOString(),
     firstName,
     streak,
     takeBacks,
     sentBack,
-    tour: tourDue && home.courses.length > 0,
     example: false,
     home,
     path,
@@ -268,7 +262,6 @@ export default function HomePage({ loaderData }: Route.ComponentProps) {
   const { home, path, next } = loaderData;
   const { t } = useTerms();
   const now = new Date(loaderData.now);
-  const [touring, setTouring] = useState(loaderData.tour);
   const { resume, progress } = home;
   const linkTo = (courseId: string) => (loaderData.example ? "/learn/example" : `/learn/${courseId}`);
   const aboutOf = (courseId: string) => (loaderData.example ? null : `/learn/${courseId}/about`);
@@ -700,7 +693,6 @@ export default function HomePage({ loaderData }: Route.ComponentProps) {
           )}
         </div>
       </div>
-      {touring && <Tour onClose={() => setTouring(false)} />}
     </div>
   );
 }

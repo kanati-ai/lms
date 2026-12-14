@@ -1,0 +1,39 @@
+{
+  "id": "ADM-CRS-HT-05",
+  "title": "Add a category or tag",
+  "sub": "Kanati LMS · Administrators · Courses",
+  "fromGuide": true,
+  "version": 2,
+  "history": [
+    {
+      "version": 1,
+      "date": "2026-12-09",
+      "note": "First version, on the screens of 1.0.0-beta.3."
+    },
+    {
+      "version": 2,
+      "date": "2026-12-12",
+      "note": "Re-recorded: the box for a section that opens with the step now comes as it is named."
+    }
+  ],
+  "lines": [
+    [
+      "01-opening",
+      "In this video you'll add a category and a tag. Categories group the courses in the catalogue, and tags help people filter it."
+    ],
+    ["02-s1", "Select “Categories and tags”, under Courses. Enter the “New category”, and select “Add”."],
+    ["03-s2", "Under “Tags”, enter the “New tag”, and select “Add”. Each change can be undone."],
+    [
+      "04-s3",
+      "Choose them for a course in “Edit course home”: the “Category” under “The course”, and the tags further down."
+    ],
+    [
+      "05-s4",
+      "To rename, reorder, merge or delete one, choose it in its list. A category a course uses can be merged into another, but not deleted."
+    ],
+    [
+      "signoff",
+      "For more information and support on this topic, click “Need help?” at the bottom of the screen."
+    ]
+  ]
+}

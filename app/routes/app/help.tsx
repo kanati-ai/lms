@@ -1,10 +1,8 @@
-import { useState } from "react";
 import { data, Link, Outlet, useFetcher } from "react-router";
 import { useDemoTours } from "~/components/demo-tours";
 import { FormStamp } from "~/components/form-stamp";
 import { KIcon, Tag } from "~/components/kanati";
 import { SupportChannels } from "~/components/support-channels";
-import { Tour } from "~/components/tour";
 import { demoEntry, useVisitorDemo } from "~/components/visitor-demo";
 import { channelsOf } from "~/config/help";
 import { loadSettings } from "~/config/store.server";
@@ -12,11 +10,11 @@ import type { FrameHandle } from "~/lib/frame";
 import { formTiming, HELP_REQUEST_MS, STAMP_FIELD, TIMING_MESSAGES } from "~/server/form-timing";
 import { guidesFor } from "~/server/guides.server";
 import { askForHelp, cleanPlace, myRequests } from "~/server/help-requests.server";
-import { markTourDone } from "~/server/learner-notifications.server";
+import { markTourSeen } from "~/server/learner-notifications.server";
 import { learnerCourse } from "~/server/learning.server";
 import { logWarning } from "~/server/log";
 import { servicesContext } from "~/server/services";
-import { requireUser } from "~/server/session.server";
+import { readOnly, requireUser } from "~/server/session.server";
 import type { Route } from "./+types/help";
 
 const SUB = "Answers, guides and ways to ask";
@@ -79,7 +77,7 @@ function askedWords(a: About): string {
     : `I have a question about ${a.item} (${a.course}).`;
 }
 
-/** Remembers that the tour was finished or skipped; sends a help request (with the page it came from). */
+/** Sends a help request (with the page it came from); remembers a screen tour finished, skipped or declined. */
 export async function action({ request, context }: Route.ActionArgs) {
   const services = context.get(servicesContext);
   const user = await requireUser(services, request);
@@ -112,9 +110,15 @@ export async function action({ request, context }: Route.ActionArgs) {
       { status: r.ok ? 200 : 400 },
     );
   }
-  if (form.get("intent") !== "tour-done") return data({ ok: false, message: "", id: null }, { status: 400 });
-  await markTourDone(services.db, user.id);
-  return { ok: true, message: "", id: null };
+  // A screen tour finished, skipped or declined (rule B52): not offered to this person again, on any device. The
+  // visitor demo keeps nothing.
+  if (form.get("intent") === "tour-seen") {
+    const kept = readOnly(user)
+      ? true
+      : await markTourSeen(services.db, user.id, String(form.get("tour") ?? ""));
+    return data({ ok: kept, message: "", id: null }, { status: kept ? 200 : 400 });
+  }
+  return data({ ok: false, message: "", id: null }, { status: 400 });
 }
 
 /** A row that is one link, with its chevron. */
@@ -213,7 +217,6 @@ const asked = (iso: string) =>
 
 export default function HelpPage({ loaderData }: Route.ComponentProps) {
   const { questions, channels, requests, open, siteName } = loaderData;
-  const [touring, setTouring] = useState(false);
   // On the visitor demo, the demo's own tours take the place of the first-visit tour (decision 0031).
   const demoTours = useDemoTours();
   const others = Boolean(channels.email || channels.phone || channels.chatUrl || channels.forumUrl);
@@ -283,15 +286,21 @@ export default function HelpPage({ loaderData }: Route.ComponentProps) {
                 <p className="k-n2 mb-3">
                   {demoTours
                     ? "Short walks round the demo's pages, one step at a time."
-                    : "A short walk round the site, one step at a time."}
+                    : "Each main screen has a short tour, one step at a time. Help on a screen starts its tour."}
                 </p>
-                <button
-                  type="button"
-                  className="k-btn k-btn-alt k-btn-sm"
-                  onClick={(e) => (demoTours ? demoTours.openList(e.currentTarget) : setTouring(true))}
-                >
-                  {demoTours ? "Choose a tour" : "Start the tour"}
-                </button>
+                {demoTours ? (
+                  <button
+                    type="button"
+                    className="k-btn k-btn-alt k-btn-sm"
+                    onClick={(e) => demoTours.openList(e.currentTarget)}
+                  >
+                    Choose a tour
+                  </button>
+                ) : (
+                  <Link to="/home?tour=home" className="k-btn k-btn-alt k-btn-sm">
+                    Take the tour of Home
+                  </Link>
+                )}
               </div>
             </section>
           </div>
@@ -376,7 +385,6 @@ export default function HelpPage({ loaderData }: Route.ComponentProps) {
           )}
         </div>
       </div>
-      {touring && <Tour onClose={() => setTouring(false)} />}
       {/* One of your questions opens over this page, at its own address. */}
       <Outlet />
     </div>

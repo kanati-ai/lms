@@ -92,6 +92,7 @@ const catalogue: Video = {
         page.getByRole("link", { name: "Data Protection Basics", exact: true }).first(),
         "its title",
       );
+      await d.show(page.getByRole("button", { name: "Start: Data Protection Basics" }), "“Start”");
     });
     await d.say(line("06-start"), async () => {
       await d.click(page.getByRole("button", { name: "Start: Data Protection Basics" }), "select “Start”");
@@ -101,7 +102,14 @@ const catalogue: Video = {
         "course opens",
       );
     });
-    await d.say(line("07-later"));
+    await d.say(line("07-later"), async () => {
+      await d.click(page.getByRole("link", { name: "Back to the course home" }).first(), "stop at any time");
+      await page.waitForLoadState("networkidle");
+      await d.show(
+        page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Learning", exact: true }),
+        "“Learning”",
+      );
+    });
   },
 };
 
@@ -117,8 +125,15 @@ const moveRound: Video = {
       await d.click(link, "“Learning”");
       await page.waitForLoadState("networkidle");
       const course = page.getByText("Manual Handling at Work").first();
-      await d.show(course, "Open a course");
-      await page.goto(`/learn/${id}`, { waitUntil: "networkidle" });
+      // Opened as a person opens it: by choosing it.
+      await d.click(course, "Open a course");
+      // The course's panel opens; Continue carries on where the learner left off.
+      await d.click(
+        page.getByRole("dialog", { name: "Manual Handling at Work" }).getByRole("link", { name: "Continue" }),
+        "where you left off",
+      );
+      await page.waitForURL(`**/learn/${id}**`);
+      await page.waitForLoadState("networkidle");
     });
     await d.say(line("03-bar"), async () => {
       await d.show(page.getByRole("img", { name: /^Your progress/ }).first(), "your progress");
@@ -142,20 +157,19 @@ const moveRound: Video = {
     });
     await d.say(line("06-done"), async () => {
       await d.click(page.getByRole("button", { name: "Mark as done" }), "“Mark as done”");
+      // On a module's last page, the way on is Finish.
+      await d.show(page.getByRole("link", { name: /^(Next|Finish)/ }).first(), "“Next”");
       await d.show(page.getByRole("link", { name: /^Back: / }).first(), "“Back”");
     });
     await d.say(line("07-part"), async () => {
       await d.click(page.getByRole("link", { name: "Finish Module 1" }), "“Finish Module 1”");
       await page.waitForLoadState("networkidle");
       await d.show(page.getByRole("heading", { name: "You have finished Module 1" }), "what you've covered");
-      await d.show(page.getByRole("link", { name: /^Next: / }).first(), "carry on");
-      await d.show(page.getByRole("link", { name: "Done for today" }), "done for today");
+      await d.show(page.getByRole("link", { name: /^Next/ }).first(), "carry on");
+      await d.show(page.getByRole("link", { name: "Done for today" }), "stop for now");
     });
     await d.say(line("08-leave"), async () => {
-      await d.point(
-        page.getByRole("link", { name: "Leave the course: back to the course home" }),
-        "the arrow",
-      );
+      await d.point(page.getByRole("link", { name: "Back to the course home" }).first(), "the arrow");
     });
   },
 };
@@ -164,14 +178,17 @@ const exam: Video = {
   id: "LRN-EXM-HT-01",
   as: LEARNER,
   start: "/home",
+  // The video starts in the course, where its first line is said, rather than jumping there as it begins.
+  async setup() {
+    this.start = `/learn/${await courseId("First Aid Awareness")}`;
+  },
   async play(d, page, line) {
-    const id = await courseId("First Aid Awareness");
-    await d.say(line("01-opening"), async () => {
-      await page.goto(`/learn/${id}`, { waitUntil: "networkidle" });
-    });
+    await d.say(line("01-opening"));
     await d.say(line("02-where"), async () => {
       const box = page.getByRole("navigation", { name: "Contents", exact: true });
-      await d.click(box.getByRole("link", { name: /exam/i }).first(), "choose the exam");
+      await d.point(box.getByRole("link", { name: /exam/i }).first(), "choose the exam");
+      await d.show(box, "“Contents”");
+      await d.click(box.getByRole("link", { name: /exam/i }).first(), "on the left");
       await page.waitForLoadState("networkidle");
     });
     await d.say(line("03-rules"), async () => {
@@ -201,7 +218,8 @@ const exam: Video = {
     });
     await d.say(line("06-hand-in"), async () => {
       await d.click(page.getByRole("button", { name: "Hand in" }), "select “Hand in”");
-      await d.click(page.getByRole("button", { name: "Hand in now" }), "“Hand in now”");
+      // It asks first: the confirmation's own button.
+      await d.click(page.getByRole("button", { name: "Hand in now" }), "asks before");
       await page.waitForLoadState("networkidle");
     });
     await d.say(line("07-result"), async () => {
@@ -252,12 +270,13 @@ const help: Video = {
   id: "LRN-HLP-HT-01",
   as: LEARNER,
   start: "/home",
+  // The video starts in the course, where its first line is said, rather than jumping there as it begins.
+  async setup() {
+    this.start = `/learn/${await courseId("Manual Handling at Work")}`;
+  },
   async play(d, page, line) {
-    const id = await courseId("Manual Handling at Work");
-    await d.say(line("01-opening"), async () => {
-      await page.goto(`/learn/${id}`, { waitUntil: "networkidle" });
-    });
-    const button = page.getByRole("button", { name: "Help", exact: true }).first();
+    await d.say(line("01-opening"));
+    const button = page.getByRole("button", { name: "Help for this page", exact: true }).first();
     await d.say(line("02-where"), async () => {
       await d.show(button, "question mark");
     });
@@ -311,7 +330,7 @@ const profile: Video = {
       await d.show(page.getByText("Saved.").first(), "Certificates");
     });
     await d.say(line("04-email"), async () => {
-      await d.show(page.getByText(LEARNER.email).first(), "email address");
+      await d.show(page.getByText(LEARNER.email).locator("visible=true").first(), "email address");
     });
     await d.say(line("05-appearance"), async () => {
       await d.click(
@@ -364,6 +383,10 @@ const privacy: Video = {
     });
     await d.say(line("06-warning"), async () => {
       await d.show(section(page.getByRole("heading", { name: "Delete my account" })), "can't be undone");
+      await d.show(
+        page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Record", exact: true }),
+        "“Record”",
+      );
     });
   },
 };

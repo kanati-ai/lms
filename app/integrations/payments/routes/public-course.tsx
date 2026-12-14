@@ -41,7 +41,6 @@ export async function loader({ request, context, params }: Route.LoaderArgs) {
     now: now.toISOString(),
     learnerName: "",
     preview: null,
-    tour: false,
     offer,
     cancelled: url.searchParams.get("cancelled") === "1",
     problem: buyProblem(url.searchParams.get("problem")),

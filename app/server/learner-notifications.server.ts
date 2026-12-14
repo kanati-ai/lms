@@ -1,5 +1,7 @@
 import { sql } from "drizzle-orm";
 import { questionsPath } from "~/config/review-stage";
+import { ROLE_TOURS } from "~/config/role-tours";
+import { withTourSeen } from "~/config/tour-offer";
 import type { Database } from "~/server/db";
 
 /**
@@ -274,18 +276,26 @@ export async function markAllRead(db: Database, userId: string, now = new Date()
   );
 }
 
-/** Whether the first-visit tour has been finished or skipped. */
-export async function tourDone(db: Database, userId: string): Promise<boolean> {
-  const [r] = await rows<{ done: Date | null }>(
+/**
+ * The screen tours this person has finished, skipped or said no to (rule B52), kept on the server so none is offered
+ * again on any device. The first-visit tour of earlier versions counts as Your Home's.
+ */
+export async function toursSeen(db: Database, userId: string): Promise<string[]> {
+  const [r] = await rows<{ seen: unknown; done: Date | null }>(
     db,
-    sql`select tour_done_at as done from learner_state where user_id = ${userId}`,
+    sql`select tours_seen as seen, tour_done_at as done from learner_state where user_id = ${userId}`,
   );
-  return Boolean(r?.done);
+  const seen = Array.isArray(r?.seen) ? r.seen.filter((x): x is string => typeof x === "string") : [];
+  return r?.done ? withTourSeen(seen, "home") : seen;
 }
 
-export async function markTourDone(db: Database, userId: string, now = new Date()) {
+/** Records a screen tour as finished, skipped or declined by this person; only tours the site has are kept. */
+export async function markTourSeen(db: Database, userId: string, tourId: string) {
+  if (!ROLE_TOURS.some((t) => t.id === tourId)) return false;
+  const seen = withTourSeen(await toursSeen(db, userId), tourId);
   await db.execute(
-    sql`insert into learner_state (user_id, tour_done_at) values (${userId}, ${now})
-        on conflict (user_id) do update set tour_done_at = ${now}`,
+    sql`insert into learner_state (user_id, tours_seen) values (${userId}, ${JSON.stringify(seen)}::jsonb)
+        on conflict (user_id) do update set tours_seen = ${JSON.stringify(seen)}::jsonb`,
   );
+  return true;
 }

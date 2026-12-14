@@ -1,0 +1,37 @@
+{
+  "id": "ADM-SET-HT-01",
+  "title": "Brand the site",
+  "sub": "Kanati LMS · Administrators · Settings",
+  "fromGuide": true,
+  "version": 2,
+  "history": [
+    {
+      "version": 1,
+      "date": "2026-12-09",
+      "note": "First version, on the screens of 1.0.0-beta.3."
+    },
+    {
+      "version": 2,
+      "date": "2026-12-12",
+      "note": "Re-recorded: the box for a section that opens with the step now comes as it is named."
+    }
+  ],
+  "lines": [
+    [
+      "01-opening",
+      "In this video you'll put your organisation's logo and main colour across the site and its certificates."
+    ],
+    [
+      "02-s1",
+      "Select “Site and branding”, under Settings. Upload your logo under “Name and logo”, and describe it. Under “Colour”, choose a ready-made colour, or type your own “Main colour”."
+    ],
+    [
+      "03-s2",
+      "Select “Review and save”, check the change, and select “Save 1 change”. Your branding shows straight away, and “Undo” puts it back. Colours too hard to read together are refused."
+    ],
+    [
+      "signoff",
+      "For more information and support on this topic, click “Need help?” at the bottom of the screen."
+    ]
+  ]
+}

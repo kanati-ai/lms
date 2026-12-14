@@ -14,7 +14,7 @@ code:
   - app/components/integrity-settings.tsx
   - app/server/adjustment-notes.server.ts
 screens:
-  - { path: /admin/reports/integrity, guides: [ADM-EXM-EX-01, ADM-EXM-HT-01] }
+  - { path: /admin/reports/integrity, guides: [ADM-EXM-EX-01, AUT-EXM-HT-02] }
 levels:
   learners:
     pages:
@@ -24,7 +24,7 @@ levels:
       - { guide: LED-EXM-EX-01, published: [in-app, help-site] }
   admins:
     pages:
-      - { guide: ADM-EXM-HT-01, published: [in-app, help-site] }
+      - { guide: AUT-EXM-HT-02, published: [in-app, help-site] }
       - { guide: ADM-EXM-EX-01, published: [in-app, help-site] }
   it: not-applicable
   integrators: not-applicable

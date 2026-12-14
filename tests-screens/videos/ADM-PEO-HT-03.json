@@ -1,0 +1,30 @@
+{
+  "id": "ADM-PEO-HT-03",
+  "title": "Make a group",
+  "sub": "Kanati LMS · Administrators · People",
+  "fromGuide": true,
+  "version": 1,
+  "history": [
+    {
+      "version": 1,
+      "date": "2026-12-09",
+      "note": "First version, on the screens of 1.0.0-beta.3."
+    }
+  ],
+  "lines": [
+    [
+      "01-opening",
+      "In this video you'll make a group: people who belong together, like a team or an office, who can be enrolled on courses together."
+    ],
+    ["02-s1", "Select “Groups”, under People, then “Add group”."],
+    ["03-s2", "Enter the group's “Name”. You can add a reference and a group lead too. Select “Review”."],
+    [
+      "04-s3",
+      "Check the change, and select “Apply”. Open the group to add people, or set a rule so people join it automatically."
+    ],
+    [
+      "signoff",
+      "For more information and support on this topic, click “Need help?” at the bottom of the screen."
+    ]
+  ]
+}

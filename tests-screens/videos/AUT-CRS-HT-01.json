@@ -1,0 +1,34 @@
+{
+  "id": "AUT-CRS-HT-01",
+  "title": "Start a new course",
+  "sub": "Kanati LMS · Course designers · Courses",
+  "version": 1,
+  "history": [
+    {
+      "version": 1,
+      "date": "2026-12-09",
+      "note": "First version, on the screens of 1.0.0-beta.3."
+    }
+  ],
+  "lines": [
+    ["01-opening", "In this video you'll start a new course and give it a title, ready to build."],
+    ["02-open", "Courses are under “Courses” in the menu. Select “New course”."],
+    [
+      "03-choose",
+      "Choose how to begin. Here, it's a “Blank course”, then “Start from scratch”. You could also import a course, build it with Claude, or copy one of yours."
+    ],
+    [
+      "04-how",
+      "A new course asks once how you want to build it: by yourself, with a coach, or with Claude. Keep “Build it myself”, and select “Start building”."
+    ],
+    [
+      "05-title",
+      "The builder opens on “Design”, with the course home open. Type the course's title. Everything's saved as you go."
+    ],
+    ["06-next", "Learners can't see it yet. When it's ready, it goes to “Review”, then “Publish”."],
+    [
+      "signoff",
+      "For more information and support on this topic, click “Need help?” at the bottom of the screen."
+    ]
+  ]
+}

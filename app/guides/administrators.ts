@@ -664,7 +664,7 @@ export const adminGuides: GuideInput[] = [
     area: "people",
     kind: "howto",
     summary:
-      "Add your own field to every person's record, such as a membership number or job role. It appears on their page, in People, imports, exports and reports, and can decide who may take a course.",
+      "Add your own field to every person's record, for anything your organisation keeps about people that the site does not, such as a membership number or job role. It appears on their page, in People, imports, exports and reports, and can decide who may take a course.",
     as: "admin",
     steps: [
       {
@@ -689,6 +689,32 @@ export const adminGuides: GuideInput[] = [
         say: "Check the change and select **Apply**. You can undo it from the change history.",
         do: [{ click: { role: "button", name: "Apply" } }],
         see: { text: "Saved. Listed in the change history." },
+      },
+      {
+        say: "The field is now on everyone's page. Open someone from **People** and select **Open full page**. Under **Details**, select **Edit details**, choose their job role and select **Save details**.",
+        do: [
+          { go: "/admin/people" },
+          { click: { role: "link", name: "Ben Carter" } },
+          { click: { role: "link", name: "Open full page" } },
+          { click: { role: "button", name: "Edit details" } },
+          { choose: { label: "Job role", option: "Supervisor" } },
+          { click: { role: "button", name: "Save details" } },
+        ],
+        see: { text: "Supervisor" },
+        shot: "A person's Details, with the new field filled in",
+      },
+      {
+        say: "In **People**, select **Filters**, choose the field, **equals** and a value, and select **Show**: only the people with that job role are listed. The field can also be shown as a column, and it is in reports, imports and exports; a group can fill itself by a rule on it.",
+        do: [
+          { go: "/admin/people" },
+          { click: { role: "button", name: "Filters" } },
+          { choose: { label: "Profile field", option: "Job role" } },
+          { choose: { label: "Condition", option: "equals" } },
+          { fill: { label: "Value", value: "Supervisor" } },
+          { click: { role: "button", name: "Show" } },
+        ],
+        see: { role: "link", name: "Ben Carter" },
+        shot: "People filtered by the new field",
       },
     ],
   },
@@ -762,194 +788,6 @@ export const adminGuides: GuideInput[] = [
     ],
   },
   {
-    id: "ADM-CRS-HT-02",
-    title: "Start a new course",
-    reader: "admin",
-    area: "courses",
-    kind: "howto",
-    summary:
-      "Start a course from scratch and write its brief: its title, its one-line summary and what people will be able to do.",
-    as: "admin",
-    steps: [
-      {
-        say: "Select **Courses** in the menu, then **New course**.",
-        do: [{ go: "/admin/courses" }, { click: { role: "link", name: "New course" } }],
-        see: { role: "heading", name: "How would you like to begin?" },
-      },
-      {
-        say: "Under **Start from scratch**, leave **Blank course** chosen and select **Start from scratch**.",
-        do: [
-          { choose: { label: "Start from", option: "Blank course" } },
-          { click: { role: "button", name: "Start from scratch" } },
-        ],
-        see: { role: "dialog", name: "How do you want to build this course?" },
-      },
-      {
-        say: "A new course asks once how you want to build it: by yourself, with a coach, or with Claude. Leave **Build it myself** chosen and select **Start building**. The course builder opens on **Design**, with **Edit course home** open.",
-        do: [{ click: { role: "button", name: "Start building" } }],
-        see: { role: "heading", name: "The course" },
-      },
-      {
-        say: "Enter the course's **Title** and **Summary**, the one line on its card. Under **Learning outcomes**, select **Add an outcome** and write the first one, starting with a doing word. The builder saves as you type.",
-        do: [
-          { fill: { label: "Title", value: "Handling Customer Data" } },
-          {
-            fill: {
-              label: "Summary",
-              value: "Keep customers' details safe, from the first call to deleting the record.",
-            },
-          },
-          { click: { role: "button", name: "Add an outcome" } },
-          { fill: { label: "Outcome 1", value: "Check who is asking before sharing details" } },
-        ],
-        see: { text: "All changes saved" },
-        shot: "Edit course home on a new course, with its title, summary and first outcome",
-      },
-      {
-        say: "Select **Done** to see the course's modules on **Design**, under the bar of things to add. You can stop at any time and carry on from **Courses**; learners see nothing until the course is published.",
-        do: [{ click: { role: "button", name: "Done" } }],
-        see: { role: "heading", name: "Modules" },
-      },
-    ],
-  },
-  {
-    id: "ADM-CRS-HT-03",
-    title: "Copy a course",
-    reader: "admin",
-    area: "courses",
-    kind: "howto",
-    summary:
-      "Start a new course from one you have already published, and change only what is different. The copy is taken from the course as it stands in the course builder, changes not yet published included. It is a new draft with none of the original's learners or results.",
-    as: "admin",
-    steps: [
-      {
-        say: "Select **Courses** in the menu, then **New course**. Under **Copy one of yours**, choose the course to copy.",
-        do: [
-          { go: "/admin/courses" },
-          { click: { role: "link", name: "New course" } },
-          { choose: { label: "Course to copy", option: "First Aid Awareness" } },
-        ],
-        see: { role: "button", name: "Copy it" },
-        shot: "The ways to start a course, with a published course chosen to copy",
-      },
-      {
-        say: 'Select **Copy it**. The copy opens in the course builder as a draft called "Copy of" and the course\'s name. Change its title and anything else, then send it for review and publish it like any new course.',
-        do: [{ click: { role: "button", name: "Copy it" } }],
-        see: { role: "heading", name: "The course" },
-      },
-    ],
-  },
-  {
-    id: "ADM-CRS-HT-04",
-    title: "Add a course's sources",
-    reader: "admin",
-    area: "courses",
-    kind: "howto",
-    summary:
-      "Keep the documents a course is built from with the course: policies, guidance, slides and notes. Learners never see them, and Claude reads them from here when you ask it to work on the course.",
-    as: "admin",
-    steps: [
-      {
-        say: "Open the course in the course builder, open **More for this course** in the top bar and select **Sources**. The **Library** beside the page lists them too.",
-        do: [{ go: "/admin/courses/{course:Copy of First Aid Awareness}/sources" }],
-        see: { role: "heading", name: "Add sources" },
-      },
-      {
-        say: "Under **Add sources**, choose the **Files** to add, say what each is for under **Use** (such as **Background**) and select **Upload**. Word, PDF, PowerPoint, Excel, CSV, text, images and video can be added, up to 50 MB each.",
-        within: { role: "form", name: "Add sources" },
-        do: [
-          { upload: { label: "Files", file: "new-starters.csv" } },
-          { choose: { label: "Use", option: "Background" } },
-          { click: { role: "button", name: "Upload" } },
-        ],
-        see: { text: '"new starters" added.' },
-        shot: "A course's sources, with a file just added",
-      },
-      {
-        say: "Each source says whether Claude can read it. To rename one, upload a newer version or remove it, choose the three dots beside it. Each time the course is sent for review, the versions of its sources are recorded under **Built from**.",
-        do: [],
-        see: { role: "heading", name: "Course sources" },
-      },
-    ],
-  },
-  {
-    id: "ADM-EXM-HT-01",
-    title: "Choose an exam's integrity settings",
-    reader: "admin",
-    area: "exams",
-    kind: "howto",
-    summary:
-      "Decide what an exam records about each attempt and which answer patterns it flags for a person to look at. A flag never changes a result.",
-    as: "admin",
-    steps: [
-      {
-        say: "Open the course in the course builder, go to the **Test** stage and select the exam. Its **Exam integrity** settings are under its other settings.",
-        do: [{ go: "/admin/courses/{course:Copy of First Aid Awareness}?stage=test" }],
-        see: { role: "region", name: "Exam integrity" },
-      },
-      {
-        say: "Under **A record of each attempt**, tick **Record leaving the exam page or window, leaving full screen, pasting, reloading the page and time on each question**. With the record on, you can also ask candidates to use full screen and block pasting into answers. Candidates are told before they start what is recorded.",
-        within: { role: "region", name: "Exam integrity" },
-        do: [
-          {
-            check: {
-              label:
-                "Record leaving the exam page or window, leaving full screen, pasting, reloading the page and time on each question",
-            },
-          },
-          { check: { label: "Ask candidates to use full screen" } },
-        ],
-        see: { text: "All changes saved" },
-        shot: "An exam's integrity settings, with the record of each attempt switched on",
-      },
-      {
-        say: "Under **Answer-pattern checks after the exam**, tick the checks you want and set their limits, such as how many seconds counts as a fast answer. The checks for fast answers and for leaving the page need the record. Anything flagged goes to the **Exam integrity** report, where the only outcomes are no action or a free retake on a different paper.",
-        within: { role: "region", name: "Exam integrity" },
-        do: [],
-        see: { text: "Two candidates sharing most of the same wrong answers" },
-      },
-    ],
-  },
-  {
-    id: "ADM-RVW-HT-01",
-    title: "Send a course for review",
-    reader: "admin",
-    area: "reviews",
-    kind: "howto",
-    summary:
-      "Choose who checks a course before it is published, and by when. Reviewers are emailed a link, and the course is locked for editing while it is in review.",
-    as: "admin",
-    steps: [
-      {
-        say: "Open the course in the course builder and go to the **Review** stage. A line above **Reviewers for this course** says how many things are still to put right; **Go to Checks** lists them, each with **Fix**. A course can be sent once nothing is left.",
-        do: [{ go: "/admin/courses/{course:Copy of First Aid Awareness}?stage=review" }],
-        see: { role: "heading", name: "Reviewers for this course" },
-      },
-      {
-        say: "Under **Send for review**, type a reviewer's name under **Reviewers** and choose **Add** beside them: anyone whose user type can review courses. Each one chosen shows as a name tag. Check the **Review by** date (a week from today unless you change it) and add a **Brief for reviewers (optional)** if you like.",
-        within: { role: "form", name: "Send for review (round 1)" },
-        do: [
-          { fill: { label: "Add a reviewer", value: "Helen" } },
-          { click: { role: "button", name: "Add Dr Helen Marsh" } },
-          {
-            fill: {
-              label: "Brief for reviewers (optional)",
-              value: "Please check the first aid steps against current guidance.",
-            },
-          },
-        ],
-        see: { role: "button", name: "Send to the reviewers" },
-        shot: "Choosing the reviewers and the date to review by",
-      },
-      {
-        say: "Select **Send to the reviewers**. Once every reviewer has decided, the course is approved if they all approved, and can then be published in the **Publish** stage; if any of them asked for changes, it comes back to you as a draft. **Take out of review** stops the round early.",
-        within: { role: "form", name: "Send for review (round 1)" },
-        do: [{ click: { role: "button", name: "Send to the reviewers" } }],
-        see: { text: "Sent for review (round 1)." },
-      },
-    ],
-  },
-  {
     id: "ADM-CRS-HT-05",
     title: "Add a category or tag",
     reader: "admin",
@@ -989,35 +827,6 @@ export const adminGuides: GuideInput[] = [
         say: "To rename, reorder, merge or delete one, choose it in its list: the ways to change it are in the panel beside the lists. A category or tag that a course uses can be merged into another but not deleted, so no course is left without it.",
         do: [{ go: "/admin/categories" }],
         see: { role: "heading", name: "Tags" },
-      },
-    ],
-  },
-  {
-    id: "ADM-CRS-HT-06",
-    title: "Preview a course as a learner",
-    reader: "admin",
-    area: "courses",
-    kind: "howto",
-    summary:
-      "Go through a course exactly as a learner will, before or after it is published. Nothing you do in the preview is recorded.",
-    as: "admin",
-    steps: [
-      {
-        say: "Open the course in the course builder and, on **Design**, select **Preview as a learner** beside the course's title. The course home opens in a pop-up as learners will see it; **Computer** and **Phone** at the top change its width.",
-        do: [
-          { go: "/admin/courses/{course:Manual Handling at Work}?stage=design" },
-          { click: { role: "button", name: "Preview as a learner" } },
-        ],
-        see: { text: "Actions in the preview are not saved." },
-        shot: "A course previewed as a learner sees it",
-      },
-      {
-        say: "To go through the whole course as a learner would, select **Open it in full**. When you have finished, select **Back to the course builder**.",
-        do: [
-          { click: { role: "link", name: "Open it in full" } },
-          { click: { role: "link", name: "Back to the course builder" } },
-        ],
-        see: { role: "button", name: "Preview as a learner" },
       },
     ],
   },
@@ -1396,7 +1205,7 @@ export const adminGuides: GuideInput[] = [
         shot: "A common question with its answer, on the Help settings page",
       },
       {
-        say: "Under **First visit** you can also switch on **First-visit tour**, a short tour of the menu, shown once to each person when they first open their home page or a course. Select **Review and save**, check the change listed under **Changes** and select **Save 1 change**. Learners see it straight away, and the page offers **Undo**.",
+        say: "Under **First visit** you can also switch on **First-visit tour**, which offers each person a short tour of each main screen the first time they open it. Help on a screen starts its tour either way. Select **Review and save**, check the change listed under **Changes** and select **Save 1 change**. Learners see it straight away, and the page offers **Undo**.",
         do: [
           { click: { role: "button", name: "Review and save" } },
           { click: { role: "button", name: "Save 1 change" } },

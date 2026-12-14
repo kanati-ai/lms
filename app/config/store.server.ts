@@ -2,6 +2,7 @@ import { count, desc, eq, inArray, sql } from "drizzle-orm";
 import { auditEvents, groupMembers, personFields, settingChanges, settings, user } from "~/db/schema";
 import { integrationSettingApplied, integrationSettingProblem } from "~/integrations/settings.server";
 import type { Database } from "~/server/db";
+import { forget, remember, scopeOf } from "~/server/request-cache";
 import { sectionHash } from "./claude-settings";
 import {
   defaultSettings,
@@ -24,8 +25,17 @@ export type Actor = { id: string | null; kind: "person" | "assistant" | "install
 
 export type ValidationErrors = Record<string, string>;
 
-/** Current settings: stored values where valid, defaults otherwise. */
+/**
+ * Current settings: stored values where valid, defaults otherwise. Read once per request (a page asks for them many
+ * times); each caller gets its own copy, so changing one copy changes nothing else.
+ */
 export async function loadSettings(db: Database, siteName?: string): Promise<Settings> {
+  return structuredClone(
+    await remember(`settings:${scopeOf(db)}:${siteName ?? ""}`, () => readSettings(db, siteName)),
+  );
+}
+
+async function readSettings(db: Database, siteName?: string): Promise<Settings> {
   const result = defaultSettings(siteName);
   const rows = await db.select().from(settings);
   for (const row of rows) {
@@ -214,6 +224,7 @@ export async function applyChange(
       .insert(settings)
       .values({ key, value: after })
       .onConflictDoUpdate({ target: settings.key, set: { value: after, updatedAt: new Date() } });
+    forget("settings:");
     const [change] = await tx
       .insert(settingChanges)
       .values({

@@ -1,0 +1,26 @@
+{
+  "id": "ADM-SEC-HT-06",
+  "title": "Undo a change",
+  "sub": "Kanati LMS · Administrators · Records",
+  "fromGuide": true,
+  "version": 1,
+  "history": [
+    {
+      "version": 1,
+      "date": "2026-12-09",
+      "note": "First version, on the screens of 1.0.0-beta.3."
+    }
+  ],
+  "lines": [
+    ["01-opening", "In this video you'll put a setting, or another change, back to how it was."],
+    ["02-s1", "Select “Change history”, under Records, and find the change you want to put back."],
+    [
+      "03-s2",
+      "Select “Undo this change” beside it. The earlier value comes back straight away, and the undo's listed at the top."
+    ],
+    [
+      "signoff",
+      "For more information and support on this topic, click “Need help?” at the bottom of the screen."
+    ]
+  ]
+}

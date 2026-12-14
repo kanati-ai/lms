@@ -72,7 +72,7 @@ const chosenIn = (l: Loaded, search: URLSearchParams | string) => {
 // Recycle bin; the right panel shows the course chosen in the list.
 export const handle: FrameHandle<Loaded> = {
   title: "Courses",
-  guides: ["ADM-CRS-RF-01", "ADM-CRS-HT-02", "ADM-CRS-HT-03"],
+  guides: ["ADM-CRS-RF-01", "AUT-CRS-HT-01", "AUT-CRS-HT-14"],
   frame: {
     title: "heading",
     name: (l) => (l?.templates ? "Templates" : "Courses"),

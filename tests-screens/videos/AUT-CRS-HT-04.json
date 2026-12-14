@@ -1,0 +1,38 @@
+{
+  "id": "AUT-CRS-HT-04",
+  "title": "Write a page",
+  "sub": "Kanati LMS · Course designers · Courses",
+  "fromGuide": true,
+  "version": 2,
+  "history": [
+    {
+      "version": 1,
+      "date": "2026-12-09",
+      "note": "First version, on the screens of 1.0.0-beta.3."
+    },
+    {
+      "version": 2,
+      "date": "2026-12-12",
+      "note": "Re-recorded: the voice waits for the screen."
+    }
+  ],
+  "lines": [
+    ["01-opening", "In this video you'll write a page of a course, seeing it as the learner will."],
+    [
+      "02-s1",
+      "On “Design”, select the page on its module's card. It opens over “Design”, with its toolbar across the top and its settings beside it."
+    ],
+    [
+      "03-s2",
+      "Write the page's “Key point” in a sentence or two, then type in the text block. It's saved as you type."
+    ],
+    [
+      "04-more",
+      "From “Insert” in the toolbar, you can add a picture, a video, a callout, a table or a quick question. “View as” shows the page on a computer, a tablet or a phone."
+    ],
+    [
+      "signoff",
+      "For more information and support on this topic, click “Need help?” at the bottom of the screen."
+    ]
+  ]
+}

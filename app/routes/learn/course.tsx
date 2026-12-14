@@ -203,32 +203,33 @@ export async function loader({ request, context, params }: Route.LoaderArgs) {
   const examPools: Record<string, Awaited<ReturnType<typeof examPoolsFor>>> | null = services.demoVisitors
     ? {}
     : null;
-  for (const it of items) {
-    if (it.kind === "check" && open(it.id)) practice[it.id] = await practiceSet(services.db, it);
-    if (it.kind === "exam" && examPools) examPools[it.id] = await examPoolsFor(services.db, it);
-    if (it.kind === "exam") {
-      const rows = await services.db
+  // Each item's questions and attempts, and the certificate, are looked up at the same time (each waits on the
+  // database), not one item after another.
+  const examState = async (id: string) => {
+    const [rows, freeRetake] = await Promise.all([
+      services.db
         .select({ passed: examAttempts.passed, submittedAt: examAttempts.submittedAt })
         .from(examAttempts)
         .where(
           and(
             eq(examAttempts.courseId, params.courseId),
-            eq(examAttempts.itemId, it.id),
+            eq(examAttempts.itemId, id),
             eq(examAttempts.userId, user.id),
             lc.enrolment.resetAt ? gte(examAttempts.startedAt, lc.enrolment.resetAt) : undefined,
           ),
         )
-        .orderBy(desc(examAttempts.number));
-      exams[it.id] = {
-        attempts: rows.length,
-        lastPassed: rows.find((r) => r.submittedAt)?.passed ?? null,
-        freeRetake: await freeRetakeWaiting(services.db, user.id, params.courseId, it.id),
-      };
-    }
-  }
-  const [cert] =
+        .orderBy(desc(examAttempts.number)),
+      freeRetakeWaiting(services.db, user.id, params.courseId, id),
+    ]);
+    exams[id] = {
+      attempts: rows.length,
+      lastPassed: rows.find((r) => r.submittedAt)?.passed ?? null,
+      freeRetake,
+    };
+  };
+  const [[cert]] = await Promise.all([
     lc.enrolment.status === "completed"
-      ? await services.db
+      ? services.db
           .select({
             id: certificates.id,
             number: certificates.number,
@@ -241,24 +242,43 @@ export async function loader({ request, context, params }: Route.LoaderArgs) {
           .where(and(eq(certificates.enrolmentId, lc.enrolment.id), isNull(certificates.withdrawnAt)))
           .orderBy(desc(certificates.issuedAt))
           .limit(1)
-      : [];
+      : [],
+    ...items.flatMap((it) => [
+      it.kind === "check" && open(it.id)
+        ? practiceSet(services.db, it).then((q) => {
+            practice[it.id] = q;
+          })
+        : null,
+      it.kind === "exam" && examPools
+        ? examPoolsFor(services.db, it).then((pools) => {
+            examPools[it.id] = pools;
+          })
+        : null,
+      it.kind === "exam" ? examState(it.id) : null,
+    ]),
+  ]);
   // The finishing screen (docs/features/learner-journey.md, section 6).
   let finish: FinishedData | null = null;
   if (lc.enrolment.status === "completed") {
-    const [exam] = await services.db
-      .select({ score: examAttempts.score, maxScore: examAttempts.maxScore, passed: examAttempts.passed })
-      .from(examAttempts)
-      .where(
-        and(
-          eq(examAttempts.courseId, params.courseId),
-          eq(examAttempts.userId, user.id),
-          isNotNull(examAttempts.submittedAt),
-        ),
-      )
-      .orderBy(desc(examAttempts.submittedAt))
-      .limit(1);
     const now = new Date();
-    const mine = await myCourses(services.db, user.id, now, readOnly(user));
+    // What the finishing screen shows, looked up at the same time.
+    const [[exam], mine, site, followUps] = await Promise.all([
+      services.db
+        .select({ score: examAttempts.score, maxScore: examAttempts.maxScore, passed: examAttempts.passed })
+        .from(examAttempts)
+        .where(
+          and(
+            eq(examAttempts.courseId, params.courseId),
+            eq(examAttempts.userId, user.id),
+            isNotNull(examAttempts.submittedAt),
+          ),
+        )
+        .orderBy(desc(examAttempts.submittedAt))
+        .limit(1),
+      myCourses(services.db, user.id, now, readOnly(user)),
+      loadSettings(services.db, services.siteName),
+      followUpsOf(services.db, lc.enrolment, lc.doc, now),
+    ]);
     const assigned = mine.filter((c) => c.courseId !== params.courseId && c.status !== "Complete");
     const nextAssigned =
       assigned.find((c) => c.status === "Overdue") ??
@@ -267,7 +287,6 @@ export async function loader({ request, context, params }: Route.LoaderArgs) {
     const choose = nextAssigned
       ? undefined
       : (await catalogue(services.db, user.id)).find((c) => !c.enrolled && c.canEnrol);
-    const site = await loadSettings(services.db, services.siteName);
     const reminder = site.notifications.certificateExpiring;
     finish = {
       learnerName: cert?.learnerName ?? user.name,
@@ -286,7 +305,7 @@ export async function loader({ request, context, params }: Route.LoaderArgs) {
         : null,
       reminderDays: reminder.on ? reminder.days : null,
       // The follow-up quizzes still to come (decision 0073).
-      followUps: (await followUpsOf(services.db, lc.enrolment, lc.doc, now))
+      followUps: followUps
         .filter((f) => f.state === "due" || f.state === "later")
         .map((f) => ({ after: afterWords(f.day), dueOn: f.dueOn, due: f.state === "due" })),
       next: nextAssigned

@@ -3,6 +3,7 @@ import { type ComponentType, useEffect, useState } from "react";
 import { Outlet, redirect, type ShouldRevalidateFunctionArgs, useLocation, useMatches } from "react-router";
 import { AddonCourseProvider } from "~/components/addon-course";
 import { DemoTours } from "~/components/demo-tours";
+import { ScreenToursProvider } from "~/components/screen-tour";
 import { SessionWarning } from "~/components/session-warning";
 import { AppShell, accountSections, type ShellBar, useFollowDevice } from "~/components/shell";
 import { DemoBanner } from "~/components/visitor-demo";
@@ -22,7 +23,7 @@ import { tourPlaces, visitorKindOf } from "~/server/demo/visitors.server";
 import { managedGroups } from "~/server/group-managers.server";
 import { siteGuides } from "~/server/guides.server";
 import { helpHintsOn } from "~/server/help-hints.server";
-import { unreadCount } from "~/server/learner-notifications.server";
+import { toursSeen, unreadCount } from "~/server/learner-notifications.server";
 import { logError } from "~/server/log";
 import { outstanding, privacyPublished } from "~/server/policies.server";
 import { missingRequired } from "~/server/profile-fields.server";
@@ -46,58 +47,52 @@ export async function loader({ request, context }: Route.LoaderArgs) {
   // The visitor demo (decision 0030) writes nothing as pages open, and asks visitors nothing before the site: they
   // could not answer, as nothing they send is kept.
   const visitors = Boolean(services.demoVisitors);
-  if (!visitors)
-    await ensureStarterCourses(services.db, services.siteName, false, Boolean(services.addons)).catch((e) =>
-      logError("starter-courses", e),
-    );
   const url = new URL(request.url);
   const path = url.pathname;
-  // No privacy notice yet: the site is not open to learners, who wait on a page that says so (ASVS 8.3.3). People
-  // with administration permissions carry on, to set the site up and publish one.
-  if (!visitors && !(await privacyPublished(services.db))) {
-    const custom = (await loadSettings(services.db, services.siteName)).userTypes.custom;
-    if (userTypeOf(user.role, custom).permissions.length === 0) throw redirect("/not-open");
+  // What the checks below need is asked for at the same time, not one after another (each waits on the database);
+  // the checks are then made in their order.
+  const [, settings, managed, gates] = await Promise.all([
+    visitors
+      ? null
+      : ensureStarterCourses(services.db, services.siteName, false, Boolean(services.addons)).catch((e) =>
+          logError("starter-courses", e),
+        ),
+    loadSettings(services.db, services.siteName),
+    managedGroups(services.db, user.id),
+    visitors
+      ? null
+      : Promise.all([
+          privacyPublished(services.db),
+          welcomeDue(services, user.id),
+          outstanding(services.db, user.id),
+          path.startsWith("/account") ? false : needsName(services.db, user.id),
+          path.startsWith("/account") ? [] : missingRequired(services.db, services.secret, user.id),
+        ]),
+  ]);
+  if (gates) {
+    const [privacy, welcome, owed, nameNeeded, missing] = gates;
+    // No privacy notice yet: the site is not open to learners, who wait on a page that says so (ASVS 8.3.3). People
+    // with administration permissions carry on, to set the site up and publish one.
+    if (!privacy && userTypeOf(user.role, settings.userTypes.custom).permissions.length === 0)
+      throw redirect("/not-open");
+    // A first visit with anything to ask is one welcome screen (docs/features/learner-journey.md, section 1).
+    if (welcome) throw redirect(`/welcome?next=${encodeURIComponent(returnTo(url))}`);
+    // The terms of use and privacy notice come first, for everyone (docs/features/terms-and-privacy.md).
+    if (owed.length > 0) throw redirect(`/consent?next=${encodeURIComponent(returnTo(url))}`);
+    // Someone with an empty required field they fill in themselves completes it before going anywhere else.
+    if (nameNeeded || missing.length > 0) throw redirect("/account?complete=1");
   }
-  // A first visit with anything to ask is one welcome screen (docs/features/learner-journey.md, section 1).
-  if (!visitors && (await welcomeDue(services, user.id)))
-    throw redirect(`/welcome?next=${encodeURIComponent(returnTo(url))}`);
-  // The terms of use and privacy notice come first, for everyone (docs/features/terms-and-privacy.md).
-  if (!visitors && (await outstanding(services.db, user.id)).length > 0)
-    throw redirect(`/consent?next=${encodeURIComponent(returnTo(url))}`);
-  // Someone with an empty required field they fill in themselves completes it before going anywhere else.
-  if (
-    !visitors &&
-    !path.startsWith("/account") &&
-    ((await needsName(services.db, user.id)) ||
-      (await missingRequired(services.db, services.secret, user.id)).length > 0)
-  )
-    throw redirect("/account?complete=1");
-  const settings = await loadSettings(services.db, services.siteName);
   const type = userTypeOf(user.role, settings.userTypes.custom);
   // The organisation's own words for the menus (Labels).
   const terms = termsFrom(settings.labels);
   const t = (text: string) => relabel(text, terms);
-  const managed = await managedGroups(services.db, user.id);
   // Counts beside menu items only where something waits for this person (decision 61): new help requests they
   // answer, by the address of the page that lists them. A count that needs no action (how many people there are)
   // is not shown.
   const count = async (query: ReturnType<typeof sql>) =>
     Number(((await services.db.execute(query)).rows[0] as { n?: number } | undefined)?.n ?? 0);
   const waiting: Record<string, number> = {};
-  if (type.permissions.includes("people.manage"))
-    waiting["/admin/help-requests"] = await count(
-      sql`select count(*)::int as n from help_requests where status = 'new'`,
-    );
-  else if (managed.length && settings.help.answeredBy === "groupLeads")
-    waiting["/help-requests"] = await count(
-      sql`select count(*)::int as n from help_requests r
-          where r.status = 'new' and r.user_id <> ${user.id}
-            and r.user_id in (select user_id from group_members where group_id in (${sql.join(
-              managed.map((g) => sql`${g.id}`),
-              sql`, `,
-            )}))`,
-    );
-  const groupNav = await (async () => {
+  const groupNav = (() => {
     const nav = groupNavFor(managed, new URL(request.url).pathname);
     // Group leads answer help requests when the site is set up that way (docs/features/learner-journey.md).
     if (managed.length && settings.help.answeredBy === "groupLeads")
@@ -106,6 +101,28 @@ export async function loader({ request, context }: Route.LoaderArgs) {
   })();
   // The visitor demo's tours (decision 0031): who the visitor is looking round as, and the places the tours start on.
   const visitor = visitors ? visitorKindOf(user.email) : null;
+  // The rest of the frame's lookups, at the same time.
+  const [waitingCount, hintsOn, unread, places, seen] = await Promise.all([
+    type.permissions.includes("people.manage")
+      ? count(sql`select count(*)::int as n from help_requests where status = 'new'`)
+      : managed.length && settings.help.answeredBy === "groupLeads"
+        ? count(
+            sql`select count(*)::int as n from help_requests r
+                where r.status = 'new' and r.user_id <> ${user.id}
+                  and r.user_id in (select user_id from group_members where group_id in (${sql.join(
+                    managed.map((g) => sql`${g.id}`),
+                    sql`, `,
+                  )}))`,
+          )
+        : null,
+    helpHintsOn(services.db, user.id),
+    unreadCount(services.db, user.id),
+    visitor ? tourPlaces(services.db, user.id, groupNav[0]?.to ?? null, Boolean(services.addons)) : null,
+    visitors ? [] : toursSeen(services.db, user.id),
+  ]);
+  if (waitingCount !== null)
+    waiting[type.permissions.includes("people.manage") ? "/admin/help-requests" : "/help-requests"] =
+      waitingCount;
   // The guides this person may read (as Guides lists them), so a help hint offers only those.
   const readers = new Set<string>(readersFor(type.permissions));
   if (managed.length) readers.add("lead");
@@ -115,7 +132,7 @@ export async function loader({ request, context }: Route.LoaderArgs) {
     // When this sign-in ends, for the warning beforehand (WCAG 2.2.1; app/components/session-warning.tsx).
     session: user.limits ?? null,
     // Help hints (docs/features/context-help.md): whether this person shows them, and the guides they may open.
-    hintsOn: await helpHintsOn(services.db, user.id),
+    hintsOn,
     guideIds: siteGuides(services.integrations, services.addons)
       .filter((g) => readers.has(g.reader))
       .map((g) => g.id),
@@ -156,22 +173,31 @@ export async function loader({ request, context }: Route.LoaderArgs) {
     // The kinds of block and parts of the Look stage that add-ons switched on add, for the course builder and view.
     addonCourse: addonCourseParts(settings),
     groupNav,
-    unread: await unreadCount(services.db, user.id),
+    unread,
     viewing: user.viewOnly ? { name: user.name, backTo: `/admin/people/${user.id}` } : null,
     // The line at the top of every page of the visitor demo.
     demo: visitors,
     // Review notes (decision 65): only where the hosting switches them on, for administrators, and not while viewing
     // the site as someone else.
     reviewNotes: reviewNotesFor(services, type.key) && !user.viewOnly,
-    tours: visitor
-      ? {
-          who: visitor,
-          places: await tourPlaces(services.db, user.id, groupNav[0]?.to ?? null, Boolean(services.addons)),
-        }
-      : null,
+    tours:
+      visitor && places
+        ? {
+            who: visitor,
+            places,
+          }
+        : null,
     learnerNav: learnerMenuFor(type.permissions.length > 0)
       .filter((i) => i.to)
       .map((i) => ({ ...i, label: t(i.label) })),
+    // The screen tours (decision 0102): who this person is for them, and which they have already finished, skipped
+    // or declined (rules B51, B52, K21, K22).
+    screenTours: {
+      person: { permissions: [...type.permissions], groupManager: managed.length > 0 },
+      seen,
+      tourOn: settings.help.tourOn && !user.viewOnly,
+      visitorDemo: visitors,
+    },
   };
   // A preview of a course shows only what a learner would see (docs/features/course-builder.md, "The course
   // home"): the learner's menu, and no administration, group pages, counts or the designer's own name.
@@ -185,6 +211,7 @@ export async function loader({ request, context }: Route.LoaderArgs) {
       groupNav: [],
       unread: 0,
       reviewNotes: false,
+      screenTours: { ...frame.screenTours, tourOn: false },
       learnerNav: learnerMenuFor(false)
         .filter((i) => i.to)
         .map((i) => ({ ...i, label: t(i.label) })),
@@ -231,13 +258,15 @@ export default function AppLayout({ loaderData }: Route.ComponentProps) {
   // A page that draws its own frame (the course view) gets none: only the notice while viewing as someone.
   if (wantsFocus(told))
     return (
-      <WithTours tours={loaderData.tours}>
-        <AddonCourseProvider parts={loaderData.addonCourse}>
-          <FocusFrame viewing={loaderData.viewing} demo={loaderData.demo} />
-        </AddonCourseProvider>
-        <SessionWarning limits={loaderData.session} />
-        <ReviewNotesSlot on={loaderData.reviewNotes} />
-      </WithTours>
+      <ScreenToursProvider value={loaderData.screenTours}>
+        <WithTours tours={loaderData.tours}>
+          <AddonCourseProvider parts={loaderData.addonCourse}>
+            <FocusFrame viewing={loaderData.viewing} demo={loaderData.demo} />
+          </AddonCourseProvider>
+          <SessionWarning limits={loaderData.session} />
+          <ReviewNotesSlot on={loaderData.reviewNotes} />
+        </WithTours>
+      </ScreenToursProvider>
     );
 
   const bar: ShellBar = {
@@ -251,32 +280,34 @@ export default function AppLayout({ loaderData }: Route.ComponentProps) {
     help: { guides: told?.guides ?? [], label: name, place: helpPlaceFor(pathname) },
   };
   return (
-    <WithTours tours={loaderData.tours}>
-      <SessionWarning limits={loaderData.session} />
-      <AppShell
-        brand={loaderData.brand}
-        user={loaderData.user}
-        learnerNav={loaderData.learnerNav}
-        adminNav={loaderData.adminNav}
-        groupNav={loaderData.groupNav}
-        addonNav={loaderData.addonNav}
-        // A name from the page's own data (an add-on's name) is shown as it is; a fixed title follows the Labels.
-        title={told?.frame?.name?.(page?.loaderData) || t(told?.title ?? "")}
-        bar={bar}
-        waiting={loaderData.waiting}
-        version={loaderData.version}
-        viewing={loaderData.viewing}
-        demo={loaderData.demo}
-        back={back}
-        panel={told?.frame?.panel?.(page?.loaderData, { search: new URLSearchParams(search), t })}
-        panelStarts={panelStartsFor(told, page?.loaderData)}
-      >
-        <AddonCourseProvider parts={loaderData.addonCourse}>
-          <Outlet />
-        </AddonCourseProvider>
-      </AppShell>
-      <ReviewNotesSlot on={loaderData.reviewNotes} />
-    </WithTours>
+    <ScreenToursProvider value={loaderData.screenTours}>
+      <WithTours tours={loaderData.tours}>
+        <SessionWarning limits={loaderData.session} />
+        <AppShell
+          brand={loaderData.brand}
+          user={loaderData.user}
+          learnerNav={loaderData.learnerNav}
+          adminNav={loaderData.adminNav}
+          groupNav={loaderData.groupNav}
+          addonNav={loaderData.addonNav}
+          // A name from the page's own data (an add-on's name) is shown as it is; a fixed title follows the Labels.
+          title={told?.frame?.name?.(page?.loaderData) || t(told?.title ?? "")}
+          bar={bar}
+          waiting={loaderData.waiting}
+          version={loaderData.version}
+          viewing={loaderData.viewing}
+          demo={loaderData.demo}
+          back={back}
+          panel={told?.frame?.panel?.(page?.loaderData, { search: new URLSearchParams(search), t })}
+          panelStarts={panelStartsFor(told, page?.loaderData)}
+        >
+          <AddonCourseProvider parts={loaderData.addonCourse}>
+            <Outlet />
+          </AddonCourseProvider>
+        </AppShell>
+        <ReviewNotesSlot on={loaderData.reviewNotes} />
+      </WithTours>
+    </ScreenToursProvider>
   );
 }
 

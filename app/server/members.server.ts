@@ -5,6 +5,7 @@ import type { Actor } from "~/config/store.server";
 import { auditEvents, groupMembers, groups, settingChanges, settings, user } from "~/db/schema";
 import type { Database } from "~/server/db";
 import { byName, compareNames, peopleMatching } from "~/server/people-store.server";
+import { forget } from "~/server/request-cache";
 
 /**
  * Who is in which group. A person can be in several groups. This is the single route by which
@@ -371,6 +372,7 @@ async function writeRule(tx: Tx, rule: Rule) {
       target: settings.key,
       set: { value: { membership: rule }, updatedAt: new Date() },
     });
+  forget("settings:");
 }
 
 export type Conflict = {

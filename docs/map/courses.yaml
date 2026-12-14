@@ -21,7 +21,7 @@ code:
   - app/config/certificate-expiry.ts
   - app/server/course-files-clear.server.ts
 screens:
-  - { path: /admin/courses, guides: [ADM-CRS-RF-01, ADM-CRS-HT-02, ADM-CRS-HT-03] }
+  - { path: /admin/courses, guides: [ADM-CRS-RF-01, AUT-CRS-HT-01, AUT-CRS-HT-14] }
   - { path: /admin/courses/bin, guides: [ADM-CRS-RF-03] }
   - { path: /admin/categories, guides: [ADM-CRS-HT-05] }
 levels:
@@ -33,7 +33,7 @@ levels:
     pages:
       - { guide: ADM-CRS-RF-01, published: [in-app, help-site] }
       - { guide: ADM-CRS-RF-03, published: [in-app, help-site] }
-      - { guide: ADM-CRS-HT-03, published: [in-app, help-site] }
+      - { guide: AUT-CRS-HT-14, published: [in-app, help-site] }
       - { guide: ADM-CRS-HT-05, published: [in-app, help-site] }
   it: not-applicable
   integrators: not-applicable

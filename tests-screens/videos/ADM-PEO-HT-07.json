@@ -1,0 +1,33 @@
+{
+  "id": "ADM-PEO-HT-07",
+  "title": "Read a person's page and download their record",
+  "sub": "Kanati LMS · Administrators · People",
+  "fromGuide": true,
+  "version": 1,
+  "history": [
+    {
+      "version": 1,
+      "date": "2026-12-09",
+      "note": "First version, on the screens of 1.0.0-beta.3."
+    }
+  ],
+  "lines": [
+    [
+      "01-opening",
+      "In this video you'll find everything about one person in one place, and download their whole record."
+    ],
+    ["02-s1", "Select “People”, select the person's name, then “Open full page”."],
+    [
+      "03-s2",
+      "“Performance” shows their results by topic, and their exam attempts. “See answers” opens the exact questions and answers of one attempt."
+    ],
+    [
+      "04-s3",
+      "Under “Notes and record”, choose a PDF, a spreadsheet or a file for AI. It holds every course, result, certificate and CPD hour."
+    ],
+    [
+      "signoff",
+      "For more information and support on this topic, click “Need help?” at the bottom of the screen."
+    ]
+  ]
+}

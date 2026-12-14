@@ -38,7 +38,8 @@ General functionality; nothing specific to one organisation.
 
 ## 8. The tour
 
-- On by default for new sites (administrators can turn it off), three steps (Home, Learning, Help), shown once, the first time a person opens a course page or Home after their first course is assigned. On phones it points at the bottom tabs.
+- Your Home and Taking a course each have a short tour (decision 0102). Each is offered once, in a small card at the foot of the screen, the first time the person opens it; finishing, skipping or saying no is remembered for that person on every device. Help on the screen starts it at any time, and the Help page starts Your Home's. On phones it points at the bottom tabs.
+- The site's first-visit tour setting (on by default) governs the offers: off, nothing is offered, and each tour still starts from Help.
 
 ## 9. Support options
 

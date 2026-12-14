@@ -1,0 +1,36 @@
+{
+  "id": "LED-PEO-HT-02",
+  "title": "Follow your group's progress",
+  "sub": "Kanati LMS · Group managers · Your group",
+  "fromGuide": true,
+  "version": 1,
+  "history": [
+    {
+      "version": 1,
+      "date": "2026-12-09",
+      "note": "First version, on the screens of 1.0.0-beta.3."
+    }
+  ],
+  "lines": [
+    [
+      "01-opening",
+      "In this video you'll see how your group's getting on with each course, then look at one person in detail."
+    ],
+    [
+      "02-s1",
+      "Select “Courses and progress”, under Your group. Each course has a row: who's enrolled, in progress, completed and overdue, with the average exam score."
+    ],
+    [
+      "03-s2",
+      "To look at one person, select “People”, then their name. The panel beside the list shows their courses. Select “Open full page” for everything."
+    ],
+    [
+      "04-s3",
+      "“Performance” shows their score in each exam topic, beside your group's average. “Activity” shows their time learning, and their sign-ins."
+    ],
+    [
+      "signoff",
+      "For more information and support on this topic, click “Need help?” at the bottom of the screen."
+    ]
+  ]
+}

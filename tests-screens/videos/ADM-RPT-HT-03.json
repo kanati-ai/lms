@@ -1,0 +1,53 @@
+{
+  "id": "ADM-RPT-HT-03",
+  "title": "Connect another learning tool to the record store",
+  "sub": "Kanati LMS · Administrators · Settings",
+  "fromGuide": true,
+  "version": 2,
+  "history": [
+    {
+      "version": 1,
+      "date": "2026-12-09",
+      "note": "First version, on the screens of 1.0.0-beta.3."
+    },
+    {
+      "version": 2,
+      "date": "2026-12-12",
+      "note": "Re-recorded: the address, key and secret are pointed at as they are named; the voice waits for the screen."
+    }
+  ],
+  "lines": [
+    [
+      "01-opening",
+      "In this video you'll let another learning tool send its records to this site's record store, or read them."
+    ],
+    ["02-s1", "Select “Integrations”, under Settings. It's set up under “Learning record connections”."],
+    ["03-s2", "Select “Connect a learning tool”."],
+    [
+      "04-s3",
+      "Give the connection a “Name”, such as the tool it's for. Leave it able to send records, and select “Make the connection”."
+    ],
+    ["05-s4", "Copy the address, the key and the secret into the other tool. The secret's shown only once."],
+    [
+      "06-s5",
+      "To send a copy of every new record to your organisation's own record store, fill in its details under “Forward a copy to another record store”, and save them."
+    ],
+    [
+      "signoff",
+      "For more information and support on this topic, click “Need help?” at the bottom of the screen."
+    ]
+  ],
+  "cues": {
+    "05-s4": {
+      "the address": {
+        "text": "Record store address (endpoint)"
+      },
+      "the key": {
+        "text": "Key (username)"
+      },
+      "the secret into": {
+        "text": "Secret (password)"
+      }
+    }
+  }
+}

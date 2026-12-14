@@ -1,0 +1,29 @@
+{
+  "id": "ADM-SEC-HT-08",
+  "title": "Choose when security alerts are sent",
+  "sub": "Kanati LMS · Administrators · Settings",
+  "fromGuide": true,
+  "version": 1,
+  "history": [
+    {
+      "version": 1,
+      "date": "2026-12-09",
+      "note": "First version, on the screens of 1.0.0-beta.3."
+    }
+  ],
+  "lines": [
+    [
+      "01-opening",
+      "In this video you'll choose when you're emailed about unusual activity, like refused sign-ins or flagged exam attempts."
+    ],
+    [
+      "02-s1",
+      "Select “Security alerts”, under Settings. Under “When to alert”, set how many of each kind in an hour should send an alert, such as “Refused sign-ins”. Select “Review and save”."
+    ],
+    ["03-s2", "Check the change, and select “Save 1 change”. Alerts use the new number from now on."],
+    [
+      "signoff",
+      "For more information and support on this topic, click “Need help?” at the bottom of the screen."
+    ]
+  ]
+}

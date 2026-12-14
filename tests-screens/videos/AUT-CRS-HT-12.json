@@ -1,0 +1,36 @@
+{
+  "id": "AUT-CRS-HT-12",
+  "title": "Add a SCORM package to a course",
+  "sub": "Kanati LMS · Course designers · Courses",
+  "fromGuide": true,
+  "version": 1,
+  "history": [
+    {
+      "version": 1,
+      "date": "2026-12-09",
+      "note": "First version, on the screens of 1.0.0-beta.3."
+    }
+  ],
+  "lines": [
+    [
+      "01-opening",
+      "In this video you'll put a SCORM package from an authoring tool into a course, as one item alongside your own pages."
+    ],
+    [
+      "02-s1",
+      "On “Design”, select the module it belongs in, and choose “Course package” in the bar above the modules. You can also drop the zip file on the module's card."
+    ],
+    [
+      "03-s2",
+      "Select the new package to open it, give it a “Title”, and choose the zip file under “Course package”. It's checked as it's uploaded, and what was read from it is shown."
+    ],
+    [
+      "04-s3",
+      "Beside it, choose when it's done, a pass mark, and the attempts allowed. “Try it as a learner” goes through it, and the package checks show what was found."
+    ],
+    [
+      "signoff",
+      "For more information and support on this topic, click “Need help?” at the bottom of the screen."
+    ]
+  ]
+}

@@ -1,7 +1,11 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import { GuideVideo } from "~/components/guide-video";
 import { arrivalBytes, checkArrival } from "~/config/ai-privacy";
+import { captionsAddress, VIDEO_ORIGIN, videoAddress } from "~/config/help-videos";
 import { band, isPlainName, statisticsOffByHosting } from "~/config/statistics";
 import { loggedPath } from "~/integrations/connections/api.server";
 import { looksLikeToken, safeAddress } from "~/lib/review-notes";
@@ -19,12 +23,14 @@ import {
   sealPersonalJson,
   sealSearch,
   searchHash,
+  setSiteSecret,
 } from "~/server/crypto.server";
-import { sealLeaves } from "~/server/db";
+import { openResult, sealLeaves } from "~/server/db";
 import { pagePath } from "~/server/feedback.server";
 import { safePath, scrub } from "~/server/log";
 import { indexTexts } from "~/server/person-index";
 import { deletedLabel, scrubber, withoutAnswerKeys } from "~/server/personal-data.server";
+import { securityHeaders, VIDEO_STORE_ORIGIN } from "~/server/security";
 import { statisticsWaiting } from "~/server/statistics.server";
 import { actorFor } from "~/server/xapi/launch.server";
 
@@ -70,6 +76,22 @@ describe("I1 a personal value is stored encrypted and read back exactly as given
     expect(out.userId).toBe("user-123");
     expect(out.status).toBe("completed");
     expect(out.note).toBe(already);
+  });
+  it("I1 a query result naming the same person in many rows: each row reads the name; unreadable values stay as stored", async () => {
+    setSiteSecret(SECRET);
+    const name = await sealPersonal(SECRET, "Sam O'Neill");
+    const score = await sealPersonalJson(SECRET, { percent: 87 });
+    const foreign = await sealPersonal(OTHER, "Not ours");
+    const result = {
+      rows: [{ name, score, other: foreign }, { name, score, other: null }, [name, 3]],
+    };
+    await openResult(result);
+    const [a, b, c] = result.rows as [Record<string, unknown>, Record<string, unknown>, unknown[]];
+    expect([a.name, b.name, c[0]]).toEqual(["Sam O'Neill", "Sam O'Neill", "Sam O'Neill"]);
+    expect(a.score).toEqual({ percent: 87 });
+    expect(b.score).toEqual({ percent: 87 });
+    expect(a.score).not.toBe(b.score);
+    expect(a.other).toBe(foreign);
   });
 });
 
@@ -426,5 +448,33 @@ describe("I23 feedback to Kanati carries the page's address on this site without
   });
   it("I23 an address on this site with nothing after it: sent as it is", () => {
     expect(pagePath(`${origin}/courses/abc`, origin)).toBe("/courses/abc");
+  });
+});
+
+describe("I24 Help fetches nothing from Kanati's video store until the person presses play, and nothing from YouTube", () => {
+  const video = {
+    file: "ADM-PEO-HT-08-v3",
+    title: "Add people from a spreadsheet",
+    seconds: 95,
+    playlist: "Administrators" as const,
+  };
+  it("I24 a guide with a video, before Play: nothing on the page comes from the video store or YouTube, and no picture of the video is shown", () => {
+    const html = renderToStaticMarkup(createElement(GuideVideo, { video }));
+    expect(html).toContain("Play the video");
+    expect(html).toContain("1 min 35 s");
+    expect(html).not.toMatch(/videos\.kanati\.ai|youtube|ytimg|<iframe|<img|<video|src=/i);
+  });
+  it("I24 after Play: the site's own player plays the video's file from Kanati's video store, with its captions file offered", () => {
+    expect(videoAddress(video)).toBe("https://videos.kanati.ai/ADM-PEO-HT-08-v3.mp4");
+    expect(captionsAddress(video)).toBe("https://videos.kanati.ai/ADM-PEO-HT-08-v3.vtt");
+    expect(VIDEO_ORIGIN).toBe(VIDEO_STORE_ORIGIN);
+  });
+  it("I24 the site's content rules let the video store play media and nothing else, and allow nothing from YouTube", () => {
+    const csp = securityHeaders({ production: true })["Content-Security-Policy"] ?? "";
+    const part = (name: string) => csp.split("; ").find((p) => p.startsWith(`${name} `)) ?? "";
+    expect(part("media-src")).toContain("https://videos.kanati.ai");
+    for (const name of ["frame-src", "img-src", "script-src", "connect-src", "style-src", "font-src"])
+      expect(part(name)).not.toMatch(/videos\.kanati\.ai|youtube|ytimg/);
+    expect(csp).not.toMatch(/youtube/);
   });
 });

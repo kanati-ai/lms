@@ -1,0 +1,32 @@
+{
+  "id": "ADM-SEC-HT-03",
+  "title": "Let people sign themselves up",
+  "sub": "Kanati LMS · Administrators · Settings",
+  "fromGuide": true,
+  "version": 1,
+  "history": [
+    {
+      "version": 1,
+      "date": "2026-12-09",
+      "note": "First version, on the screens of 1.0.0-beta.3."
+    }
+  ],
+  "lines": [
+    [
+      "01-opening",
+      "In this video you'll let people with an email address at your organisation get a sign-in link without being added first. They join as learners."
+    ],
+    [
+      "02-s1",
+      "Select “Sign-in and sessions”, under Settings. Switch on “People can sign themselves up”, enter your email domains, and choose a group if you want one. Select “Review and save”."
+    ],
+    [
+      "03-s2",
+      "Check the changes, and select “Save 3 changes”. From now on, people at those domains can ask for a sign-in link."
+    ],
+    [
+      "signoff",
+      "For more information and support on this topic, click “Need help?” at the bottom of the screen."
+    ]
+  ]
+}

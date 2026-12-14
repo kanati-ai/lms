@@ -1,0 +1,30 @@
+{
+  "id": "REP-RPT-HT-01",
+  "title": "Run and export a report",
+  "sub": "Kanati LMS · Reporters · Reports",
+  "version": 1,
+  "history": [
+    {
+      "version": 1,
+      "date": "2026-12-09",
+      "note": "First version, on the screens of 1.0.0-beta.3."
+    }
+  ],
+  "lines": [
+    ["01-opening", "In this video you'll run a report, narrow it down, and take it away as a spreadsheet."],
+    [
+      "02-open",
+      "Reports are under “Reports” in the menu. Choose the report you want, for example “Learners”."
+    ],
+    ["03-filter", "Use the filters to narrow it down, by course, group or dates, then select “Apply”."],
+    ["04-read", "The report shows straight away. Nothing you do here changes anyone's records."],
+    [
+      "05-export",
+      "Select “Export to spreadsheet” to download it. “Download for AI” saves the same report as a file to give an AI assistant."
+    ],
+    [
+      "signoff",
+      "For more information and support on this topic, click “Need help?” at the bottom of the screen."
+    ]
+  ]
+}

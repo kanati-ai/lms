@@ -1,0 +1,49 @@
+{
+  "id": "ADM-PEO-HT-12",
+  "title": "Add a profile field",
+  "sub": "Kanati LMS · Administrators · People",
+  "fromGuide": true,
+  "version": 2,
+  "history": [
+    {
+      "version": 1,
+      "date": "2026-12-09",
+      "note": "First version, on the screens of 1.0.0-beta.3."
+    },
+    {
+      "version": 2,
+      "date": "2026-12-12",
+      "note": "Shows where the new field appears (a person's Details, People's filters) and why an administrator adds one, as JT asked in his review."
+    }
+  ],
+  "lines": [
+    [
+      "01-opening",
+      "In this video you'll add your own field to everyone's record. Use one for anything your organisation keeps about people that the site doesn't, such as a job role or a membership number."
+    ],
+    ["02-s1", "Select “Profile fields”, under People, then “Add a field”."],
+    [
+      "03-s2",
+      "Give it a “Name”, and choose its “Type”. For a choice list, put each choice on its own line. Choose “Who fills it in”, then select “Review”."
+    ],
+    ["04-s3", "Check the change, and select “Apply”. You can undo it from the change history."],
+    [
+      "05-s4",
+      "The field is now on everyone's page. Open someone from “People”, and select “Open full page”. Under “Details”, select “Edit details”, choose their job role, and select “Save details”."
+    ],
+    [
+      "06-s5",
+      "In “People”, select “Filters”, choose the field and a value, and select “Show”: only the people with that job role are listed. The field is also in reports, imports and exports, and a group can fill itself by a rule on it."
+    ],
+    [
+      "signoff",
+      "For more information and support on this topic, click “Need help?” at the bottom of the screen."
+    ]
+  ],
+  "cues": {
+    "06-s5": {
+      "choose the field": "Profile field",
+      "a value": "Value"
+    }
+  }
+}

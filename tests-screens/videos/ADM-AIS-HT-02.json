@@ -1,0 +1,56 @@
+{
+  "id": "ADM-AIS-HT-02",
+  "title": "Connect your own Claude app",
+  "sub": "Kanati LMS · Administrators · Settings",
+  "fromGuide": true,
+  "version": 4,
+  "history": [
+    {
+      "version": 1,
+      "date": "2026-12-09",
+      "note": "First version, on the screens of 1.0.0-beta.3."
+    },
+    {
+      "version": 2,
+      "date": "2026-12-10",
+      "note": "Words changed so they name only what is on the screen as it is said."
+    },
+    {
+      "version": 3,
+      "date": "2026-12-11",
+      "note": "Words changed so they name only what is on the screen as it is said."
+    },
+    {
+      "version": 4,
+      "date": "2026-12-12",
+      "note": "Re-recorded: the box for a section that opens with the step now comes as it is named."
+    }
+  ],
+  "lines": [
+    [
+      "01-opening",
+      "In this video you'll let staff use the Claude app they already use with this site, each signed in as themselves, on their own Claude plan."
+    ],
+    [
+      "02-s1",
+      "Select “Integrations”, under Settings, then “Set up your own Claude app”. Switch on “Claude connections for this site”, select “Review and save”, and “Save 1 change”. The page then says Claude connections are on."
+    ],
+    [
+      "03-s2",
+      "Select “Add to Claude”. Claude opens with this site filled in. Add it there, sign in, and approve. This page shows it's connected by itself."
+    ],
+    [
+      "04-s3",
+      "Using the Claude desktop app? Select “Or add it by hand”, and add a custom connector with the address. On a Team or Enterprise plan, an owner adds it first."
+    ],
+    [
+      "signoff",
+      "For more information and support on this topic, click “Need help?” at the bottom of the screen."
+    ]
+  ],
+  "cues": {
+    "02-s1": {
+      "says Claude connections are on": "Claude connections are on."
+    }
+  }
+}

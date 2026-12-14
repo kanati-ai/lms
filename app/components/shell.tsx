@@ -21,6 +21,7 @@ import {
   useRouteLoaderData,
 } from "react-router";
 import { HelpProvider, NeedHelp, TopHelpButton } from "~/components/help-panel";
+import { useScreenTour } from "~/components/screen-tour";
 import { SearchBox } from "~/components/search-box";
 import { Term } from "~/components/term";
 import { DemoBanner } from "~/components/visitor-demo";
@@ -28,6 +29,7 @@ import { reachedFrom, sectionsOf, type VisibleGroup, type VisiblePage } from "~/
 import type { HelpPlace } from "~/config/help";
 import { accountExtras, helpPlace, type VisibleLearnerItem } from "~/config/learner-menu";
 import { phoneBarFor } from "~/config/phone-bar";
+import { tourForScreen } from "~/config/role-tours";
 import { type FramePanel, FramePanelContext, type FramePanelControl, onFramePanel } from "~/lib/frame";
 import { scrollsItself } from "~/lib/page-scroll";
 import { savedTheme, setTheme, type Theme } from "~/lib/preferences";
@@ -1154,15 +1156,19 @@ export function AppShell({
   const { bar: tabs, more: moreTabs } = phoneBarFor<IconName>(learnerNav, adminNav);
   const flyoutGroup = flyout ? adminNav.find((g) => g.label === flyout.label) : undefined;
   const groupIcons: KIconName[] = ["manage", "people", "reports"];
+  // The screen's tour (decision 0102): offered once, and started from Help at any time.
+  const screenTour = useScreenTour(tourForScreen(pathname));
   const pageHelp = {
     place: bar.help?.place ?? "",
     where: { path: pathname, label: bar.help?.label ?? "", courseId: null, itemId: null },
     backLabel: bar.help?.label || "the page",
     screenGuides: bar.help?.guides ?? [],
+    tour: screenTour.available ? { name: screenTour.name, start: screenTour.start } : undefined,
   };
 
   return (
     <HelpProvider page={pageHelp}>
+      {screenTour.node}
       <div className="k-app" data-panel={panel ? "" : undefined}>
         <nav aria-label="Main" ref={menuRef} id="menu" className="k-side">
           <a href="/home" className="k-brand" title={closed ? brand.siteName : undefined}>

@@ -1,0 +1,32 @@
+{
+  "id": "ADM-SEC-HT-02",
+  "title": "Choose how long people stay signed in",
+  "sub": "Kanati LMS · Administrators · Settings",
+  "fromGuide": true,
+  "version": 1,
+  "history": [
+    {
+      "version": 1,
+      "date": "2026-12-09",
+      "note": "First version, on the screens of 1.0.0-beta.3."
+    }
+  ],
+  "lines": [
+    [
+      "01-opening",
+      "In this video you'll choose how long a sign-in lasts for learners and staff, and when people are signed out for not using the site."
+    ],
+    [
+      "02-s1",
+      "Select “Sign-in and sessions”, under Settings. Under “Staying signed in”, choose how long learners stay signed in, here 14 days."
+    ],
+    [
+      "03-s2",
+      "Select “Review and save”, check the change, and select “Save 1 change”. It's in the change history, where it can be undone."
+    ],
+    [
+      "signoff",
+      "For more information and support on this topic, click “Need help?” at the bottom of the screen."
+    ]
+  ]
+}

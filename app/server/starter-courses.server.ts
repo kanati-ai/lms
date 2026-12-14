@@ -1,5 +1,5 @@
-import { and, eq, sql } from "drizzle-orm";
-import { type CustomType, userTypeOf } from "~/config/permissions";
+import { and, eq, inArray, sql } from "drizzle-orm";
+import { allUserTypes, type CustomType } from "~/config/permissions";
 import { loadSettings } from "~/config/store.server";
 import { user } from "~/db/auth-schema";
 import { courses, courseVersions, enrolments, questionBanks, questions, questionVersions } from "~/db/schema";
@@ -227,24 +227,37 @@ export async function ensureStarterCourses(db: Database, siteName?: string, forc
       if (row.archivedAt) await db.update(courses).set({ archivedAt: null }).where(eq(courses.id, row.id));
     }
   }
-  // The administrators' course goes to everyone who can manage people or settings.
+  // The administrators' course goes to everyone who can manage people or settings. Only people of those user types,
+  // not yet on it, are looked up: reading every person every ten minutes was slow on a site with many learners.
   const admin = await starterRow(db, "admin");
   if (s.help.startersOn && admin) {
-    const people = await db.select({ id: user.id, role: user.role, banned: user.banned }).from(user);
-    for (const p of people) {
-      if (p.banned) continue;
-      const perms = userTypeOf(p.role, s.userTypes.custom as CustomType[]).permissions;
-      if (!perms.includes("settings.manage") && !perms.includes("people.manage")) continue;
-      const [e] = await db
-        .select({ id: enrolments.id })
-        .from(enrolments)
-        .where(and(eq(enrolments.courseId, admin.id), eq(enrolments.userId, p.id)))
-        .limit(1);
-      if (!e)
-        await db
-          .insert(enrolments)
-          .values({ courseId: admin.id, userId: p.id, courseVersion: admin.version ?? 1, source: "starter" });
-    }
+    const keys = allUserTypes(s.userTypes.custom as CustomType[])
+      .filter((t) => t.permissions.includes("settings.manage") || t.permissions.includes("people.manage"))
+      .map((t) => t.key);
+    const people = keys.length
+      ? await db
+          .select({ id: user.id })
+          .from(user)
+          .where(
+            and(
+              inArray(user.role, keys),
+              sql`coalesce(${user.banned}, false) = false`,
+              sql`not exists (select 1 from enrolments e where e.course_id = ${admin.id} and e.user_id = ${user.id})`,
+            ),
+          )
+      : [];
+    if (people.length)
+      await db
+        .insert(enrolments)
+        .values(
+          people.map((p) => ({
+            courseId: admin.id,
+            userId: p.id,
+            courseVersion: admin.version ?? 1,
+            source: "starter",
+          })),
+        )
+        .onConflictDoNothing();
   }
 }
 

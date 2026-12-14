@@ -1,0 +1,37 @@
+{
+  "id": "ADM-HLP-HT-01",
+  "title": "Set the support options",
+  "sub": "Kanati LMS · Administrators · Settings",
+  "fromGuide": true,
+  "version": 2,
+  "history": [
+    {
+      "version": 1,
+      "date": "2026-12-09",
+      "note": "First version, on the screens of 1.0.0-beta.3."
+    },
+    {
+      "version": 2,
+      "date": "2026-12-12",
+      "note": "Re-recorded: the box for a section that opens with the step now comes as it is named."
+    }
+  ],
+  "lines": [
+    [
+      "01-opening",
+      "In this video you'll choose how learners can reach you: help requests, email, phone, live chat or a forum. They only see the ones you switch on."
+    ],
+    [
+      "02-s1",
+      "Select “Help”, under Settings. Switch on each option you offer, such as “Show a phone number”, and fill in its details, like the number and the opening hours."
+    ],
+    [
+      "03-s2",
+      "Select “Review and save”, check the change, and select “Save”. Learners see it straight away, and the page offers “Undo”."
+    ],
+    [
+      "signoff",
+      "For more information and support on this topic, click “Need help?” at the bottom of the screen."
+    ]
+  ]
+}

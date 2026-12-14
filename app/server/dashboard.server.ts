@@ -6,6 +6,7 @@ import { isSettingKey, sectionLabels } from "~/config/model";
 import { type LogKind, logLabels } from "~/config/notifications";
 import type { Permission } from "~/config/permissions";
 import { listChanges, loadSettings } from "~/config/store.server";
+import { user } from "~/db/auth-schema";
 import { examAttempts } from "~/db/schema";
 import {
   type IntegrationAttention,
@@ -19,6 +20,7 @@ import type { Database } from "~/server/db";
 import { signedInNow } from "~/server/devices.server";
 import { canAnswerAny } from "~/server/help-access.server";
 import { requestsToAnswer } from "~/server/help-requests.server";
+import { inParts } from "~/server/in-parts";
 import { compareNames } from "~/server/people-store.server";
 import { currentVersion, openRequests, privacyPublished } from "~/server/policies.server";
 import { REMIND_GAP_HOURS } from "~/server/reminders.server";
@@ -455,11 +457,18 @@ export async function attentionFor(
 async function activeBetween(db: Database, from: Date, to: Date) {
   const [r] = await rows<{ n: number }>(
     db,
-    sql`select count(*)::int as n from (
-          select user_id from learning_time where day >= ${isoDay(from)} and day < ${isoDay(to)}
-          union
-          select user_id from sign_in_events where kind = 'signed-in' and at >= ${from} and at < ${to}
-        ) a join "user" u on u.id = a.user_id where coalesce(u.banned, false) = false`,
+    // Those who learnt, and those who only signed in: counted apart, as putting the two lists together sorted
+    // every person's every day on a large site.
+    sql`select (
+          (select count(distinct user_id) from learning_time
+            where day >= ${isoDay(from)} and day < ${isoDay(to)}
+              and user_id not in (select id from "user" where banned))
+          + (select count(distinct s.user_id) from sign_in_events s
+            where s.kind = 'signed-in' and s.at >= ${from} and s.at < ${to}
+              and s.user_id not in (select id from "user" where banned)
+              and not exists (select 1 from learning_time t where t.user_id = s.user_id
+                and t.day >= ${isoDay(from)} and t.day < ${isoDay(to)}))
+        )::int as n`,
   );
   return num(r?.n);
 }
@@ -483,17 +492,7 @@ async function glance(db: Database, now: Date) {
   const d30 = new Date(now.getTime() - 30 * DAY);
   const d60 = new Date(now.getTime() - 60 * DAY);
   const d7 = new Date(now.getTime() - 7 * DAY);
-  const [people] = await rows<{ n: number }>(
-    db,
-    sql`select count(*)::int as n from "user" where coalesce(banned, false) = false`,
-  );
-  const active = await activeBetween(db, d30, new Date(now.getTime() + DAY));
-  const activeBefore = await activeBetween(db, d60, d30);
-  const activeWeek = await activeBetween(db, d7, new Date(now.getTime() + DAY));
-
-  const track = await onTrackAt(db, now);
-  const trackBefore = await onTrackAt(db, d30);
-
+  const tomorrow = new Date(now.getTime() + DAY);
   const first = async (from: Date, to: Date) => {
     // Passes are stored encrypted, so they are counted here (decision 0059).
     const found = await db
@@ -508,15 +507,64 @@ async function glance(db: Database, now: Date) {
       );
     return { n: found.length, passed: found.filter((a) => a.passed).length };
   };
-  const exams = await first(d30, now);
-  const examsBefore = await first(d60, d30);
-  const labels = new Map((await examChoices(db)).map((c) => [c.value, c.label]));
-  const firstTries = await db
-    .select({ course_id: examAttempts.courseId, item_id: examAttempts.itemId, passed: examAttempts.passed })
-    .from(examAttempts)
-    .where(
-      and(eq(examAttempts.number, 1), gte(examAttempts.submittedAt, d30), lt(examAttempts.submittedAt, now)),
+  const hours = async (from: Date, to: Date) => {
+    const [r] = await rows<{ s: number }>(
+      db,
+      sql`select coalesce(sum(seconds), 0)::bigint as s from learning_time where day >= ${isoDay(from)} and day < ${isoDay(to)}`,
     );
+    return num(r?.s) / 3600;
+  };
+  // Each figure is looked up at the same time: each is a count over the whole site, and one after another they took
+  // seconds on a large site.
+  const [
+    [people],
+    active,
+    activeBefore,
+    activeWeek,
+    track,
+    trackBefore,
+    exams,
+    examsBefore,
+    choices,
+    firstTries,
+    completions,
+    h,
+    hBefore,
+    byCourseHours,
+  ] = await Promise.all([
+    rows<{ n: number }>(db, sql`select count(*)::int as n from "user" where coalesce(banned, false) = false`),
+    activeBetween(db, d30, tomorrow),
+    activeBetween(db, d60, d30),
+    activeBetween(db, d7, tomorrow),
+    onTrackAt(db, now),
+    onTrackAt(db, d30),
+    first(d30, now),
+    first(d60, d30),
+    examChoices(db),
+    db
+      .select({ course_id: examAttempts.courseId, item_id: examAttempts.itemId, passed: examAttempts.passed })
+      .from(examAttempts)
+      .where(
+        and(
+          eq(examAttempts.number, 1),
+          gte(examAttempts.submittedAt, d30),
+          lt(examAttempts.submittedAt, now),
+        ),
+      ),
+    rows<{ at: Date; course: string }>(
+      db,
+      sql`select e.completed_at as at, c.title as course from enrolments e join courses c on c.id = e.course_id
+          where e.completed_at >= ${d60} and e.completed_at < ${now}`,
+    ),
+    hours(d30, tomorrow),
+    hours(d60, d30),
+    rows<{ course: string; s: number }>(
+      db,
+      sql`select c.title as course, sum(t.seconds)::bigint as s from learning_time t join courses c on c.id = t.course_id
+          where t.day >= ${isoDay(d30)} group by c.title order by sum(t.seconds) desc limit 5`,
+    ),
+  ]);
+  const labels = new Map(choices.map((c) => [c.value, c.label]));
   const perExam = new Map<string, { course_id: string; item_id: string; n: number; passed: number }>();
   for (const a of firstTries) {
     const k = `${a.course_id}:${a.item_id}`;
@@ -533,12 +581,6 @@ async function glance(db: Database, now: Date) {
       percent: share(num(x.passed), num(x.n)) ?? 0,
       people: num(x.n),
     }));
-
-  const completions = await rows<{ at: Date; course: string }>(
-    db,
-    sql`select e.completed_at as at, c.title as course from enrolments e join courses c on c.id = e.course_id
-        where e.completed_at >= ${d60} and e.completed_at < ${now}`,
-  );
   const inWindow = completions.filter((c) => new Date(c.at) >= d30);
   const spark = Array.from(
     { length: 10 },
@@ -550,24 +592,10 @@ async function glance(db: Database, now: Date) {
   );
   const perCourse = new Map<string, number>();
   for (const c of inWindow) perCourse.set(c.course, (perCourse.get(c.course) ?? 0) + 1);
-
-  const hours = async (from: Date, to: Date) => {
-    const [r] = await rows<{ s: number }>(
-      db,
-      sql`select coalesce(sum(seconds), 0)::bigint as s from learning_time where day >= ${isoDay(from)} and day < ${isoDay(to)}`,
-    );
-    return num(r?.s) / 3600;
-  };
-  const tomorrow = new Date(now.getTime() + DAY);
-  const h = await hours(d30, tomorrow);
-  const hBefore = await hours(d60, d30);
-  const hoursByCourse = (
-    await rows<{ course: string; s: number }>(
-      db,
-      sql`select c.title as course, sum(t.seconds)::bigint as s from learning_time t join courses c on c.id = t.course_id
-          where t.day >= ${isoDay(d30)} group by c.title order by sum(t.seconds) desc limit 5`,
-    )
-  ).map((x) => ({ course: x.course, hours: Math.round((num(x.s) / 3600) * 10) / 10 }));
+  const hoursByCourse = byCourseHours.map((x) => ({
+    course: x.course,
+    hours: Math.round((num(x.s) / 3600) * 10) / 10,
+  }));
 
   return {
     active: { n: active, of: num(people?.n), before: activeBefore, week: activeWeek },
@@ -647,36 +675,70 @@ const ukMidnight = (day: string) => sql`(${`${day} 00:00:00`}::timestamp at time
  * first twenty by name. Sign-ins are counted on their UK day; learning time on the day it was recorded under.
  */
 async function activeByDay(db: Database, from: string, to: string, namesFrom = from) {
-  const active = sql`(
-      select day, user_id from learning_time where day >= ${from} and day < ${to}
-      union
-      select to_char(at at time zone 'Europe/London', 'YYYY-MM-DD') as day, user_id from sign_in_events
-        where kind = 'signed-in' and at >= ${ukMidnight(from)} and at < ${ukMidnight(to)}
-    ) a join "user" u on u.id = a.user_id where coalesce(u.banned, false) = false`;
-  const counts = await rows<{ day: string; n: number }>(
-    db,
-    sql`select a.day, count(*)::int as n from ${active} group by a.day`,
-  );
-  // The first 20 each day in name order, chosen here as names are stored encrypted (decision 0059). Only from
-  // `namesFrom`: a year's figures need counts, not every name.
-  const everyone =
-    namesFrom < to
-      ? await rows<{ day: string; user_id: string; name: string }>(
+  // Learning time and sign-ins are each asked about on their own and joined here: putting them together in the
+  // database sorted every person's every day, which took many seconds on a large site.
+  const signIns = (a: string, b: string) =>
+    sql`select distinct to_char(at at time zone 'Europe/London', 'YYYY-MM-DD') as day, user_id from sign_in_events
+        where kind = 'signed-in' and at >= ${ukMidnight(a)} and at < ${ukMidnight(b)}`;
+  const banned = sql`(select id from "user" where banned)`;
+  // Names (the first 20 each day, in name order) only from `namesFrom`: a year's figures need counts, not every name.
+  // When the names cover the whole range, the day's counts come from the same lists.
+  const covered = namesFrom <= from;
+  const nameStart = covered ? from : namesFrom;
+  const [counted, learnt, signed] = await Promise.all([
+    covered
+      ? []
+      : rows<{ day: string; n: number }>(
           db,
-          // The joined list already has its own condition (`where`), so this one is added to it.
-          sql`select a.day, a.user_id, u.name from ${active} and a.day >= ${namesFrom}`,
+          sql`with lt as (select day, count(distinct user_id)::int as n from learning_time
+                where day >= ${from} and day < ${to} and user_id not in ${banned} group by day),
+              si as (select s.day, count(*)::int as n from (${signIns(from, to)}) s
+                where s.user_id not in ${banned}
+                  and not exists (select 1 from learning_time t where t.user_id = s.user_id and t.day = s.day)
+                group by s.day)
+              select coalesce(lt.day, si.day) as day, (coalesce(lt.n, 0) + coalesce(si.n, 0))::int as n
+              from lt full join si on si.day = lt.day`,
+        ),
+    nameStart < to
+      ? rows<{ user_id: string; days: string[] }>(
+          db,
+          sql`select user_id, array_agg(distinct day) as days from learning_time
+              where day >= ${nameStart} and day < ${to} group by user_id`,
         )
-      : [];
-  everyone.sort(
-    (a, b) =>
-      a.day.localeCompare(b.day) || compareNames(a.name, b.name) || a.user_id.localeCompare(b.user_id),
+      : [],
+    nameStart < to
+      ? rows<{ user_id: string; days: string[] }>(
+          db,
+          sql`select user_id, array_agg(day) as days from (${signIns(nameStart, to)}) s group by user_id`,
+        )
+      : [],
+  ]);
+  const daysOf = new Map<string, Set<string>>();
+  for (const r of [...learnt, ...signed]) {
+    let set = daysOf.get(r.user_id);
+    if (!set) {
+      set = new Set();
+      daysOf.set(r.user_id, set);
+    }
+    for (const d of r.days) set.add(d);
+  }
+  // Names are stored encrypted (decision 0059), so each person active is read once and put in name order here.
+  const people = await inParts([...daysOf.keys()], (part) =>
+    db
+      .select({ id: user.id, name: user.name })
+      .from(user)
+      .where(and(inArray(user.id, part), sql`coalesce(${user.banned}, false) = false`)),
   );
+  people.sort((a, b) => compareNames(a.name, b.name) || a.id.localeCompare(b.id));
+  const names: { day: string; user_id: string; name: string }[] = [];
   const taken = new Map<string, number>();
-  const names = everyone.filter((x) => {
-    const k = (taken.get(x.day) ?? 0) + 1;
-    taken.set(x.day, k);
-    return k <= 20;
-  });
+  for (const p of people)
+    for (const day of daysOf.get(p.id) ?? []) {
+      const k = (taken.get(day) ?? 0) + 1;
+      taken.set(day, k);
+      if (k <= 20) names.push({ day, user_id: p.id, name: p.name });
+    }
+  const counts = covered ? [...taken].map(([day, n]) => ({ day, n })) : counted;
   const n = new Map(counts.map((c) => [c.day, num(c.n)]));
   return (day: string) => ({
     n: n.get(day) ?? 0,
@@ -707,49 +769,45 @@ async function siteInTime(db: Database, now: Date, range: Range = "month") {
   // The line of hours in the "Time spent learning" tile covers the last 30 days; this month's hours are always
   // counted, for the figure the tiles use.
   const from = [start, first, monday, dayAfter(today, -29)].sort()[0] as string;
-  // Names are needed for the five weeks of who was active only.
-  const activeOn = await activeByDay(db, from, dayAfter(today, 1), monday);
-  const activeBefore = (await activeByDay(db, before.same, dayAfter(before.same, 1), today))(before.same).n;
-
-  const seconds = new Map(
-    (
-      await rows<{ day: string; s: number }>(
-        db,
-        sql`select day, sum(seconds)::bigint as s from learning_time
-            where day >= ${from} and day <= ${today} group by day`,
-      )
-    ).map((x) => [x.day, num(x.s)]),
-  );
+  // The figures are looked up at the same time. Names are needed for the five weeks of who was active only.
+  const [activeOn, activeThen, secondsRows, finishedRows, [was]] = await Promise.all([
+    activeByDay(db, from, dayAfter(today, 1), monday),
+    activeByDay(db, before.same, dayAfter(before.same, 1), today),
+    rows<{ day: string; s: number }>(
+      db,
+      sql`select day, sum(seconds)::bigint as s from learning_time
+          where day >= ${from} and day <= ${today} group by day`,
+    ),
+    rows<{ day: string; n: number }>(
+      db,
+      sql`select to_char(e.completed_at at time zone ${LONDON}, 'YYYY-MM-DD') as day, count(*)::int as n
+          from enrolments e
+          where e.completed_at >= ${ukMidnight(start)} and e.completed_at < ${now}
+          group by 1`,
+    ),
+    // The range before, up to the same point: courses finished from its first moment for as long as this range has
+    // run (never past its end), and the hours on its days up to the same day.
+    rows<{ finished: number; seconds: number }>(
+      db,
+      sql`select
+            (select count(*)::int from enrolments e
+              where e.completed_at >= ${ukMidnight(before.from)}
+                and e.completed_at < least(${ukMidnight(before.from)} + (${now}::timestamptz - ${ukMidnight(start)}),
+                  ${ukMidnight(start)})) as finished,
+            (select coalesce(sum(seconds), 0)::bigint from learning_time
+              where day >= ${before.from} and day <= ${before.same}) as seconds`,
+    ),
+  ]);
+  const activeBefore = activeThen(before.same).n;
+  const seconds = new Map(secondsRows.map((x) => [x.day, num(x.s)]));
   const hoursOn = (day: string) => Math.round(((seconds.get(day) ?? 0) / 3600) * 10) / 10;
-  const finishedOn = new Map(
-    (
-      await rows<{ day: string; n: number }>(
-        db,
-        sql`select to_char(e.completed_at at time zone ${LONDON}, 'YYYY-MM-DD') as day, count(*)::int as n
-            from enrolments e
-            where e.completed_at >= ${ukMidnight(start)} and e.completed_at < ${now}
-            group by 1`,
-      )
-    ).map((x) => [x.day, num(x.n)]),
-  );
+  const finishedOn = new Map(finishedRows.map((x) => [x.day, num(x.n)]));
   let soFar = 0;
   const days: { day: string; active: number; finished: number; hours: number }[] = [];
   for (let day = start; day <= today; day = dayAfter(day, 1)) {
     soFar += finishedOn.get(day) ?? 0;
     days.push({ day, active: activeOn(day).n, finished: soFar, hours: hoursOn(day) });
   }
-  // The range before, up to the same point: courses finished from its first moment for as long as this range has
-  // run (never past its end), and the hours on its days up to the same day.
-  const [was] = await rows<{ finished: number; seconds: number }>(
-    db,
-    sql`select
-          (select count(*)::int from enrolments e
-            where e.completed_at >= ${ukMidnight(before.from)}
-              and e.completed_at < least(${ukMidnight(before.from)} + (${now}::timestamptz - ${ukMidnight(start)}),
-                ${ukMidnight(start)})) as finished,
-          (select coalesce(sum(seconds), 0)::bigint from learning_time
-            where day >= ${before.from} and day <= ${before.same}) as seconds`,
-  );
   const sumHours = (from: string, to: string) =>
     Math.round(
       ([...seconds].filter(([day]) => day >= from && day <= to).reduce((sum, [, s]) => sum + s, 0) / 3600) *
@@ -1290,9 +1348,25 @@ export async function dashboard(
   const content = reports || can("courses.manage");
   const history =
     can("settings.manage") || can("people.manage") || can("groups.manage") || can("courses.manage");
-  const inTime = reports ? await siteInTime(db, now, options.range) : null;
-  return {
-    attention: await attentionFor(db, me.id, can, now, {
+  // Every panel is worked out at the same time: each waits on the database, and one after another a large site's
+  // dashboard took twenty seconds.
+  const [
+    inTime,
+    attention,
+    help,
+    overviewP,
+    latestP,
+    glanceP,
+    track,
+    groupsP,
+    ready,
+    coursesP,
+    topics,
+    changes,
+    panels,
+  ] = await Promise.all([
+    reports ? siteInTime(db, now, options.range) : null,
+    attentionFor(db, me.id, can, now, {
       appVersion: options.appVersion,
       baseURL: options.baseURL,
       hosted: options.hosted,
@@ -1300,21 +1374,34 @@ export async function dashboard(
       addons: options.addons,
     }),
     // Help requests need the person's user type to know whether they answer any.
-    help:
-      me.role === undefined ? null : await helpWaiting(db, { id: me.id, role: me.role }, options.siteName),
-    overview: reports ? await overview(db, now) : null,
-    latest: reports ? await latest(db, now) : null,
-    glance: reports ? await glance(db, now) : null,
-    track: reports ? await trackParts(db, now) : null,
-    groups: reports ? await groupsBehind(db, now) : null,
+    me.role === undefined ? null : helpWaiting(db, { id: me.id, role: me.role }, options.siteName),
+    reports ? overview(db, now) : null,
+    reports ? latest(db, now) : null,
+    reports ? glance(db, now) : null,
+    reports ? trackParts(db, now) : null,
+    reports ? groupsBehind(db, now) : null,
+    can("settings.manage") ? readiness(db, options.siteName, options.statisticsOff) : null,
+    content ? courseBars(db, now) : null,
+    content ? weakTopics(db, now) : null,
+    history ? recentChanges(db, can) : null,
+    // Panels the Integrations package's parts add (decision 62), for people who see the dashboard's figures.
+    reports ? integrationsPanels(Boolean(options.integrations), db, can, now) : [],
+  ]);
+  return {
+    attention,
+    help,
+    overview: overviewP,
+    latest: latestP,
+    glance: glanceP,
+    track,
+    groups: groupsP,
     activity: inTime?.activity ?? null,
     time: inTime?.time ?? null,
-    ready: can("settings.manage") ? await readiness(db, options.siteName, options.statisticsOff) : null,
-    courses: content ? await courseBars(db, now) : null,
-    topics: content ? await weakTopics(db, now) : null,
-    changes: history ? await recentChanges(db, can) : null,
-    // Panels the Integrations package's parts add (decision 62), for people who see the dashboard's figures.
-    integrationPanels: reports ? await integrationsPanels(Boolean(options.integrations), db, can, now) : [],
+    ready,
+    courses: coursesP,
+    topics,
+    changes,
+    integrationPanels: panels,
     shortcuts: {
       people: can("people.manage"),
       courses: can("courses.manage"),

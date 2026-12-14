@@ -1,0 +1,38 @@
+{
+  "id": "LED-PEO-HT-01",
+  "title": "Add a person to your group",
+  "sub": "Kanati LMS · Group managers · Your group",
+  "version": 1,
+  "history": [
+    {
+      "version": 1,
+      "date": "2026-12-09",
+      "note": "First version, on the screens of 1.0.0-beta.3."
+    }
+  ],
+  "lines": [
+    [
+      "01-opening",
+      "In this video you'll give someone new an account in your group, so they can sign in and be enrolled on courses."
+    ],
+    [
+      "02-open",
+      "Your group's people are under “People”, in the “Your group” part of the menu. Select “Add person”."
+    ],
+    ["03-details", "Enter their name and email address. They'll join your group as a learner."],
+    [
+      "04-add",
+      "Select “Add to” and your group's name. They're added straight away, and nobody's emailed yet."
+    ],
+    ["05-list", "They're now in your group's list. Choose them, and the panel beside the list shows them."],
+    [
+      "06-welcome",
+      "When you're ready, select “Send the welcome email”, or “Send a sign-in link”. The “Welcome email” column shows whether it's been sent."
+    ],
+    ["07-many", "To add lots of people at once from a spreadsheet, use “Add several people” instead."],
+    [
+      "signoff",
+      "For more information and support on this topic, click “Need help?” at the bottom of the screen."
+    ]
+  ]
+}

@@ -672,7 +672,12 @@ export const certificates = pgTable(
     withdrawnAt: timestamp("withdrawn_at", { withTimezone: true }),
     withdrawnReason: text("withdrawn_reason"),
   },
-  (t) => [uniqueIndex("certificates_number").on(t.number), index("certificates_user_idx").on(t.userId)],
+  (t) => [
+    uniqueIndex("certificates_number").on(t.number),
+    index("certificates_user_idx").on(t.userId),
+    // Found from the enrolment it was issued for, on Home and in reports: without this, every certificate is read.
+    index("certificates_enrolment_idx").on(t.enrolmentId),
+  ],
 );
 
 /** A course's reference material (docs/features/course-reviews.md). Never shown to learners. */
@@ -968,7 +973,11 @@ export const learningTime = pgTable(
     sessions: integer("sessions").notNull().default(0),
     lastAt: timestamp("last_at", { withTimezone: true }).notNull().defaultNow(),
   },
-  (t) => [primaryKey({ columns: [t.userId, t.courseId, t.day] })],
+  (t) => [
+    primaryKey({ columns: [t.userId, t.courseId, t.day] }),
+    // Who learnt on each day, for the dashboard: without it, a large site's every day of learning was sorted.
+    index("learning_time_day_user_idx").on(t.day, t.userId),
+  ],
 );
 
 /** Published versions of the terms of use and the privacy notice (docs/features/terms-and-privacy.md). Never changed. */
@@ -1185,7 +1194,8 @@ export const siteSecrets = pgTable("site_secrets", {
 
 /**
  * Per-person state (docs/features/learner-completion.md): notifications read and the tour; and, for everyone,
- * whether they show help hints (docs/features/context-help.md), chosen in Account settings.
+ * whether they show help hints (docs/features/context-help.md), chosen in Account settings, and the screen tours
+ * they have finished, skipped or said no to (rule B52), so none is offered twice on any device.
  */
 export const learnerState = pgTable("learner_state", {
   userId: text("user_id")
@@ -1193,6 +1203,7 @@ export const learnerState = pgTable("learner_state", {
     .references(() => user.id, { onDelete: "cascade" }),
   notificationsReadAt: timestamp("notifications_read_at", { withTimezone: true }),
   tourDoneAt: timestamp("tour_done_at", { withTimezone: true }),
+  toursSeen: jsonb("tours_seen").$type<string[]>().notNull().default([]),
   helpHints: boolean("help_hints").notNull().default(true),
 });
 

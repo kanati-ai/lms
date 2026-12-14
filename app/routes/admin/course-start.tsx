@@ -30,7 +30,7 @@ import type { Route } from "./+types/course-start";
 
 export const handle: FrameHandle = {
   title: "New course",
-  guides: ["ADM-CRS-HT-02", "ADM-CRS-HT-03", "ADM-CRS-EX-01", "ADM-CRS-EX-02"],
+  guides: ["AUT-CRS-HT-01", "AUT-CRS-HT-14", "ADM-CRS-EX-01", "ADM-CRS-EX-02"],
   frame: { title: "heading", sub: () => "Course builder" },
 };
 

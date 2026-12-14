@@ -1,0 +1,33 @@
+{
+  "id": "ADM-SEC-HT-07",
+  "title": "Answer a request to see or delete someone's data",
+  "sub": "Kanati LMS · Administrators · People",
+  "fromGuide": true,
+  "version": 1,
+  "history": [
+    {
+      "version": 1,
+      "date": "2026-12-09",
+      "note": "First version, on the screens of 1.0.0-beta.3."
+    }
+  ],
+  "lines": [
+    [
+      "01-opening",
+      "In this video you'll give someone a file of everything the site holds about them, or delete their account."
+    ],
+    [
+      "02-s1",
+      "Select “People”, choose the person, then “Open full page”, and “Notes and record”. Under “Data protection”, “Export everything we hold” downloads all their personal data."
+    ],
+    ["03-s2", "To delete their account, select the delete button, which names them."],
+    [
+      "04-s3",
+      "Type their email address to confirm, and select “Delete the account”. Their name and details are removed everywhere. Their learning records are kept, without anything that identifies them. It can't be undone."
+    ],
+    [
+      "signoff",
+      "For more information and support on this topic, click “Need help?” at the bottom of the screen."
+    ]
+  ]
+}

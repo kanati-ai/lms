@@ -30,7 +30,7 @@ type Loaded = Awaited<ReturnType<typeof loader>>;
 
 export const handle: FrameHandle<Loaded> = {
   title: "Course builder",
-  guides: ["ADM-CRS-HT-04"],
+  guides: ["AUT-CRS-HT-15"],
   // Part of the builder's own workspace: it fills the window and draws its own top bar.
   frame: { focus: true },
 };

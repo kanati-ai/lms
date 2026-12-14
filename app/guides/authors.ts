@@ -79,7 +79,7 @@ export const authorGuides: GuideInput[] = [
           {
             fill: {
               label: "Summary",
-              value: "Keep customers' details safe, and know what to do when something goes wrong.",
+              value: "Keep customers' details safe, and know what to do if it goes wrong.",
             },
           },
           { fill: { label: "Audience", value: "Anyone who handles customers' details" } },
@@ -610,6 +610,133 @@ export const authorGuides: GuideInput[] = [
         say: "Drafts wait under **Back from Claude**, and on the course's **Drafts from Claude** page. Coming back to the course with drafts waiting, a pop-up says what arrived: **Keep all**, **Review one by one** or **Later**; after **Keep all**, **Undo** takes them all back. On each draft, **Show me** opens what it is for, then **Keep** or **Discard**. A kept draft is one entry in the change history and can be undone. A course in review cannot take drafts: return it to draft first.",
         do: [{ go: "/admin/courses/{course:Handling Customer Data}/drafts" }],
         see: { role: "heading", name: "Waiting for you (0)" },
+      },
+    ],
+  },
+  {
+    id: "AUT-CRS-HT-14",
+    title: "Copy a course",
+    reader: "author",
+    area: "courses",
+    kind: "howto",
+    summary:
+      "Start a new course from one you have already published, and change only what is different. The copy is taken from the course as it stands in the course builder, changes not yet published included. It is a new draft with none of the original's learners or results.",
+    as: "admin",
+    steps: [
+      {
+        say: "Select **Courses** in the menu, then **New course**. Under **Copy one of yours**, choose the course to copy.",
+        do: [
+          { go: "/admin/courses" },
+          { click: { role: "link", name: "New course" } },
+          { choose: { label: "Course to copy", option: "First Aid Awareness" } },
+        ],
+        see: { role: "button", name: "Copy it" },
+        shot: "The ways to start a course, with a published course chosen to copy",
+      },
+      {
+        say: 'Select **Copy it**. The copy opens in the course builder as a draft called "Copy of" and the course\'s name. Change its title and anything else, then send it for review and publish it like any new course.',
+        do: [{ click: { role: "button", name: "Copy it" } }],
+        see: { role: "heading", name: "The course" },
+      },
+    ],
+  },
+  {
+    id: "AUT-CRS-HT-15",
+    title: "Add a course's sources",
+    reader: "author",
+    area: "courses",
+    kind: "howto",
+    summary:
+      "Keep the documents a course is built from with the course: policies, guidance, slides and notes. Learners never see them, and Claude reads them from here when you ask it to work on the course.",
+    as: "admin",
+    steps: [
+      {
+        say: "Open the course in the course builder, open **More for this course** in the top bar and select **Sources**. The **Library** beside the page lists them too.",
+        do: [{ go: "/admin/courses/{course:Copy of First Aid Awareness}/sources" }],
+        see: { role: "heading", name: "Add sources" },
+      },
+      {
+        say: "Under **Add sources**, choose the **Files** to add, say what each is for under **Use** (such as **Background**) and select **Upload**. Word, PDF, PowerPoint, Excel, CSV, text, images and video can be added, up to 50 MB each.",
+        within: { role: "form", name: "Add sources" },
+        do: [
+          { upload: { label: "Files", file: "new-starters.csv" } },
+          { choose: { label: "Use", option: "Background" } },
+          { click: { role: "button", name: "Upload" } },
+        ],
+        see: { text: '"new starters" added.' },
+        shot: "A course's sources, with a file just added",
+      },
+      {
+        say: "Each source says whether Claude can read it. To rename one, upload a newer version or remove it, choose the three dots beside it. Each time the course is sent for review, the versions of its sources are recorded under **Built from**.",
+        do: [],
+        see: { role: "heading", name: "Course sources" },
+      },
+    ],
+  },
+  {
+    id: "AUT-CRS-HT-16",
+    title: "Preview a course as a learner",
+    reader: "author",
+    area: "courses",
+    kind: "howto",
+    summary:
+      "Go through a course exactly as a learner will, before or after it is published. Nothing you do in the preview is recorded.",
+    as: "admin",
+    steps: [
+      {
+        say: "Open the course in the course builder and, on **Design**, select **Preview as a learner** beside the course's title. The course home opens in a pop-up as learners will see it; **Computer** and **Phone** at the top change its width.",
+        do: [
+          { go: "/admin/courses/{course:Manual Handling at Work}?stage=design" },
+          { click: { role: "button", name: "Preview as a learner" } },
+        ],
+        see: { text: "Actions in the preview are not saved." },
+        shot: "A course previewed as a learner sees it",
+      },
+      {
+        say: "To go through the whole course as a learner would, select **Open it in full**. When you have finished, select **Back to the course builder**.",
+        do: [
+          { click: { role: "link", name: "Open it in full" } },
+          { click: { role: "link", name: "Back to the course builder" } },
+        ],
+        see: { role: "button", name: "Preview as a learner" },
+      },
+    ],
+  },
+  {
+    id: "AUT-EXM-HT-02",
+    title: "Choose an exam's integrity settings",
+    reader: "author",
+    area: "exams",
+    kind: "howto",
+    summary:
+      "Decide what an exam records about each attempt and which answer patterns it flags for a person to look at. A flag never changes a result.",
+    as: "admin",
+    steps: [
+      {
+        say: "Open the course in the course builder, go to the **Test** stage and select the exam. Its **Exam integrity** settings are under its other settings.",
+        do: [{ go: "/admin/courses/{course:Copy of First Aid Awareness}?stage=test" }],
+        see: { role: "region", name: "Exam integrity" },
+      },
+      {
+        say: "Under **A record of each attempt**, tick **Record leaving the exam page or window, leaving full screen, pasting, reloading the page and time on each question**. With the record on, you can also ask candidates to use full screen and block pasting into answers. Candidates are told before they start what is recorded.",
+        within: { role: "region", name: "Exam integrity" },
+        do: [
+          {
+            check: {
+              label:
+                "Record leaving the exam page or window, leaving full screen, pasting, reloading the page and time on each question",
+            },
+          },
+          { check: { label: "Ask candidates to use full screen" } },
+        ],
+        see: { text: "All changes saved" },
+        shot: "An exam's integrity settings, with the record of each attempt switched on",
+      },
+      {
+        say: "Under **Answer-pattern checks after the exam**, tick the checks you want and set their limits, such as how many seconds counts as a fast answer. The checks for fast answers and for leaving the page need the record. Anything flagged goes to the **Exam integrity** report, where the only outcomes are no action or a free retake on a different paper.",
+        within: { role: "region", name: "Exam integrity" },
+        do: [],
+        see: { text: "Two candidates sharing most of the same wrong answers" },
       },
     ],
   },

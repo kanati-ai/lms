@@ -4,6 +4,7 @@ import { type Actor, loadSettings } from "~/config/store.server";
 import { auditEvents, personFields, user } from "~/db/schema";
 import { decryptText, encryptText } from "~/server/crypto.server";
 import type { Database } from "~/server/db";
+import { inParts } from "~/server/in-parts";
 
 /** Reading and saving people's profile field values (docs/features/profile-fields.md). */
 
@@ -47,14 +48,19 @@ export async function valuesOf(
   if (userIds.length === 0) return out;
   const wanted = defs.filter((f) => options.personal || !f.personal).map((f) => f.key);
   if (wanted.length === 0) return out;
-  const rows = await db
-    .select()
-    .from(personFields)
-    .where(and(inArray(personFields.userId, userIds), inArray(personFields.fieldKey, wanted)));
+  // Looked up in parts: a report can name tens of thousands of people.
+  const rows = await inParts(userIds, (part) =>
+    db
+      .select()
+      .from(personFields)
+      .where(and(inArray(personFields.userId, part), inArray(personFields.fieldKey, wanted))),
+  );
   for (const r of rows) {
     const v = r.encrypted ? await decryptText(secret, r.value, "profile-field") : r.value;
     if (v === null) continue;
-    out.set(r.userId, { ...(out.get(r.userId) ?? {}), [r.fieldKey]: v });
+    const have = out.get(r.userId);
+    if (have) have[r.fieldKey] = v;
+    else out.set(r.userId, { [r.fieldKey]: v });
   }
   return out;
 }

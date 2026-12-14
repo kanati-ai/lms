@@ -1,0 +1,42 @@
+{
+  "id": "LED-HLP-HT-01",
+  "title": "Answer your group's help requests",
+  "sub": "Kanati LMS · Group managers · Your group",
+  "fromGuide": true,
+  "version": 2,
+  "history": [
+    {
+      "version": 1,
+      "date": "2026-12-09",
+      "note": "First version, on the screens of 1.0.0-beta.3."
+    },
+    {
+      "version": 2,
+      "date": "2026-12-12",
+      "note": "Re-recorded: the box for a section that opens with the step now comes as it is named."
+    }
+  ],
+  "lines": [
+    [
+      "01-opening",
+      "In this video you'll answer someone in your group who's asked for help, with the page they asked from beside it."
+    ],
+    [
+      "02-s1",
+      "Select “Help requests”, under Your group. “New” lists the requests still waiting for a reply."
+    ],
+    ["03-s2", "Open the request. The page it was asked from is shown with it."],
+    [
+      "04-s3",
+      "Select “Open and answer”, write your reply, and select “Send reply”. They get it by email, and in their notifications."
+    ],
+    [
+      "05-next",
+      "When it's sorted, select “Close this request”. This works once an administrator lets each group's lead answer their group's requests."
+    ],
+    [
+      "signoff",
+      "For more information and support on this topic, click “Need help?” at the bottom of the screen."
+    ]
+  ]
+}

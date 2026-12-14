@@ -1,0 +1,40 @@
+{
+  "id": "AUT-CRS-HT-05",
+  "title": "Make a question bank",
+  "sub": "Kanati LMS · Course designers · Question banks",
+  "fromGuide": true,
+  "version": 2,
+  "history": [
+    {
+      "version": 1,
+      "date": "2026-12-09",
+      "note": "First version, on the screens of 1.0.0-beta.3."
+    },
+    {
+      "version": 2,
+      "date": "2026-12-12",
+      "note": "Re-recorded: the box for a section that opens with the step now comes as it is named."
+    }
+  ],
+  "lines": [
+    [
+      "01-opening",
+      "In this video you'll make a question bank: questions on one subject that knowledge checks and exams in any course can use."
+    ],
+    [
+      "02-s1",
+      "In “Courses”, select “Question banks”. Then select “New question bank”, type its “Name”, and select “Create bank”."
+    ],
+    ["03-s2", "Under “About this bank”, add a short description, and select “Save”."],
+    ["04-next", "The bank's ready for its questions. Make one bank for each subject."],
+    [
+      "signoff",
+      "For more information and support on this topic, click “Need help?” at the bottom of the screen."
+    ]
+  ],
+  "cues": {
+    "04-next": {
+      "ready for its questions": "Add a question"
+    }
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "id": "ADM-HLP-HT-03",
+  "title": "Write Help's common questions",
+  "sub": "Kanati LMS · Administrators · Settings",
+  "fromGuide": true,
+  "version": 2,
+  "history": [
+    {
+      "version": 1,
+      "date": "2026-12-09",
+      "note": "First version, on the screens of 1.0.0-beta.3."
+    },
+    {
+      "version": 2,
+      "date": "2026-12-12",
+      "note": "Re-recorded: the box for a section that opens with the step now comes as it is named."
+    }
+  ],
+  "lines": [
+    [
+      "01-opening",
+      "In this video you'll write the common questions shown on the Help page, and in the Help panel beside the pages you choose."
+    ],
+    [
+      "02-s1",
+      "Select “Help”, under Settings. Under “Common questions”, each one has its question, its answer, and where it's shown."
+    ],
+    [
+      "03-s2",
+      "Change a question or its answer where it is. For a new one, select “Add a question”, at the end of the list."
+    ],
+    [
+      "04-s3",
+      "Select “Review and save”, check the change, and select “Save 1 change”. Learners see it straight away."
+    ],
+    [
+      "signoff",
+      "For more information and support on this topic, click “Need help?” at the bottom of the screen."
+    ]
+  ]
+}

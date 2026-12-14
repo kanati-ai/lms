@@ -47,6 +47,11 @@ export const helpSchema = z
     planOn: z.boolean().default(true),
     // The getting-started courses made from the guides (docs/features/training-and-guides.md, section 5).
     startersOn: z.boolean(),
+    /**
+     * Kanati's how-to videos beside the guides (decision 0103): on unless the organisation switches them off; off,
+     * Help shows none and fetches nothing from Kanati's video store (rule K23). Sites saved before it have them on.
+     */
+    videosOn: z.boolean().default(true),
     // Support channels: each is shown to learners only when switched on.
     requestsOn: z.boolean(),
     answeredBy: z.enum(["admins", "groupLeads"]),
@@ -118,6 +123,7 @@ export const defaultHelp = (): Help => ({
   tourOn: true,
   planOn: true,
   startersOn: true,
+  videosOn: true,
   requestsOn: false,
   answeredBy: "admins",
   emailOn: true,
@@ -129,25 +135,6 @@ export const defaultHelp = (): Help => ({
   forumOn: false,
   forumUrl: "",
 });
-
-/** The tour's steps: each points at a menu link by its address. */
-export const TOUR_STEPS = [
-  {
-    to: "/home",
-    title: "Home",
-    text: "Where you start: what to carry on with, what is due, and your progress.",
-  },
-  {
-    to: "/learning",
-    title: "Learning",
-    text: "Every course you have left to do, with how far you have got and when each is due.",
-  },
-  {
-    to: "/help",
-    title: "Help",
-    text: "Answers to common questions, and how to reach a person if you are stuck.",
-  },
-] as const;
 
 export function describeHelpChange(before: Help, after: Help): string[] {
   const lines: string[] = [];
@@ -196,6 +183,8 @@ export function describeHelpChange(before: Help, after: Help): string[] {
     lines.push(`Getting-started courses: ${onOff(before.startersOn)} → ${onOff(after.startersOn)}`);
   if (before.planOn !== after.planOn)
     lines.push(`A plan when starting a course: ${onOff(before.planOn)} → ${onOff(after.planOn)}`);
+  if (before.videosOn !== after.videosOn)
+    lines.push(`Kanati's videos in Help: ${onOff(before.videosOn)} → ${onOff(after.videosOn)}`);
   if (before.tourOn !== after.tourOn)
     lines.push(`First-visit tour: ${before.tourOn ? "on" : "off"} → ${after.tourOn ? "on" : "off"}`);
   return lines.length ? lines : ["No visible change"];

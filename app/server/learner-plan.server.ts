@@ -31,6 +31,7 @@ import { mark, type Question, questionSchema, type Response } from "~/config/que
 import { enrolments, followUps, itemProgress, liveBookings, questionVersions } from "~/db/schema";
 import type { Database } from "~/server/db";
 import { examPools, secureRandom } from "~/server/exams.server";
+import { inParts } from "~/server/in-parts";
 import {
   type EnrolmentRow,
   type LearnerCourse,
@@ -368,10 +369,7 @@ export async function followUpsOf(
   now: Date,
 ): Promise<FollowUpEntry[]> {
   if (e.status !== "completed" || !e.completedAt) return [];
-  const askable = (await followUpPool(db, doc)).some((q) =>
-    (FOLLOW_UP_FORMATS as readonly string[]).includes(q.format),
-  );
-  if (!askable) return [];
+  if (!(await followUpAskable(db, doc))) return [];
   const answered = await db
     .select({ day: followUps.day })
     .from(followUps)
@@ -381,6 +379,13 @@ export async function followUpsOf(
     e.completedAt,
     answered.map((a) => a.day),
     now,
+  );
+}
+
+/** Whether a course version has any question a follow-up can ask. */
+async function followUpAskable(db: Database, doc: Course): Promise<boolean> {
+  return (await followUpPool(db, doc)).some((q) =>
+    (FOLLOW_UP_FORMATS as readonly string[]).includes(q.format),
   );
 }
 
@@ -614,6 +619,9 @@ export async function lessonReminders(
             and (p.done_at at time zone 'Europe/London')::date = ${today}::date)
           and not exists (select 1 from learning_time t where t.user_id = e.user_id and t.course_id = e.course_id
             and t.day = ${today})
+          -- Already reminded today: not worked out again on every run (one email a day each, email_sends_once).
+          and not exists (select 1 from email_sends x where x.kind = 'lessonReminder' and x.user_id = e.user_id
+            and x.ref = 'lesson:' || e.id::text || ':' || ${today})
         order by e.id limit 5000`,
   );
   const out = await mapFew(found, async (c) => {
@@ -659,13 +667,40 @@ export async function followUpReminders(
           and coalesce(u.banned, false) = false and c.is_template = false
         order by e.id limit 5000`,
   );
-  const out = await mapFew(found, async (c) => {
+  // Each course version, and whether it can ask a follow-up, is worked out once; the follow-ups already answered
+  // are read for all the finished courses together. Asking for each finished course in turn took tens of thousands
+  // of questions to the database every five minutes on a large site.
+  const keyOf = (c: (typeof found)[number]) => `${c.course_id}:${c.course_version}`;
+  const docs = new Map<string, Course | null>();
+  const askable = new Map<string, boolean>();
+  for (const c of found) {
+    const key = keyOf(c);
+    if (docs.has(key)) continue;
     const doc = await versionDoc(db, c.course_id, c.course_version);
-    if (!doc) return null;
-    const schedule = await followUpsOf(
-      db,
-      { id: c.id, status: c.status, completedAt: new Date(c.completed_at) },
-      doc,
+    docs.set(key, doc);
+    askable.set(key, doc ? await followUpAskable(db, doc) : false);
+  }
+  const open = found.filter((c) => askable.get(keyOf(c)) && c.completed_at);
+  const answered = await inParts(
+    open.map((c) => c.id),
+    (part) =>
+      db
+        .select({ enrolmentId: followUps.enrolmentId, day: followUps.day })
+        .from(followUps)
+        .where(and(inArray(followUps.enrolmentId, part), sql`${followUps.answeredAt} is not null`)),
+  );
+  const daysOf = new Map<string, number[]>();
+  for (const a of answered) {
+    const list = daysOf.get(a.enrolmentId);
+    if (list) list.push(a.day);
+    else daysOf.set(a.enrolmentId, [a.day]);
+  }
+  const out = open.map((c) => {
+    const doc = docs.get(keyOf(c)) as Course;
+    const schedule = followUpSchedule(
+      followUpSteps(doc),
+      new Date(c.completed_at),
+      daysOf.get(c.id) ?? [],
       now,
     );
     const due = schedule.find((s) => s.state === "due");

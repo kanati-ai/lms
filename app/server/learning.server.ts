@@ -72,9 +72,11 @@ import {
 import { emitAddonEvent } from "~/server/addons/events.server";
 import { sealNote } from "~/server/adjustment-notes.server";
 import type { Database } from "~/server/db";
+import { inParts } from "~/server/in-parts";
 import { byName, emailIn } from "~/server/people-store.server";
 import { valuesOf } from "~/server/profile-fields.server";
 import { itemResult } from "~/server/scorm.server";
+import { versionContent } from "~/server/version-content.server";
 
 /**
  * Enrolment and progress (docs/features/courses.md): who is on which course and version, what they have
@@ -107,14 +109,7 @@ export async function publishedCourse(db: Db, courseId: string) {
  * sets them (`sessionsAsPublished`), so every screen, reminder and staff list gives a session one date.
  */
 export async function versionDoc(db: Db, courseId: string, version: number): Promise<Course | null> {
-  const content = async (v: number) =>
-    (
-      await db
-        .select({ content: courseVersions.content })
-        .from(courseVersions)
-        .where(and(eq(courseVersions.courseId, courseId), eq(courseVersions.version, v)))
-        .limit(1)
-    )[0]?.content;
+  const content = (v: number) => versionContent(db, courseId, v);
   const v = await content(version);
   if (!v) return null;
   const doc = courseSchema.parse(v);
@@ -680,32 +675,57 @@ async function doneItems(
   doc: Course,
   now = new Date(),
 ): Promise<{ done: Record<string, string>; waiting: Record<string, Waiting> }> {
-  const recorded = await recordedItems(db, e, doc);
+  // The record, the evidence and the places on live sessions are looked up at the same time.
+  const [recorded, handedIn, booked] = await Promise.all([
+    recordedItems(db, e, doc),
+    db
+      .select({
+        itemId: evidenceSubmissions.itemId,
+        status: evidenceSubmissions.status,
+        decidedAt: evidenceSubmissions.decidedAt,
+        handedInAt: evidenceSubmissions.handedInAt,
+        updatedAt: evidenceSubmissions.updatedAt,
+      })
+      .from(evidenceSubmissions)
+      .where(eq(evidenceSubmissions.enrolmentId, e.id)),
+    db
+      .select({
+        itemId: liveBookings.itemId,
+        attended: liveBookings.attended,
+        markedAt: liveBookings.markedAt,
+        bookedAt: liveBookings.bookedAt,
+      })
+      .from(liveBookings)
+      .where(eq(liveBookings.enrolmentId, e.id)),
+  ]);
+  return doneFromRows(doc, recorded, handedIn, booked, now);
+}
+
+type EvidenceRow = {
+  itemId: string;
+  status: string;
+  decidedAt: Date | null;
+  handedInAt: Date | null;
+  updatedAt: Date;
+};
+type BookingRow = { itemId: string; attended: string | null; markedAt: Date | null; bookedAt: Date };
+
+/** What is done and what waits, by the one rule, from what was looked up for one enrolment. */
+function doneFromRows(
+  doc: Course,
+  recorded: Record<string, string>,
+  handedIn: EvidenceRow[],
+  booked: BookingRow[],
+  now: Date,
+): { done: Record<string, string>; waiting: Record<string, Waiting> } {
   const evidence: Record<string, EvidenceRecord> = {};
-  for (const s of await db
-    .select({
-      itemId: evidenceSubmissions.itemId,
-      status: evidenceSubmissions.status,
-      decidedAt: evidenceSubmissions.decidedAt,
-      handedInAt: evidenceSubmissions.handedInAt,
-      updatedAt: evidenceSubmissions.updatedAt,
-    })
-    .from(evidenceSubmissions)
-    .where(eq(evidenceSubmissions.enrolmentId, e.id)))
+  for (const s of handedIn)
     evidence[s.itemId] = {
       status: s.status as EvidenceRecord["status"],
       at: (s.decidedAt ?? s.handedInAt ?? s.updatedAt).toISOString(),
     };
   const sessions: Record<string, SessionRecord> = {};
-  for (const b of await db
-    .select({
-      itemId: liveBookings.itemId,
-      attended: liveBookings.attended,
-      markedAt: liveBookings.markedAt,
-      bookedAt: liveBookings.bookedAt,
-    })
-    .from(liveBookings)
-    .where(eq(liveBookings.enrolmentId, e.id)))
+  for (const b of booked)
     sessions[b.itemId] = {
       attended: (b.attended as SessionRecord["attended"]) ?? null,
       at: (b.markedAt ?? b.bookedAt).toISOString(),
@@ -720,61 +740,86 @@ async function doneItems(
  * done, exams passed.
  */
 async function recordedItems(db: Database, e: EnrolmentRow, doc: Course): Promise<Record<string, string>> {
-  const done: Record<string, string> = {};
-  for (const r of await db.select().from(itemProgress).where(eq(itemProgress.enrolmentId, e.id)))
-    done[r.itemId] = r.doneAt.toISOString();
   const allItems = doc.modules.flatMap((m) => m.items);
-  // A practice check is gone through once the learner has answered it since they last started the course, so going
-  // back over earlier pages never undoes it.
   const checks = allItems.filter((i) => i.kind === "check").map((i) => i.id);
-  if (checks.length)
-    for (const r of await db
-      .select({ itemId: questionResponses.itemId, at: sql<Date>`max(${questionResponses.answeredAt})` })
-      .from(questionResponses)
-      .where(
-        and(
-          eq(questionResponses.userId, e.userId),
-          eq(questionResponses.courseId, e.courseId),
-          eq(questionResponses.context, "check"),
-          inArray(questionResponses.itemId, checks),
-          e.resetAt ? gte(questionResponses.answeredAt, e.resetAt) : undefined,
-        ),
-      )
-      .groupBy(questionResponses.itemId))
-      if (r.itemId) done[r.itemId] ??= new Date(r.at).toISOString();
   const exams = allItems.filter((i) => i.kind === "exam").map((i) => i.id);
-  if (exams.length) {
-    const passed = await db
-      .select({ itemId: examAttempts.itemId, at: examAttempts.submittedAt, passed: examAttempts.passed })
-      .from(examAttempts)
-      .where(
-        and(
-          eq(examAttempts.courseId, e.courseId),
-          eq(examAttempts.userId, e.userId),
-          inArray(examAttempts.itemId, exams),
-          isNotNull(examAttempts.passed),
-          e.resetAt ? gte(examAttempts.startedAt, e.resetAt) : undefined,
-        ),
-      );
-    // Whether each passed is stored encrypted, so it is read here (decision 0059).
-    for (const p of passed) if (p.passed && p.at) done[p.itemId] = p.at.toISOString();
-  }
   const scorm = allItems.filter(
     (i): i is Extract<Item, { kind: "scorm" }> => i.kind === "scorm" && i.packageId !== "",
   );
-  if (scorm.length) {
-    const pkgs = await db
-      .select()
-      .from(scormPackages)
-      .where(
-        inArray(
-          scormPackages.id,
-          scorm.map((s) => s.packageId),
-        ),
-      );
-    for (const it of scorm) {
+  // Each kind of record is looked up at the same time (each waits on the database), then read in this order.
+  const [progress, answered, passed, scormDone] = await Promise.all([
+    db.select().from(itemProgress).where(eq(itemProgress.enrolmentId, e.id)),
+    // A practice check is gone through once the learner has answered it since they last started the course, so going
+    // back over earlier pages never undoes it.
+    checks.length
+      ? db
+          .select({ itemId: questionResponses.itemId, at: sql<Date>`max(${questionResponses.answeredAt})` })
+          .from(questionResponses)
+          .where(
+            and(
+              eq(questionResponses.userId, e.userId),
+              eq(questionResponses.courseId, e.courseId),
+              eq(questionResponses.context, "check"),
+              inArray(questionResponses.itemId, checks),
+              e.resetAt ? gte(questionResponses.answeredAt, e.resetAt) : undefined,
+            ),
+          )
+          .groupBy(questionResponses.itemId)
+      : [],
+    exams.length
+      ? db
+          .select({ itemId: examAttempts.itemId, at: examAttempts.submittedAt, passed: examAttempts.passed })
+          .from(examAttempts)
+          .where(
+            and(
+              eq(examAttempts.courseId, e.courseId),
+              eq(examAttempts.userId, e.userId),
+              inArray(examAttempts.itemId, exams),
+              isNotNull(examAttempts.passed),
+              e.resetAt ? gte(examAttempts.startedAt, e.resetAt) : undefined,
+            ),
+          )
+      : [],
+    scorm.length ? scormItemsDone(db, e, scorm) : [],
+  ]);
+  return recordedFrom(progress, answered, passed, scormDone);
+}
+
+/** The learner's record as done, from what was looked up: pages, checks answered, exams passed, SCORM items done. */
+function recordedFrom(
+  progress: { itemId: string; doneAt: Date }[],
+  answered: { itemId: string | null; at: Date | string }[],
+  passed: { itemId: string; at: Date | null; passed: boolean | null }[],
+  scormDone: string[],
+): Record<string, string> {
+  const done: Record<string, string> = {};
+  for (const r of progress) done[r.itemId] = r.doneAt.toISOString();
+  for (const r of answered) if (r.itemId) done[r.itemId] ??= new Date(r.at).toISOString();
+  // Whether each passed is stored encrypted, so it is read here (decision 0059).
+  for (const p of passed) if (p.passed && p.at) done[p.itemId] = p.at.toISOString();
+  for (const id of scormDone) done[id] = new Date().toISOString();
+  return done;
+}
+
+/** The SCORM items of a course a learner has finished, each package's result looked up at the same time. */
+async function scormItemsDone(
+  db: Database,
+  e: EnrolmentRow,
+  scorm: Extract<Item, { kind: "scorm" }>[],
+): Promise<string[]> {
+  const pkgs = await db
+    .select()
+    .from(scormPackages)
+    .where(
+      inArray(
+        scormPackages.id,
+        scorm.map((s) => s.packageId),
+      ),
+    );
+  const results = await Promise.all(
+    scorm.map(async (it) => {
       const pkg = pkgs.find((p) => p.id === it.packageId);
-      if (!pkg) continue;
+      if (!pkg) return null;
       const r = await itemResult(
         db,
         { courseId: e.courseId, itemId: it.id, userId: e.userId, packageRev: it.packageRev },
@@ -783,10 +828,59 @@ async function recordedItems(db: Database, e: EnrolmentRow, doc: Course): Promis
         pkg.info as PackageInfo,
         e.resetAt,
       );
-      if (r.done) done[it.id] = new Date().toISOString();
-    }
-  }
-  return done;
+      return r.done ? it.id : null;
+    }),
+  );
+  return results.filter((id): id is string => id !== null);
+}
+
+/**
+ * Many of a person's courses at once, each as `learnerCourse` gives it, in the order given: what is done on all of
+ * them is read together. A course whose newer version the person moves to now (at a safe point) is loaded on its own,
+ * as that changes their enrolment.
+ */
+async function learnerCourses(
+  db: Database,
+  userId: string,
+  list: readonly EnrolmentRow[],
+  now: Date,
+  readOnly: boolean,
+): Promise<(LearnerCourse | null)[]> {
+  const live = list.filter((e) => e.status === "active" || e.status === "completed");
+  if (live.length === 0) return list.map(() => null);
+  const keyOf = (e: EnrolmentRow) => `${e.courseId}:${e.courseVersion}`;
+  const keys = [...new Set(live.map(keyOf))];
+  const ids = [...new Set(live.map((e) => e.courseId))];
+  const [read, rows] = await Promise.all([
+    Promise.all(
+      keys.map((k) => {
+        const [courseId, version] = k.split(":");
+        return versionDoc(db, courseId as string, Number(version));
+      }),
+    ),
+    db.select().from(courses).where(inArray(courses.id, ids)),
+  ]);
+  const docs = new Map(keys.map((k, i) => [k, read[i] ?? null]));
+  const course = new Map(rows.map((c) => [c.id, c]));
+  const found = await doneMany(db, live, docs, now);
+  // A course the person moves on to a newer version of now: its published version is needed to tell.
+  const moving = async (e: EnrolmentRow, done: Record<string, string>) => {
+    const c = course.get(e.courseId);
+    if (readOnly || e.status !== "active" || !c || c.isTemplate || c.publishedVersion === null) return false;
+    if (c.publishedVersion <= e.courseVersion) return false;
+    const pub = await versionDoc(db, e.courseId, c.publishedVersion);
+    return Boolean(pub && pub.rules.newVersion === "move" && atSafePoint(docs.get(keyOf(e)) as Course, done));
+  };
+  return Promise.all(
+    list.map(async (e) => {
+      const doc = docs.get(keyOf(e));
+      const got = found.get(e.id);
+      if (!doc || !got || (e.status !== "active" && e.status !== "completed")) return null;
+      if (await moving(e, got.done)) return learnerCourse(db, userId, e.courseId, now, readOnly);
+      const progress = courseProgress(doc, { done: got.done, now, accessEndsAt: e.accessEndsAt });
+      return { enrolment: e, doc, progress, done: got.done, waiting: got.waiting };
+    }),
+  );
 }
 
 /** Loads a learner's course, moving them to the newest version at a safe point if the course says so. */
@@ -802,8 +896,9 @@ export async function learnerCourse(
   if (!e || (e.status !== "active" && e.status !== "completed")) return null;
   let doc = await versionDoc(db, courseId, e.courseVersion);
   if (!doc) return null;
-  let { done, waiting } = await doneItems(db, e, doc, now);
-  const pub = await publishedCourse(db, courseId);
+  // What is done, and the published version (in case the person moves to it), at the same time.
+  const [found, pub] = await Promise.all([doneItems(db, e, doc, now), publishedCourse(db, courseId)]);
+  let { done, waiting } = found;
   if (
     !readOnly &&
     pub &&
@@ -1292,8 +1387,11 @@ export async function myCourses(
     .where(and(eq(enrolments.userId, userId), inArray(enrolments.status, ["active", "completed"])))
     .orderBy(desc(enrolments.enrolledAt), asc(enrolments.id));
   const out: CourseCardData[] = [];
-  for (const e of rows) {
-    const lc = await learnerCourse(db, userId, e.courseId, now, readOnly);
+  // All the person's courses are worked out together, from a few questions to the database rather than several for
+  // each course (Home, Learning, the catalogue and search each show every course a person is on).
+  const all = await learnerCourses(db, userId, rows, now, readOnly);
+  for (const [i, e] of rows.entries()) {
+    const lc = all[i];
     if (!lc) continue;
     const d = lc.doc.details;
     const finished = lc.enrolment.status === "completed";
@@ -1363,25 +1461,30 @@ export async function catalogue(
   userId: string,
   lists: CatalogueLists = { categories: [], tags: [] },
 ) {
-  const who = await audienceOf(db, userId);
-  const published = await db
-    .select()
-    .from(courses)
-    .where(
-      and(
-        eq(courses.isTemplate, false),
-        isNotNull(courses.publishedVersion),
-        sql`${courses.archivedAt} is null`,
-      ),
-    )
-    .orderBy(asc(courses.title));
-  const mine = await db
-    .select({ courseId: enrolments.courseId, status: enrolments.status })
-    .from(enrolments)
-    .where(eq(enrolments.userId, userId));
+  // Who the person is, the published courses and their enrolments, at the same time; then each course's published
+  // version, all at once.
+  const [who, published, mine] = await Promise.all([
+    audienceOf(db, userId),
+    db
+      .select()
+      .from(courses)
+      .where(
+        and(
+          eq(courses.isTemplate, false),
+          isNotNull(courses.publishedVersion),
+          sql`${courses.archivedAt} is null`,
+        ),
+      )
+      .orderBy(asc(courses.title)),
+    db
+      .select({ courseId: enrolments.courseId, status: enrolments.status })
+      .from(enrolments)
+      .where(eq(enrolments.userId, userId)),
+  ]);
+  const docs = await Promise.all(published.map((c) => versionDoc(db, c.id, c.publishedVersion as number)));
   const out = [];
-  for (const c of published) {
-    const doc = await versionDoc(db, c.id, c.publishedVersion as number);
+  for (const [i, c] of published.entries()) {
+    const doc = docs[i];
     if (!doc || !visibleTo(doc, who)) continue;
     const e = mine.find((m) => m.courseId === c.id);
     out.push({
@@ -1419,8 +1522,9 @@ function catalogueEntry(courseId: string, doc: Course, lists: CatalogueLists) {
  */
 export async function publicCatalogue(db: Database, courseIds: string[], lists: CatalogueLists) {
   const out: ReturnType<typeof catalogueEntry>[] = [];
-  for (const id of courseIds) {
-    const pub = await publishedCourse(db, id);
+  const pubs = await Promise.all(courseIds.map((id) => publishedCourse(db, id)));
+  for (const [i, id] of courseIds.entries()) {
+    const pub = pubs[i];
     if (!pub || pub.row.archivedAt || pub.doc.access.visibility !== "everyone") continue;
     out.push(catalogueEntry(id, pub.doc, lists));
   }
@@ -1497,8 +1601,13 @@ export async function catalogueCards(
   now = new Date(),
   readOnly = false,
 ): Promise<CatalogueCard[]> {
-  const mine = new Map((await myCourses(db, userId, now, readOnly)).map((c) => [c.courseId, c]));
-  return (await catalogue(db, userId, lists)).map((c) => {
+  // The person's courses and those on offer, at the same time.
+  const [own, offered] = await Promise.all([
+    myCourses(db, userId, now, readOnly),
+    catalogue(db, userId, lists),
+  ]);
+  const mine = new Map(own.map((c) => [c.courseId, c]));
+  return offered.map((c) => {
     const own = mine.get(c.courseId);
     return {
       ...c,
@@ -1605,6 +1714,19 @@ export async function coursePage(
   const doc = access.kind === "enrolled" ? access.lc.doc : access.pub.doc;
   const version = access.kind === "enrolled" ? access.lc.enrolment.courseVersion : access.pub.version;
   const d = doc.details;
+  // The version's dates and, for someone on the course, their certificate, at the same time.
+  const [dates, cert] = await Promise.all([
+    versionDates(db, courseId, version),
+    access.kind === "enrolled"
+      ? db
+          .select()
+          .from(certificates)
+          .where(and(eq(certificates.enrolmentId, access.lc.enrolment.id), isNull(certificates.withdrawnAt)))
+          .orderBy(desc(certificates.issuedAt))
+          .limit(1)
+          .then((r) => r[0])
+      : undefined,
+  ]);
   const base = {
     courseId,
     title: d.title,
@@ -1622,7 +1744,7 @@ export async function coursePage(
     certificateMonths: doc.rules.certificateMonths ?? null,
     audience: d.audience.trim(),
     level: levelName(d.level),
-    ...(await versionDates(db, courseId, version)),
+    ...dates,
   };
   if (access.kind === "open") {
     const parts = courseParts(doc, {});
@@ -1658,12 +1780,6 @@ export async function coursePage(
   const requiredDone = finished ? progress.requiredTotal : progress.requiredDone;
   // Having opened a page counts as begun: the course home then offers Continue to that place.
   const started = Boolean(e.startedAt) || requiredDone > 0 || Boolean(e.placeItemId);
-  const [cert] = await db
-    .select()
-    .from(certificates)
-    .where(and(eq(certificates.enrolmentId, e.id), isNull(certificates.withdrawnAt)))
-    .orderBy(desc(certificates.issuedAt))
-    .limit(1);
   const view = aboutView(doc, {
     done,
     placeId: e.placeItemId,
@@ -1990,6 +2106,183 @@ export async function enrolmentProgress(
             now,
           );
   return { doc, percent: e.status === "completed" ? 100 : (p?.percent ?? 0), status };
+}
+
+/**
+ * What is done and what waits on each of many enrolments, by the one rule, from a few questions to the database for
+ * the whole list rather than several for each enrolment (`doneItems` gives the same for one). `docs` holds each
+ * enrolment's course version, by "course:version"; an enrolment without one is left out.
+ */
+async function doneMany(
+  db: Database,
+  list: readonly EnrolmentRow[],
+  docs: Map<string, Course | null>,
+  now: Date,
+): Promise<Map<string, { done: Record<string, string>; waiting: Record<string, Waiting> }>> {
+  const keyOf = (e: EnrolmentRow) => `${e.courseId}:${e.courseVersion}`;
+  const items = (doc: Course) => doc.modules.flatMap((m) => m.items);
+  const hasScorm = new Map(
+    [...docs].map(([k, d]) => [
+      k,
+      Boolean(d && items(d).some((i) => i.kind === "scorm" && i.packageId !== "")),
+    ]),
+  );
+  const open = list.filter((e) => docs.get(keyOf(e)));
+  // A course with SCORM items asks each package for its result, one enrolment at a time.
+  const singly = open.filter((e) => hasScorm.get(keyOf(e)));
+  const together = open.filter((e) => !hasScorm.get(keyOf(e)));
+  const ids = together.map((e) => e.id);
+  const people = together.map((e) => e.userId);
+  const [progress, handedIn, booked, answered, passed, single] = await Promise.all([
+    inParts(ids, (part) =>
+      db
+        .select({
+          enrolmentId: itemProgress.enrolmentId,
+          itemId: itemProgress.itemId,
+          doneAt: itemProgress.doneAt,
+        })
+        .from(itemProgress)
+        .where(inArray(itemProgress.enrolmentId, part)),
+    ),
+    inParts(ids, (part) =>
+      db
+        .select({
+          enrolmentId: evidenceSubmissions.enrolmentId,
+          itemId: evidenceSubmissions.itemId,
+          status: evidenceSubmissions.status,
+          decidedAt: evidenceSubmissions.decidedAt,
+          handedInAt: evidenceSubmissions.handedInAt,
+          updatedAt: evidenceSubmissions.updatedAt,
+        })
+        .from(evidenceSubmissions)
+        .where(inArray(evidenceSubmissions.enrolmentId, part)),
+    ),
+    inParts(ids, (part) =>
+      db
+        .select({
+          enrolmentId: liveBookings.enrolmentId,
+          itemId: liveBookings.itemId,
+          attended: liveBookings.attended,
+          markedAt: liveBookings.markedAt,
+          bookedAt: liveBookings.bookedAt,
+        })
+        .from(liveBookings)
+        .where(inArray(liveBookings.enrolmentId, part)),
+    ),
+    // Practice checks: the latest answer to each, for each person and course.
+    inParts(people, (part) =>
+      db
+        .select({
+          userId: questionResponses.userId,
+          courseId: questionResponses.courseId,
+          itemId: questionResponses.itemId,
+          at: sql<Date>`max(${questionResponses.answeredAt})`,
+        })
+        .from(questionResponses)
+        .where(and(inArray(questionResponses.userId, part), eq(questionResponses.context, "check")))
+        .groupBy(questionResponses.userId, questionResponses.courseId, questionResponses.itemId),
+    ),
+    inParts(people, (part) =>
+      db
+        .select({
+          userId: examAttempts.userId,
+          courseId: examAttempts.courseId,
+          itemId: examAttempts.itemId,
+          at: examAttempts.submittedAt,
+          passed: examAttempts.passed,
+          startedAt: examAttempts.startedAt,
+        })
+        .from(examAttempts)
+        .where(and(inArray(examAttempts.userId, part), isNotNull(examAttempts.passed))),
+    ),
+    mapFew(singly, async (e) => [e.id, await doneItems(db, e, docs.get(keyOf(e)) as Course, now)] as const),
+  ]);
+  const group = <T, K>(rows: T[], key: (r: T) => K) => {
+    const out = new Map<K, T[]>();
+    for (const r of rows) {
+      const k = key(r);
+      const have = out.get(k);
+      if (have) have.push(r);
+      else out.set(k, [r]);
+    }
+    return out;
+  };
+  const progressOf = group(progress, (r) => r.enrolmentId);
+  const evidenceOf = group(handedIn, (r) => r.enrolmentId);
+  const bookingsOf = group(booked, (r) => r.enrolmentId);
+  const answersOf = group(answered, (r) => `${r.userId}:${r.courseId}`);
+  const attemptsOf = group(passed, (r) => `${r.userId}:${r.courseId}`);
+  const doneOf = new Map<string, { done: Record<string, string>; waiting: Record<string, Waiting> }>(single);
+  for (const e of together) {
+    const doc = docs.get(keyOf(e)) as Course;
+    const all = items(doc);
+    const checks = new Set(all.filter((i) => i.kind === "check").map((i) => i.id));
+    const exams = new Set(all.filter((i) => i.kind === "exam").map((i) => i.id));
+    const since = (at: Date | string | null) => !e.resetAt || (at !== null && new Date(at) >= e.resetAt);
+    const recorded = recordedFrom(
+      progressOf.get(e.id) ?? [],
+      (answersOf.get(`${e.userId}:${e.courseId}`) ?? []).filter(
+        (r) => r.itemId !== null && checks.has(r.itemId) && since(r.at),
+      ),
+      (attemptsOf.get(`${e.userId}:${e.courseId}`) ?? []).filter(
+        (r) => exams.has(r.itemId) && since(r.startedAt),
+      ),
+      [],
+    );
+    doneOf.set(
+      e.id,
+      doneFromRows(doc, recorded, evidenceOf.get(e.id) ?? [], bookingsOf.get(e.id) ?? [], now),
+    );
+  }
+  return doneOf;
+}
+
+/**
+ * Many enrolments' progress and status (for reports and the dashboard), the same as `enrolmentProgress` gives each,
+ * worked out from a few questions to the database for the whole list rather than several for every enrolment: a
+ * site with a hundred thousand learners has hundreds of thousands of enrolments.
+ */
+export async function enrolmentsProgress(
+  db: Database,
+  list: readonly EnrolmentRow[],
+  now = new Date(),
+  docs = new Map<string, Course | null>(),
+) {
+  const keyOf = (e: EnrolmentRow) => `${e.courseId}:${e.courseVersion}`;
+  const missing = [...new Set(list.map(keyOf))].filter((k) => !docs.has(k));
+  const read = await Promise.all(
+    missing.map((k) => {
+      const [courseId, version] = k.split(":");
+      return versionDoc(db, courseId as string, Number(version));
+    }),
+  );
+  for (const [i, k] of missing.entries()) docs.set(k, read[i] ?? null);
+  // A completed course is 100% whatever its items say, so its items are not looked up.
+  const found = await doneMany(
+    db,
+    list.filter((e) => e.status !== "completed"),
+    docs,
+    now,
+  );
+  const doneOf = new Map([...found].map(([id, d]) => [id, d.done]));
+  return list.map((e) => {
+    const doc = docs.get(keyOf(e)) ?? null;
+    const p =
+      doc && e.status !== "completed"
+        ? courseProgress(doc, { done: doneOf.get(e.id) ?? {}, now, accessEndsAt: e.accessEndsAt })
+        : null;
+    const status: LearnerStatus | "Left" =
+      e.status === "left"
+        ? "Left"
+        : e.status === "completed"
+          ? "Complete"
+          : learnerStatus(
+              { complete: false, requiredDone: p?.requiredDone ?? 0, started: Boolean(e.startedAt) },
+              e.dueAt,
+              now,
+            );
+    return { doc, percent: e.status === "completed" ? 100 : (p?.percent ?? 0), status };
+  });
 }
 
 /**

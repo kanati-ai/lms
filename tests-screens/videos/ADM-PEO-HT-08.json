@@ -1,0 +1,49 @@
+{
+  "id": "ADM-PEO-HT-08",
+  "title": "Add people to a group",
+  "sub": "Kanati LMS · Administrators · People",
+  "fromGuide": true,
+  "version": 3,
+  "history": [
+    {
+      "version": 1,
+      "date": "2026-12-09",
+      "note": "First version, on the screens of 1.0.0-beta.3."
+    },
+    {
+      "version": 2,
+      "date": "2026-12-11",
+      "note": "Words changed so they name only what is on the screen as it is said."
+    },
+    {
+      "version": 3,
+      "date": "2026-12-12",
+      "note": "Re-recorded: the box for a section that opens with the step now comes as it is named."
+    }
+  ],
+  "lines": [
+    ["01-opening", "In this video you'll put people who already have an account into a group."],
+    ["02-s1", "Select “Groups”, under People, choose the group, and select “Open full page”."],
+    [
+      "03-s2",
+      "Under “Add people to this group”, type part of a name or email address. Matches appear as you type."
+    ],
+    [
+      "04-s3",
+      "Tick the people to add, and select “Review”. Check the change, then apply it. It's in the change history, where it can be undone."
+    ],
+    [
+      "signoff",
+      "For more information and support on this topic, click “Need help?” at the bottom of the screen."
+    ]
+  ],
+  "cues": {
+    "04-s3": {
+      "select “Review”": {
+        "role": "button",
+        "name": "Review",
+        "click": true
+      }
+    }
+  }
+}

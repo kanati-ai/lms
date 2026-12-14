@@ -1,0 +1,47 @@
+{
+  "id": "AUT-EXM-HT-01",
+  "title": "Set up an exam",
+  "sub": "Kanati LMS · Course designers · Courses",
+  "fromGuide": true,
+  "version": 1,
+  "history": [
+    {
+      "version": 1,
+      "date": "2026-12-09",
+      "note": "First version, on the screens of 1.0.0-beta.3."
+    }
+  ],
+  "lines": [
+    [
+      "01-opening",
+      "In this video you'll add an exam to a course, and set its questions, pass mark, attempts and time limit."
+    ],
+    [
+      "02-s1",
+      "On “Design”, select the module the exam goes in, usually the last, and choose “Exam” in the bar above the modules. Then select the new exam to set it up."
+    ],
+    [
+      "03-s2",
+      "Select “Add a plan row”, choose the question “Bank”, and say “How many” questions to use. Each attempt gets a new random selection."
+    ],
+    [
+      "04-s3",
+      "Set the “Pass mark”, the “Attempts allowed” and the “Time limit”. Leave either of the last two empty for no limit."
+    ],
+    [
+      "05-next",
+      "It's saved as you go. You can also set a wait between attempts, and what learners see afterwards."
+    ],
+    [
+      "signoff",
+      "For more information and support on this topic, click “Need help?” at the bottom of the screen."
+    ]
+  ],
+  "cues": {
+    "05-next": {
+      "saved as you go": {
+        "text": "All changes saved"
+      }
+    }
+  }
+}

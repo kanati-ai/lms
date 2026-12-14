@@ -98,6 +98,8 @@ test("SM8 a learner runs an imported SCORM 1.2 course and it is recorded as comp
   await click("Go through the package to its end.", async () => {
     await pkg.getByRole("button", { name: "Go to page 3" }).click();
     await pkg.getByRole("button", { name: "Finish with 80%" }).click();
+    // A person sees the attempt is finished before leaving; the package's last save is sent by then.
+    await expect(page.getByRole("status").filter({ hasText: "This attempt is finished." })).toBeVisible();
   });
 
   await result("The course is recorded as complete.", async () => {

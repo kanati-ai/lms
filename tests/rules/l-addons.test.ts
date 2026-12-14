@@ -3,9 +3,11 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { checkDescription, settingValues } from "~/config/addons";
 import { newItem } from "~/config/course-model";
+import { PLAYLISTS, RELEASE_VIDEOS, videoFor, videoListSchema, videosFor } from "~/config/help-videos";
 import { updateNowFor } from "~/config/kanati-update";
 import { checkSkinFile } from "~/config/skins";
 import { satisfies } from "~/config/versions";
+import { guides } from "~/guides";
 import {
   type AddonList,
   emptyAddonList,
@@ -357,5 +359,73 @@ describe("L13 Update now is shown only to people who look after settings, on a s
     expect(updateNowFor({ looksAfterSettings: true, hosted: true, baseURL: site }, true)).toBe(
       "https://install.kanati.ai/update?site=learn.example.org&back=1",
     );
+  });
+});
+
+describe("L16 a guide shows only the video its own release lists for it", () => {
+  const list = {
+    about: "",
+    videos: {
+      "ADM-PEO-HT-01": {
+        file: "ADM-PEO-HT-01-v1",
+        title: "Add one person",
+        seconds: 60,
+        playlist: "Administrators" as const,
+      },
+    },
+  };
+  it("L16 a guide in the list: its own video", () => {
+    expect(videoFor("ADM-PEO-HT-01", true, list)).toEqual(list.videos["ADM-PEO-HT-01"]);
+  });
+  it("L16 a guide not in the list: none", () => {
+    expect(videoFor("ADM-PEO-HT-02", true, list)).toBeNull();
+    expect(videoFor("toString", true, list)).toBeNull();
+  });
+  it("L16 every guide the release lists exists, and each entry is a file named for its guide and version, a title, a length and one of the six playlists", () => {
+    const ids = new Set(guides.map((g) => g.id));
+    for (const [id, v] of Object.entries(RELEASE_VIDEOS.videos)) {
+      expect(ids.has(id), id).toBe(true);
+      expect(v.file.startsWith(`${id}-v`), id).toBe(true);
+    }
+    expect(PLAYLISTS).toHaveLength(6);
+    expect(() =>
+      videoListSchema.parse({
+        about: "",
+        videos: { x: { file: "a-youtube-id", title: "t", seconds: 5, playlist: "Learners" } },
+      }),
+    ).toThrow();
+  });
+});
+
+describe("L17 the Videos tab lists the video of each guide the person may see, and no other", () => {
+  const video = (n: string) => ({
+    file: `LRN-LRN-HT-0${n}-v1`,
+    title: `Video ${n}`,
+    seconds: 60,
+    playlist: "Learners" as const,
+  });
+  const list = {
+    about: "",
+    videos: { "LRN-LRN-HT-01": video("1"), "LRN-LRN-HT-02": video("2"), "ADM-PEO-HT-01": video("3") },
+  };
+  it("L17 lists the video of each guide given, in the guides' order, and nothing for a guide without one", () => {
+    const shown = videosFor(
+      [{ id: "LRN-LRN-HT-02" }, { id: "LRN-STA-HT-01" }, { id: "LRN-LRN-HT-01" }],
+      true,
+      list,
+    );
+    expect(shown?.map((v) => [v.guide.id, v.video.title])).toEqual([
+      ["LRN-LRN-HT-02", "Video 2"],
+      ["LRN-LRN-HT-01", "Video 1"],
+    ]);
+  });
+  it("L17 a guide the person may not see is never listed, even though it has a video", () => {
+    const learnerGuides = guides.filter((g) => g.reader === "learner");
+    const shown = videosFor(learnerGuides, true, list) ?? [];
+    expect(shown.map((v) => v.guide.id)).not.toContain("ADM-PEO-HT-01");
+    expect(shown.every((v) => v.guide.reader === "learner")).toBe(true);
+  });
+  it("L17 videos switched off: nothing, so the tab is not shown", () => {
+    expect(videosFor(guides, false, list)).toBeNull();
   });
 });

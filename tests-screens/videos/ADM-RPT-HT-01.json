@@ -1,0 +1,26 @@
+{
+  "id": "ADM-RPT-HT-01",
+  "title": "Run and export a report",
+  "sub": "Kanati LMS · Administrators · Reports",
+  "fromGuide": true,
+  "version": 1,
+  "history": [
+    {
+      "version": 1,
+      "date": "2026-12-09",
+      "note": "First version, on the screens of 1.0.0-beta.3."
+    }
+  ],
+  "lines": [
+    ["01-opening", "In this video you'll see who's done what, filter it, and take it away as a spreadsheet."],
+    [
+      "02-s1",
+      "Select “Reports” in the menu, and choose a report, for example “Learners”. Use the filters to narrow it down."
+    ],
+    ["03-s2", "Select “Export to spreadsheet”, then download the file. Every row the filters find is in it."],
+    [
+      "signoff",
+      "For more information and support on this topic, click “Need help?” at the bottom of the screen."
+    ]
+  ]
+}

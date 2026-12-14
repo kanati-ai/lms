@@ -3,6 +3,19 @@
     "product": "Kanati LMS",
     "releases": [
       {
+        "version": "1.0.0-beta.3",
+        "date": "2026-12-14",
+        "urgent": false,
+        "updatesFrom": "1.0.0-beta.1",
+        "notes": [
+          "A short tour of each main screen, offered once to everyone who uses it. Learners have Your Home and Taking a course; administrators the Dashboard, People and groups, Enrolling people, Reports and Settings; group managers Your group. Each is offered in a small card the first time a person opens that screen.",
+          "How-to videos beside the guides. A guide with a video shows it above its steps, on its own page and in Help beside any screen, and the Guides page has a Videos tab. The videos and their captions play from Kanati's own video store, with no adverts, and nothing is fetched until Play is pressed. An organisation can switch the videos off in Help and support.",
+          "A guide chosen from the Help panel opens in full without leaving the screen, and six course-building guides move from the administrators' guides to the course designers'.",
+          "Pages stay quick at 100,000 learners: learner pages open in about 0.2 seconds, and the Dashboard, People, the reports and the spreadsheet exports finish in under 8 seconds with every name encrypted. The install guide says how many people can use a site at once on each database size.",
+          "The administrator skill built into this version is Kanati's corrected one: Claude sends the person to Update now on the Dashboard to update the site, and a site that cannot reach Kanati gives Claude the same skill as Kanati's published copy."
+        ]
+      },
+      {
         "version": "1.0.0-beta.2",
         "date": "2026-12-08",
         "urgent": false,
@@ -67,5 +80,5 @@
       }
     ]
   },
-  "signature": "cJmarMmkTSbnWBjPMb4r8sOl+mWSLK/cj8GKZGnb6LkNGO6a2VQeac9aqr2NOdf6pGedIJhoFL+DfkMgnBMFAQ=="
+  "signature": "lg9qnUXMC9TBU7S/e+sXaTqZZrIRUo07a5G9LSreQpEidYyZrKssosAw1juzws9dqBlsHF/AktwbM38bg2XJCQ=="
 }

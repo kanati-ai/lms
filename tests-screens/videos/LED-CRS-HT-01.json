@@ -1,0 +1,47 @@
+{
+  "id": "LED-CRS-HT-01",
+  "title": "Enrol your group's people on a course",
+  "sub": "Kanati LMS · Group managers · Your group",
+  "fromGuide": true,
+  "version": 2,
+  "history": [
+    {
+      "version": 1,
+      "date": "2026-12-09",
+      "note": "First version, on the screens of 1.0.0-beta.3."
+    },
+    {
+      "version": 2,
+      "date": "2026-12-12",
+      "note": "Re-recorded: the menu beside the course is opened and shown as it is named."
+    }
+  ],
+  "lines": [
+    ["01-opening", "In this video you'll put some or all of your group's people on a published course."],
+    [
+      "02-s1",
+      "Select “People”, under Your group, and tick the people to enrol. Then select “Enrol on a course”, above the list."
+    ],
+    [
+      "03-s2",
+      "Choose the “Course”. Leave the people ticked in the list chosen, or choose everyone in your group, then select “Enrol”."
+    ],
+    [
+      "04-s3",
+      "To give someone a due date, open their page, select “Open full page”, open the menu beside the course, and set the date. You can't enrol yourself from your group's pages: ask an administrator."
+    ],
+    [
+      "signoff",
+      "For more information and support on this topic, click “Need help?” at the bottom of the screen."
+    ]
+  ],
+  "cues": {
+    "04-s3": {
+      "open their page": "Daniel Wright",
+      "open the menu beside the course": {
+        "text": "Actions for",
+        "click": true
+      }
+    }
+  }
+}

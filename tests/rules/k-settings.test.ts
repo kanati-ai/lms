@@ -3,9 +3,13 @@ import { textOn } from "~/config/accent";
 import { fullChanges } from "~/config/claude-settings";
 import { contrastRatio } from "~/config/contrast";
 import { schemeProblem } from "~/config/course-look";
+import { defaultHelp, describeHelpChange, helpSchema } from "~/config/help";
+import { videoFor } from "~/config/help-videos";
 import { defaultSettings, diffSection, settingsSchema, upgradeStored } from "~/config/model";
 import { numberProblem, readNumber } from "~/config/number-field";
+import { HOME_TOUR, SETTINGS_TOUR } from "~/config/role-tours";
 import { readabilityProblem, shownRatio } from "~/config/skins";
+import { mayTakeTour, offerTour, type TourPerson } from "~/config/tour-offer";
 import { endOfDayInLondon, keyEndProblem } from "~/lib/key-dates";
 import { releaseMark } from "~/server/app-version";
 import { canonicalRedirect } from "~/server/canonical";
@@ -416,5 +420,59 @@ describe("K18 the health address shows a mark made from the version, never the v
     const mark = await releaseMark(SECRET, "1.0.0-beta.6");
     expect(mark).not.toContain("1.0.0");
     expect(mark).not.toContain("beta");
+  });
+});
+
+describe("K21 with the first-visit tour setting off, no tour is offered unprompted", () => {
+  const person: TourPerson = { permissions: ["settings.manage"], groupManager: false };
+  it("K21 setting off: no tour offered", () => {
+    for (const tour of [HOME_TOUR, SETTINGS_TOUR])
+      expect(offerTour(tour, person, { seen: [], tourOn: false, visitorDemo: false })).toBe(false);
+  });
+  it("K21 setting off: every tour the person may use still starts from Help", () => {
+    expect(mayTakeTour(HOME_TOUR, person)).toBe(true);
+    expect(mayTakeTour(SETTINGS_TOUR, person)).toBe(true);
+  });
+  it("K21 setting on: offered as usual", () => {
+    expect(offerTour(SETTINGS_TOUR, person, { seen: [], tourOn: true, visitorDemo: false })).toBe(true);
+  });
+});
+
+describe("K22 on the demo site, a screen with a visitor tour offers no other tour", () => {
+  const person: TourPerson = { permissions: [], groupManager: false };
+  it("K22 the visitor demo: no screen tour offered", () => {
+    expect(offerTour(HOME_TOUR, person, { seen: [], tourOn: true, visitorDemo: true })).toBe(false);
+  });
+  it("K22 an ordinary site: offered", () => {
+    expect(offerTour(HOME_TOUR, person, { seen: [], tourOn: true, visitorDemo: false })).toBe(true);
+  });
+});
+
+describe("K23 Kanati's videos can be switched off, and then Help shows none", () => {
+  const list = {
+    about: "",
+    videos: {
+      "ADM-PEO-HT-01": {
+        file: "ADM-PEO-HT-01-v1",
+        title: "Add one person",
+        seconds: 60,
+        playlist: "Administrators" as const,
+      },
+    },
+  };
+  it("K23 switched off: a guide that has a video shows none", () => {
+    expect(videoFor("ADM-PEO-HT-01", true, list)?.file).toBe("ADM-PEO-HT-01-v1");
+    expect(videoFor("ADM-PEO-HT-01", false, list)).toBeNull();
+  });
+  it("K23 a new site, and a site saved before the setting existed: on", () => {
+    expect(defaultHelp().videosOn).toBe(true);
+    const { videosOn: _, ...older } = defaultHelp();
+    expect(helpSchema.parse(older).videosOn).toBe(true);
+  });
+  it("K23 switching it is listed among the changes as Kanati's videos in Help", () => {
+    const before = defaultHelp();
+    expect(describeHelpChange(before, { ...before, videosOn: false })).toContain(
+      "Kanati's videos in Help: on → off",
+    );
   });
 });

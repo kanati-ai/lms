@@ -1,0 +1,43 @@
+{
+  "id": "ADM-RPT-HT-02",
+  "title": "Set up certificates",
+  "sub": "Kanati LMS · Administrators · Settings",
+  "fromGuide": true,
+  "version": 3,
+  "history": [
+    {
+      "version": 1,
+      "date": "2026-12-09",
+      "note": "First version, on the screens of 1.0.0-beta.3."
+    },
+    {
+      "version": 2,
+      "date": "2026-12-11",
+      "note": "Words changed so they name only what is on the screen as it is said."
+    },
+    {
+      "version": 3,
+      "date": "2026-12-12",
+      "note": "Re-recorded: the box for a section that opens with the step now comes as it is named."
+    }
+  ],
+  "lines": [
+    [
+      "01-opening",
+      "In this video you'll choose who signs the certificates, which courses give one, and how long they last."
+    ],
+    [
+      "02-s1",
+      "Select “Site and branding”, under Settings. Under “Certificates”, enter who signs them, and their role. You can add a picture of the signature too."
+    ],
+    ["03-s2", "Select “Review and save”, check the changes, and select “Save 2 changes”."],
+    [
+      "04-s3",
+      "For each course, open “Design”, and under “Settings” on the left, open “Certificate”. Choose the certificate, and, if it expires, after how many months."
+    ],
+    [
+      "signoff",
+      "For more information and support on this topic, click “Need help?” at the bottom of the screen."
+    ]
+  ]
+}

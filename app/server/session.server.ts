@@ -5,6 +5,7 @@ import { safeNext } from "~/config/next";
 import type { userTypeOf } from "~/config/permissions";
 import { loadSettings } from "~/config/store.server";
 import { session as sessions } from "~/db/schema";
+import { remember, scopeOf } from "~/server/request-cache";
 import type { AppServices } from "~/server/services";
 import { type CheckStage, checkNeeded, checkStage, hasAdminRights } from "~/server/sign-in-check.server";
 import { staffRules } from "~/server/test-sign-ins";
@@ -93,9 +94,19 @@ export async function currentSession(
   limits?: SessionLimits;
   state?: SessionState;
 }> {
+  // Asked once per request: the page's frame and the page itself both want to know who is signed in.
+  return remember(`session:${scopeOf(services.db)}:${touch}:${request.headers.get("cookie") ?? ""}`, () =>
+    readSession(services, request, touch),
+  );
+}
+
+async function readSession(services: AppServices, request: Request, touch: boolean) {
+  // The settings are asked for while the sign-in is looked up, rather than after it.
+  const settingsLoad = loadSettings(services.db, services.siteName);
+  settingsLoad.catch(() => {});
   const result = await services.auth.api.getSession({ headers: request.headers });
   if (!result) return { result: null, reason: null };
-  const settings = await loadSettings(services.db, services.siteName);
+  const settings = await settingsLoad;
   const staff = isStaffType((result.user as { role?: string | null }).role, settings.userTypes.custom);
   const s = settings.sessions;
   const now = new Date();

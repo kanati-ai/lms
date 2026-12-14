@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useFetcher, useLocation, useNavigate, useRevalidator } from "react-router";
 import { useAddonBlockCheck } from "~/components/addon-course";
-import { useRoleTour } from "~/components/role-tour";
+import { useScreenTour } from "~/components/screen-tour";
 import { compareCourse } from "~/config/course-compare";
 import {
   isStage,
@@ -114,7 +114,7 @@ export function CourseBuilder({ data, guides }: { data: BuilderData; guides?: re
   const [comparingNow, setComparing] = useState(false);
   const [finding, setFinding] = useState(false);
   const [goneTo, setGoneTo] = useState<string | null>(null);
-  const designTour = useRoleTour(DESIGN_TOUR);
+  const designTour = useScreenTour(DESIGN_TOUR);
   const [uploaded, setUploaded] = useState<CourseMedia[]>([]);
   // Names of files uploaded here that the library does not list (captions).
   const [named, setNamed] = useState<Record<string, string>>({});

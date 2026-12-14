@@ -3,6 +3,7 @@ import { userTypeOf } from "~/config/permissions";
 import { type Actor, loadSettings } from "~/config/store.server";
 import { auditEvents, user, viewingAs } from "~/db/schema";
 import type { Database } from "~/server/db";
+import { forget, remember, scopeOf } from "~/server/request-cache";
 
 /**
  * View as learner (docs/features/admin-completion.md, section 1). The view belongs to the administrator's
@@ -37,6 +38,7 @@ export async function startViewAs(
       target: viewingAs.sessionId,
       set: { userId, adminId: actor.id, startedAt: new Date(), expiresAt },
     });
+  forget("view:");
   await db.insert(auditEvents).values({
     actorId: actor.id,
     actorKind: actor.kind,
@@ -50,6 +52,7 @@ export async function startViewAs(
 /** Ends a view, recording why. */
 export async function endViewAs(db: Database, sessionId: string, reason: "back" | "admin" | "expired") {
   const [v] = await db.delete(viewingAs).where(eq(viewingAs.sessionId, sessionId)).returning();
+  forget("view:");
   if (!v) return;
   const [person] = await db.select({ name: user.name }).from(user).where(eq(user.id, v.userId)).limit(1);
   await db.insert(auditEvents).values({
@@ -63,6 +66,10 @@ export async function endViewAs(db: Database, sessionId: string, reason: "back" 
 
 /** The view for a session, if any and still running. */
 export async function viewFor(db: Database, sessionId: string) {
+  return remember(`view:${scopeOf(db)}:${sessionId}`, () => readView(db, sessionId));
+}
+
+async function readView(db: Database, sessionId: string) {
   const [v] = await db.select().from(viewingAs).where(eq(viewingAs.sessionId, sessionId)).limit(1);
   if (!v) return null;
   if (v.expiresAt.getTime() < Date.now()) {

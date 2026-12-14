@@ -102,9 +102,12 @@ export const staffGuides: GuideInput[] = [
         see: { text: "1 person enrolled." },
       },
       {
-        say: "To give someone a due date, open their page from **People**, open the menu beside the course, set **Due date for** the course and select **Save the due date**. You cannot enrol yourself or change your own courses from your group's pages; ask an administrator.",
-        do: [],
-        see: { role: "link", name: "Grace Lewis" },
+        say: "To give someone a due date, open them from **People** and select **Open full page**. Open the menu beside the course, set **Due date for** the course and select **Save the due date**. You cannot enrol yourself or change your own courses from your group's pages; ask an administrator.",
+        do: [
+          { click: { role: "link", name: "Daniel Wright" } },
+          { click: { role: "link", name: "Open full page" } },
+        ],
+        see: { role: "heading", name: "Daniel Wright" },
       },
     ],
   },
@@ -275,8 +278,11 @@ export const staffGuides: GuideInput[] = [
     as: "admin",
     steps: [
       {
-        say: "Open the course's review, from **Reviews** in the menu or from the **Review** stage of the course builder. The list on the left shows how many comments are open on each page; under **Comments** on the right, **Mine** lists your own comments and **Everyone's**, with the number in brackets, lists every reviewer's.",
-        do: [{ go: "/admin/courses/{course:Leading Safe Teams}/review" }],
+        say: "Open the course in the course builder, go to the **Review** stage and select **Read and answer comments** (or open the review from **Reviews** in the menu). The list on the left shows how many comments are open on each page; under **Comments** on the right, **Mine** lists your own comments and **Everyone's**, with the number in brackets, lists every reviewer's.",
+        do: [
+          { go: "/admin/courses/{course:Leading Safe Teams}?stage=review" },
+          { click: { role: "link", name: "Read and answer comments" } },
+        ],
         see: { role: "heading", name: "Leading Safe Teams" },
         shot: "The review, with the list of pages and the comments beside the course",
       },

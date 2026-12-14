@@ -9,7 +9,7 @@ import type { Route } from "./+types/report-integrity";
 // In the Kanati style the top bar carries the page's name and which report is showing.
 export const handle: FrameHandle = {
   title: "Reports",
-  guides: ["ADM-EXM-EX-01", "ADM-EXM-HT-01"],
+  guides: ["ADM-EXM-EX-01", "AUT-EXM-HT-02"],
   frame: { title: "heading", sub: () => "Exam integrity", trail: () => ({ name: "Exam integrity" }) },
 };
 

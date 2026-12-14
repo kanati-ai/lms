@@ -34,8 +34,8 @@ import { useReviewPanels } from "~/components/review/panels";
 import { DECISION, markQuotes, type Numbered, OVERVIEW, placeKey, stepOf } from "~/components/review/places";
 import { ModeSwitch, ReviewerClaude, Verdict, WholeCourse } from "~/components/review/review-stage";
 import { RoleMenu } from "~/components/role-menu";
-import { useRoleTour } from "~/components/role-tour";
 import type { PreviewAttempts, ScormContext } from "~/components/scorm-player";
+import { useScreenTour } from "~/components/screen-tour";
 import { ThemeSwitch } from "~/components/shell";
 import { backgroundFor, backgroundProps, lookProps, shownLogo } from "~/config/course-look";
 import { type Item, ownTitle } from "~/config/course-model";
@@ -110,7 +110,7 @@ import type { Route } from "./+types/course-review";
 // The screen has no site frame: the way out is at the top of its list of pages.
 export const handle: FrameHandle = {
   title: "Review",
-  guides: ["ADM-RVW-EX-01", "ADM-RVW-HT-01"],
+  guides: ["ADM-RVW-EX-01", "AUT-CRS-HT-10"],
   frame: { focus: true },
 };
 
@@ -807,7 +807,7 @@ export default function CourseReview({ loaderData, actionData }: Route.Component
   // The course's own colour, for small marks only, as in a course.
   const iconOf = useIconFor();
   const courseColour = iconOf(doc.details.icon, course.id).from;
-  const tour = useRoleTour(REVIEW_TOUR);
+  const tour = useScreenTour(REVIEW_TOUR, { reviewer: me.isReviewer });
   // A page of the course is drawn as learners see it: in the course's scheme, with its logo and its background.
   const asLearner = Boolean(page);
   const look = lookProps(doc.theme);
@@ -1277,6 +1277,7 @@ export default function CourseReview({ loaderData, actionData }: Route.Component
             id="review-help"
             aria-label="Help with reviewing: take the tour"
             title="Help with reviewing: take the tour"
+            hidden={!tour.available}
             onClick={(e) => tour.start(e.currentTarget)}
           >
             <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">

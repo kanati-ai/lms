@@ -13,9 +13,11 @@ import { createPortal } from "react-dom";
 import { useFetcher, useLocation, useNavigation } from "react-router";
 import { FormStamp } from "~/components/form-stamp";
 import { GuideText } from "~/components/guide-text";
+import { GuideVideo } from "~/components/guide-video";
 import { KIcon } from "~/components/kanati";
 import { SupportChannels } from "~/components/support-channels";
 import type { Channels, HelpPlace } from "~/config/help";
+import type { HelpVideo } from "~/config/help-videos";
 import { keepTabInside } from "~/lib/keep-focus";
 import { useTerms } from "~/lib/terms";
 
@@ -96,6 +98,8 @@ export type PageHelp = {
   inExam?: boolean;
   /** The guides for this screen, by reference, shown first. */
   screenGuides?: readonly string[];
+  /** The screen's tour, when it has one this person may take (decision 0102): Help starts it at any time. */
+  tour?: { name: string; start: (from?: HTMLElement | null) => void };
 };
 
 /**
@@ -127,6 +131,10 @@ export function HelpDialog({
   const titleId = useId().replace(/:/g, "");
   const { t } = useTerms();
   const { place, where, backLabel, inExam = false, screenGuides = [] } = page;
+  // The guide shown in full at the top: the one a help hint asked for, or one chosen from the lists below, which
+  // opens here, with its video, so the person never leaves the screen they wanted help with.
+  const [shownGuide, setShownGuide] = useState(guide);
+  useEffect(() => setShownGuide(guide), [guide]);
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: loaded once, when the panel first opens
   useEffect(() => {
@@ -136,7 +144,7 @@ export function HelpDialog({
   // biome-ignore lint/correctness/useExhaustiveDependencies: on opening, and on each guide asked for
   useEffect(() => {
     panel.current?.focus();
-  }, [guide]);
+  }, [shownGuide]);
 
   // This screen's guides, in the order its handle names them, among those the person may see.
   const forScreen = fetcher.data
@@ -194,7 +202,24 @@ export function HelpDialog({
             Your answers are saved. If the exam is timed, the clock keeps running while this is open.
           </p>
         )}
-        {guide && <GuideInPanel id={guide} />}
+        {shownGuide && <GuideInPanel id={shownGuide} />}
+        {page.tour && (
+          <div data-help-tour="">
+            <h3 className="k-n1 mb-2">Tour of this screen</h3>
+            <button
+              type="button"
+              className="k-btn k-btn-alt k-btn-sm"
+              onClick={() => {
+                const start = page.tour?.start;
+                onClose();
+                // Once the panel has gone, so the tour can point at what it covered.
+                window.setTimeout(() => start?.(), 0);
+              }}
+            >
+              Take the tour: {page.tour.name}
+            </button>
+          </div>
+        )}
         {!fetcher.data ? (
           <p role="status">Loading…</p>
         ) : (
@@ -205,10 +230,11 @@ export function HelpDialog({
                 <ul className="space-y-1 text-sm [&_a]:text-(--acct) [&_a]:underline">
                   {forScreen.map((g) => (
                     <li key={g.id}>
-                      <a href={`/guides/${g.id}`} target="_blank" rel="noreferrer">
-                        {t(g.title)}
-                        <span className="sr-only"> (opens in a new tab)</span>
-                      </a>
+                      <GuideButton
+                        title={t(g.title)}
+                        on={shownGuide === g.id}
+                        onOpen={() => setShownGuide(g.id)}
+                      />
                     </li>
                   ))}
                 </ul>
@@ -240,10 +266,11 @@ export function HelpDialog({
                     .filter((g) => g.places.includes(place))
                     .map((g) => (
                       <li key={g.id}>
-                        <a href={`/guides/${g.id}`} target="_blank" rel="noreferrer">
-                          {t(g.title)}
-                          <span className="sr-only"> (opens in a new tab)</span>
-                        </a>
+                        <GuideButton
+                          title={t(g.title)}
+                          on={shownGuide === g.id}
+                          onOpen={() => setShownGuide(g.id)}
+                        />
                       </li>
                     ))}
                 </ul>
@@ -275,9 +302,24 @@ export function HelpDialog({
 type GuideData = {
   g: { id: string; title: string; summary: string; paragraphs: string[]; steps: { say: string }[] };
   version: string;
+  video: HelpVideo | null;
 };
 
-/** One guide, in full, at the top of the panel: what a help hint's "Read the guide" opens. */
+/** A guide in one of the panel's lists: it opens in full at the top of the panel, without leaving the screen. */
+function GuideButton({ title, on, onOpen }: { title: string; on: boolean; onOpen: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onOpen}
+      aria-current={on ? "true" : undefined}
+      className="cursor-pointer text-start text-(--acct) underline"
+    >
+      {title}
+    </button>
+  );
+}
+
+/** One guide, in full, at the top of the panel: what a help hint's "Read the guide", or a guide listed, opens. */
 function GuideInPanel({ id }: { id: string }) {
   const fetcher = useFetcher<GuideData>();
   const headId = useId().replace(/:/g, "");
@@ -295,6 +337,8 @@ function GuideInPanel({ id }: { id: string }) {
       <p className="font-semibold">
         <GuideText text={g.summary} />
       </p>
+      {/* Its video, as on the guide's own page, played here without leaving the screen (rules L16, K23, I24). */}
+      {fetcher.data?.video && <GuideVideo video={fetcher.data.video} level={4} />}
       {g.paragraphs.map((p) => (
         <p key={p} className="text-sm">
           <GuideText text={p} />

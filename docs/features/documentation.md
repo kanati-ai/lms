@@ -106,7 +106,7 @@ The Integrations package's pages (its in-app guides in `app/integrations/guides.
 
 ## 6. Help that knows where you are
 
-An administration page's route handle can name the guides for that screen (`guides` in `app/lib/frame.ts`). On such a page the top bar's Help button, "Help for this page", opens the Help panel beside the page instead of going to Help, with **Guides for this page** first, then the common questions, Ask for help, the other ways to reach a person and All of Help. The guides listed are those the person may see, in the organisation's words; each opens in a new tab so nothing on the page is lost. Other pages keep the Help and support link.
+An administration page's route handle can name the guides for that screen (`guides` in `app/lib/frame.ts`). On such a page the top bar's Help button, "Help for this page", opens the Help panel beside the page instead of going to Help, with **Guides for this page** first, then the common questions, Ask for help, the other ways to reach a person and All of Help. The guides listed are those the person may see, in the organisation's words; each opens in full at the top of the panel, with its video if it has one, so the person stays on the screen and nothing on the page is lost. "Open the guide with its pictures" there opens the guide's own page in a new tab. Other pages keep the Help and support link.
 
 Every page in the frame also has "Need help?" at its foot, which opens the same panel, and help hints from their own registry (`docs/hints`) beside the tricky parts of a page, checked by the same `npm run docs:check` (`context-help.md`).
 

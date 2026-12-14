@@ -1,4 +1,4 @@
-import { type ReactNode, useState } from "react";
+import type { ReactNode } from "react";
 import { data, Form, Link, redirect } from "react-router";
 import { CourseIcon } from "~/components/course-art";
 import { CategoryLabel } from "~/components/course-card";
@@ -9,7 +9,6 @@ import { overdueText } from "~/components/learner-courses";
 import { PathMarks } from "~/components/learner-tiles";
 import { PreviewDevice } from "~/components/preview-device";
 import { Term } from "~/components/term";
-import { Tour } from "~/components/tour";
 import { lastsText } from "~/config/certificate-expiry";
 import { lookProps } from "~/config/course-look";
 import { moduleHeading } from "~/config/course-model";
@@ -30,7 +29,6 @@ import { buyProblem, offersFor, paymentNeeded } from "~/integrations/payments/po
 import type { FrameHandle } from "~/lib/frame";
 import { checkPageUrl, checkUrlFor, scanCode } from "~/server/certificates.server";
 import { previewCourse } from "~/server/course-preview.server";
-import { tourDone } from "~/server/learner-notifications.server";
 import { coursePage, coursePagePreview } from "~/server/learning.server";
 import { servicesContext } from "~/server/services";
 import { readOnly, requireUser } from "~/server/session.server";
@@ -99,7 +97,6 @@ export async function loader({ request, context, params }: Route.LoaderArgs) {
         // Shown inside the preview's phone or tablet frame (app/components/preview-device.tsx).
         framed: url.searchParams.get("frame") === "preview",
       },
-      tour: false,
       buy: null,
     };
   }
@@ -133,14 +130,7 @@ export async function loader({ request, context, params }: Route.LoaderArgs) {
   const check = page.certificate
     ? scanCode(page.held ? checkUrlFor(services.baseURL, page.held.number) : checkPageUrl(services.baseURL))
     : null;
-  // The first-visit tour (docs/features/learner-journey.md, section 8), here or on Home, whichever comes first.
-  // The course itself has no site menu for the tour to point at (decision 0022), so it starts here.
-  const tour =
-    !readOnly(user) &&
-    page.status !== null &&
-    (await loadSettings(services.db, services.siteName)).help.tourOn &&
-    !(await tourDone(services.db, user.id));
-  return { page, check, now: now.toISOString(), learnerName: user.name.trim(), preview: null, tour, buy };
+  return { page, check, now: now.toISOString(), learnerName: user.name.trim(), preview: null, buy };
 }
 
 /** One fact about the course: a small label, the figure and its unit. */
@@ -287,7 +277,7 @@ export default function AboutCourse({ loaderData }: Route.ComponentProps) {
 /** What the course home shows, as its loader gives it; the public course page gives the same (decision 42). */
 export type AboutData = Pick<
   Route.ComponentProps["loaderData"],
-  "page" | "check" | "learnerName" | "preview" | "now" | "tour"
+  "page" | "check" | "learnerName" | "preview" | "now"
 >;
 
 /**
@@ -309,7 +299,6 @@ export function CourseAbout({
   const { page: c, check, learnerName, preview } = loaderData;
   // The course's own look (decision 0089): its scheme's shades, which the page's colours then follow.
   const look = lookProps({ scheme: c.scheme });
-  const [touring, setTouring] = useState(loaderData.tour);
   const size = preview?.framed
     ? "&frame=preview"
     : preview && preview.size !== "desktop"
@@ -647,7 +636,6 @@ export function CourseAbout({
           {knowPane}
         </div>
       </div>
-      {touring && <Tour onClose={() => setTouring(false)} />}
     </article>
   );
 }

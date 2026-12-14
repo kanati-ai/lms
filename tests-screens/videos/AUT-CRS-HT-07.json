@@ -1,0 +1,41 @@
+{
+  "id": "AUT-CRS-HT-07",
+  "title": "Import questions from a spreadsheet",
+  "sub": "Kanati LMS · Course designers · Question banks",
+  "fromGuide": true,
+  "version": 2,
+  "history": [
+    {
+      "version": 1,
+      "date": "2026-12-09",
+      "note": "First version, on the screens of 1.0.0-beta.3."
+    },
+    {
+      "version": 2,
+      "date": "2026-12-12",
+      "note": "Re-recorded: the box for a section that opens with the step now comes as it is named."
+    }
+  ],
+  "lines": [
+    [
+      "01-opening",
+      "In this video you'll add many questions at once from a spreadsheet. Every row's checked first, and nothing's added until they're all right."
+    ],
+    [
+      "02-s1",
+      "Open the bank, and select “Import from a spreadsheet”. Choose the kind of question your file holds. Each kind has its own template to download, with an example row."
+    ],
+    [
+      "03-s2",
+      "Choose your filled-in file. Each row's checked straight away, and any problem says what to fix."
+    ],
+    [
+      "04-s3",
+      "Select “Add 3 questions”. The number's however many rows you have. If you need to, “Undo the whole import” takes them all back."
+    ],
+    [
+      "signoff",
+      "For more information and support on this topic, click “Need help?” at the bottom of the screen."
+    ]
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "id": "ADM-SET-HT-02",
+  "title": "Use your own words with Labels",
+  "sub": "Kanati LMS · Administrators · Settings",
+  "fromGuide": true,
+  "version": 1,
+  "history": [
+    {
+      "version": 1,
+      "date": "2026-12-09",
+      "note": "First version, on the screens of 1.0.0-beta.3."
+    }
+  ],
+  "lines": [
+    [
+      "01-opening",
+      "In this video you'll change the site's main words to your organisation's own, like Department instead of Group."
+    ],
+    [
+      "02-s1",
+      "Select “Labels”, under Settings. Under a standard word, type your word for one, and your word for many. Select “Review and save”."
+    ],
+    [
+      "03-s2",
+      "Check the changes, and the sample sentence, then select “Save 2 changes”. The new words show across the site straight away."
+    ],
+    ["04-s3", "To go back, select “Undo”, or undo it later from the change history."],
+    [
+      "signoff",
+      "For more information and support on this topic, click “Need help?” at the bottom of the screen."
+    ]
+  ]
+}

@@ -31,6 +31,8 @@ General to every site; an organisation's own guides use the same format in its o
 - The Help panel beside a page lists the guides for that place. On an administration screen whose page names its guides, Help in the top bar opens the panel on them first (`documentation.md`, section 6).
 - A help hint's "Read the guide" opens its guide in full at the top of the Help panel (`context-help.md`).
 
+A how-to guide that has a video shows it above its steps (decision 0103): a button with the video's title and length, drawn by the site. Nothing is fetched until the person presses play; the browser's own player then plays the video from Kanati's video store, with its captions and no adverts. The release lists which video goes with which guide (`app/guides/videos.json`), so each site shows the videos made for its own screens. The same video plays inside Help beside any screen when its guide is opened there. The Guides page has a Videos tab: the video of every guide the person may see, under the same headings as the guides, searchable by title, each opening its guide (rule L17). An organisation can switch Kanati's videos off in Help and support settings (on unless switched off); the Videos tab is then not shown.
+
 ## 5. Getting-started courses
 
 - Two courses, made from the guides: **Getting started** (for learners) and **Getting started: administrators**. Each has a few short pages from the how-tos, with their pictures, and a short knowledge check.

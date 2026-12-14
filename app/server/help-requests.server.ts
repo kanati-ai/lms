@@ -14,6 +14,7 @@ import {
 } from "~/db/schema";
 import type { Database } from "~/server/db";
 import { queueEmails } from "~/server/email-queue.server";
+import { peopleOfTypes } from "~/server/people-of-types.server";
 
 /**
  * Help requests (docs/features/learner-journey.md, section 10). A learner asks from any page and the page
@@ -48,10 +49,7 @@ export function cleanPlace(raw: {
 }
 
 async function admins(db: Database, custom: CustomType[]) {
-  const people = await db
-    .select({ id: user.id, email: user.email, role: user.role, banned: user.banned })
-    .from(user);
-  return people.filter((p) => !p.banned && userTypeOf(p.role, custom).permissions.includes("people.manage"));
+  return peopleOfTypes(db, custom, (key) => userTypeOf(key, custom).permissions.includes("people.manage"));
 }
 
 /** The leads and managers of the groups a person belongs to. */

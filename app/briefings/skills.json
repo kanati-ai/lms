@@ -6,13 +6,8 @@
       "as": "",
       "about": "what the site is, its parts and its words, and how changes are made",
       "version": "1.0",
-      "whatChanged": [
-        "First version: what the site is, its parts and its words, and how changes are made."
-      ],
-      "files": [
-        "how-it-works.md",
-        "privacy.md"
-      ]
+      "whatChanged": ["First version: what the site is, its parts and its words, and how changes are made."],
+      "files": ["how-it-works.md", "privacy.md"]
     },
     "installing": {
       "title": "Installing and updating",
@@ -23,25 +18,20 @@
         "A site the installer built is now updated, and taken back a version, from its own Update now, in the browser, with no Claude connection; the installer is used once and then removed.",
         "First version: the two ways to install, what a site needs, updating and going back a version."
       ],
-      "files": [
-        "installing.md",
-        "privacy.md"
-      ]
+      "files": ["installing.md", "privacy.md"]
     },
     "administrator": {
       "title": "Administrator",
       "as": "an administrator",
-      "version": "1.2",
+      "version": "1.3",
       "whatChanged": [
+        "Updating the site: the person does it with Update now, on the Dashboard or in Version and updates; you send them there.",
         "A brand-new site: the eight set-up jobs the Dashboard lists, in its order, and which you prepare and which the person does on the page.",
         "The day-to-day work in full: people, groups, enrolments and progress, reports, settings, help requests and email.",
         "A section of its own on acting for the person: what you do, what you prepare for them to check and save, and what you never do.",
         "First version: how the site works for this role, how to do the work well, and the privacy rules."
       ],
-      "files": [
-        "administrator.md",
-        "privacy.md"
-      ]
+      "files": ["administrator.md", "privacy.md"]
     },
     "designer": {
       "title": "Course designer",
@@ -54,11 +44,7 @@
         "First version: how the site works for this role, how to do the work well, and the privacy rules.",
         "Includes the course-design method (sections A to M)."
       ],
-      "files": [
-        "designer.md",
-        "course-design.md",
-        "privacy.md"
-      ]
+      "files": ["designer.md", "course-design.md", "privacy.md"]
     },
     "reviewer": {
       "title": "Reviewer",
@@ -69,10 +55,7 @@
         "You can now read the reviews the person turns you on for, and draft comments for them to keep or discard.",
         "First version: how the site works for this role, how to do the work well, and the privacy rules."
       ],
-      "files": [
-        "reviewer.md",
-        "privacy.md"
-      ]
+      "files": ["reviewer.md", "privacy.md"]
     },
     "final-approver": {
       "title": "Final approver",
@@ -83,10 +66,7 @@
         "You can now read the version the person is to sign off, with its brief and the record of rounds, once they turn you on for it.",
         "First version: how the site works for this role, how to do the work well, and the privacy rules."
       ],
-      "files": [
-        "final-approver.md",
-        "privacy.md"
-      ]
+      "files": ["final-approver.md", "privacy.md"]
     }
   }
 }

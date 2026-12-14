@@ -1,0 +1,41 @@
+{
+  "id": "REV-REV-HT-02",
+  "title": "Approve a draft or ask for changes",
+  "sub": "Kanati LMS · Reviewers · Reviews",
+  "fromGuide": true,
+  "version": 2,
+  "history": [
+    {
+      "version": 1,
+      "date": "2026-12-09",
+      "note": "First version, on the screens of 1.0.0-beta.3."
+    },
+    {
+      "version": 2,
+      "date": "2026-12-11",
+      "note": "Words changed so they name only what is on the screen as it is said."
+    }
+  ],
+  "lines": [
+    [
+      "01-opening",
+      "In this video you'll give your decision on a course, once you've been through the draft."
+    ],
+    [
+      "02-s1",
+      "Select “Your decision”, the last step in the list of pages. It lists what you raised, and has a box for a note."
+    ],
+    [
+      "03-s2",
+      "Add a short note if you like, then choose whether to approve, or select “Ask for changes”. Nothing's decided yet: the next step shows what'll happen, and you can go back to change it. Confirm to decide."
+    ],
+    [
+      "04-next",
+      "Once every reviewer's decided, the course is approved if they all approved, or goes back to its author if anyone asked for changes."
+    ],
+    [
+      "signoff",
+      "For more information and support on this topic, click “Need help?” at the bottom of the screen."
+    ]
+  ]
+}

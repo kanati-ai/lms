@@ -2,6 +2,9 @@
  * Security headers applied to every response by both entry points. Scripts run only from the site's own files or
  * when they carry the answer's one-off code (a nonce): a script written into a page by anyone else does not run.
  */
+/** Kanati's video store, where the how-to videos and their captions play from (decision 0103; app/config/help-videos.ts). */
+export const VIDEO_STORE_ORIGIN = "https://videos.kanati.ai";
+
 export interface HeaderOptions {
   production: boolean;
   /**
@@ -57,8 +60,10 @@ export function securityHeaders(options: HeaderOptions): Record<string, string> 
       // Styles written into elements (React's style attributes) stay allowed: they cannot run anything.
       "style-src 'self' 'unsafe-inline'",
       "img-src 'self' data: blob:",
-      // A spoken review comment is played back from the browser before it is added (decision 0057).
-      "media-src 'self' blob:",
+      // A spoken review comment is played back from the browser before it is added (decision 0057). Kanati's how-to
+      // videos and their captions play from its video store, loaded only when someone presses play (decision 0103,
+      // rule I24).
+      `media-src 'self' blob: ${VIDEO_STORE_ORIGIN}`,
       "font-src 'self'",
       "connect-src 'self'",
       `frame-src 'self'${options.contentOrigin ? ` ${options.contentOrigin}` : ""}`,

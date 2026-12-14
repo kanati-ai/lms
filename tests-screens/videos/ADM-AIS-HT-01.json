@@ -1,0 +1,38 @@
+{
+  "id": "ADM-AIS-HT-01",
+  "title": "Add your organisation's Claude key",
+  "sub": "Kanati LMS · Administrators · Settings",
+  "fromGuide": true,
+  "version": 2,
+  "history": [
+    {
+      "version": 1,
+      "date": "2026-12-09",
+      "note": "First version, on the screens of 1.0.0-beta.3."
+    },
+    {
+      "version": 2,
+      "date": "2026-12-11",
+      "note": "Words changed so they name only what is on the screen as it is said."
+    }
+  ],
+  "lines": [
+    [
+      "01-opening",
+      "In this video you'll switch on AI built into this site, with one key from Anthropic for the whole site. Your organisation pays Anthropic for each request, and the site works fully without it."
+    ],
+    ["02-s1", "Select “Integrations”, under Settings, then “AI built into this site”."],
+    [
+      "03-s2",
+      "Switch on “Use AI on this site”, and paste your organisation's key from Anthropic. Select “Review and save”, then “Save 2 changes”."
+    ],
+    [
+      "04-s3",
+      "“Test the connection” checks that Anthropic accepts the key. To stop using it, select “Remove the saved key”."
+    ],
+    [
+      "signoff",
+      "For more information and support on this topic, click “Need help?” at the bottom of the screen."
+    ]
+  ]
+}

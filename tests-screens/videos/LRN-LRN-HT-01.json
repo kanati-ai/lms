@@ -2,7 +2,7 @@
   "id": "LRN-LRN-HT-01",
   "title": "Find and start a course",
   "sub": "Kanati LMS · Learners · Catalogue",
-  "version": 2,
+  "version": 3,
   "history": [
     {
       "version": 1,
@@ -13,6 +13,11 @@
       "version": 2,
       "date": "2026-11-26",
       "note": "Recorded again on the new look; captions move to the top when they would cover what is outlined; room under Need help? at the end."
+    },
+    {
+      "version": 3,
+      "date": "2026-12-11",
+      "note": "Words changed so they name only what is on the screen as it is said."
     }
   ],
   "lines": [
@@ -28,7 +33,7 @@
     ],
     [
       "05-read",
-      "To read about a course first, select its title. If a course has a price, it shows “Buy” instead of “Start”."
+      "To read about a course first, select its title. If a course has a price, it shows Buy instead of “Start”."
     ],
     [
       "06-start",

@@ -51,8 +51,8 @@ code:
   - app/server/upload-quota.ts
 screens:
   - { path: /admin/reviews, guides: [REV-REV-HT-01, REV-REV-HT-02] }
-  - { path: "/admin/courses/:courseId/sources", guides: [ADM-CRS-HT-04] }
-  - { path: "/admin/courses/:courseId/review", guides: [ADM-RVW-EX-01, ADM-RVW-HT-01] }
+  - { path: "/admin/courses/:courseId/sources", guides: [AUT-CRS-HT-15] }
+  - { path: "/admin/courses/:courseId/review", guides: [ADM-RVW-EX-01, AUT-CRS-HT-10] }
   - { path: "/admin/courses/:courseId/review/report", guides: [ADM-RVW-EX-01] }
   - { path: /admin/review-rules, guides: [ADM-RVW-EX-02] }
   - { path: "/admin/courses/:courseId/sign-off", guides: [ADM-RVW-EX-02] }
@@ -65,10 +65,9 @@ levels:
       - { guide: AUT-REV-HT-01, published: [in-app, help-site] }
   admins:
     pages:
-      - { guide: ADM-RVW-HT-01, published: [in-app, help-site] }
       - { guide: ADM-RVW-EX-01, published: [in-app, help-site] }
       - { guide: ADM-RVW-EX-02, published: [in-app, help-site] }
-      - { guide: ADM-CRS-HT-04, published: [in-app, help-site] }
+      - { guide: AUT-CRS-HT-15, published: [in-app, help-site] }
   it: not-applicable
   integrators: not-applicable
   contributors:

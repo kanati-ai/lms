@@ -13,6 +13,7 @@ import { useIconFor } from "~/components/brand-context";
 import { CourseIcon } from "~/components/course-art";
 import type { HelpWhere } from "~/components/help-panel";
 import { HelpDialog } from "~/components/help-panel";
+import { useScreenTour } from "~/components/screen-tour";
 import { ThemeSwitch } from "~/components/shell";
 import { backgroundFor, backgroundProps, lookProps, shownLogo } from "~/config/course-look";
 import { type Course, type Item, moduleHeading, ownTitle } from "~/config/course-model";
@@ -44,6 +45,7 @@ import {
 import { lessonCalledDone } from "~/config/lesson-done";
 import { drawPractice, markPractice, type PracticeQuestion } from "~/config/practice";
 import { counts, type ItemStatus } from "~/config/progress";
+import { COURSE_TOUR } from "~/config/role-tours";
 import { keepTabInside } from "~/lib/keep-focus";
 import type { CheckQuestions } from "../check-view";
 import type { ExamPools, PreviewExams } from "../exam-view";
@@ -523,6 +525,8 @@ export function CourseView(props: CourseViewProps) {
   /** A tablet or a phone: the panels lie over the page, which cannot be reached while one is open. */
   const [over, setOver] = useState(false);
   const [help, setHelp] = useState<"closed" | "open" | "closing">("closed");
+  // A learner's tour of the course view (decision 0102): offered once, and from Help at any time.
+  const courseTour = useScreenTour(mode === "learn" ? COURSE_TOUR : null);
   const frame = useRef<HTMLDivElement>(null);
   const toc = useRef<HTMLDivElement>(null);
   const pane = useRef<HTMLDivElement>(null);
@@ -1330,6 +1334,7 @@ export function CourseView(props: CourseViewProps) {
           {bare && <Nav solo>{tocButton("Contents", "")}</Nav>}
         </div>
       </div>
+      {courseTour.node}
       <div className="cv-help">
         <div className="cv-help-in">
           {help !== "closed" && (
@@ -1341,6 +1346,10 @@ export function CourseView(props: CourseViewProps) {
                 where: helpWhere,
                 backLabel: helpKind === "exam" ? "the exam" : "the course",
                 inExam: helpKind === "exam",
+                tour:
+                  courseTour.available && helpKind !== "exam"
+                    ? { name: courseTour.name, start: courseTour.start }
+                    : undefined,
               }}
               onClose={closeHelp}
             />

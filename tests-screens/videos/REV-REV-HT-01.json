@@ -1,0 +1,41 @@
+{
+  "id": "REV-REV-HT-01",
+  "title": "Check a draft and leave comments",
+  "sub": "Kanati LMS · Reviewers · Reviews",
+  "version": 1,
+  "history": [
+    {
+      "version": 1,
+      "date": "2026-12-09",
+      "note": "First version, on the screens of 1.0.0-beta.3."
+    }
+  ],
+  "lines": [
+    [
+      "01-opening",
+      "In this video you'll go through a draft course you've been asked to review, and leave a comment where it needs work."
+    ],
+    [
+      "02-open",
+      "Courses waiting for you are under “Reviews”, in “Waiting for me”, each with the date it's due. Select the course, then “Open the review”."
+    ],
+    [
+      "03-overview",
+      "It opens on the “Overview”: who sent it, their note, and the date to review by. The list on the left has every page, then “Your decision”."
+    ],
+    ["04-start", "Select “Start reviewing” to see each page as learners will."],
+    [
+      "05-comment",
+      "Select the comment button beside the part you want to comment on, and write your comment. Then select “Add comment”."
+    ],
+    ["06-pinned", "It appears under “Comments” on the right, with a number pinned beside the place."],
+    [
+      "07-next",
+      "Select “Checked, next” to tick the page off and go on. The designer sees your comments when you finish your review."
+    ],
+    [
+      "signoff",
+      "For more information and support on this topic, click “Need help?” at the bottom of the screen."
+    ]
+  ]
+}

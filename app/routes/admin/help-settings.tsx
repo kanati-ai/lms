@@ -68,6 +68,7 @@ const NAMES = {
   tourOn: { label: "First-visit tour" },
   planOn: { label: "A plan when starting a course" },
   startersOn: { label: "Getting-started courses" },
+  videosOn: { label: "Kanati's videos in Help" },
 } as const;
 type Name = keyof typeof NAMES;
 const SWITCHES: Name[] = [
@@ -79,6 +80,7 @@ const SWITCHES: Name[] = [
   "tourOn",
   "planOn",
   "startersOn",
+  "videosOn",
 ];
 const ANSWERED_BY = [
   { value: "admins", label: "Administrators" },
@@ -166,6 +168,7 @@ function valuesFrom(form: FormData): { help: Help; keys: string[] } {
       tourOn: on("tourOn"),
       planOn: on("planOn"),
       startersOn: on("startersOn"),
+      videosOn: on("videosOn"),
       requestsOn: on("requestsOn"),
       answeredBy: str("answeredBy") === "groupLeads" ? "groupLeads" : "admins",
       emailOn: on("emailOn"),
@@ -409,7 +412,9 @@ export default function HelpSettings({ loaderData, actionData }: Route.Component
         <SettingGroup title="First visit">
           <SettingRow
             field="tourOn"
-            help={t("A short tour of the menu the first time a learner opens their home page.")}
+            help={t(
+              "Offers each person a short tour of each main screen the first time they open it. Help starts the tours either way.",
+            )}
           >
             <SettingSwitch />
           </SettingRow>
@@ -422,6 +427,12 @@ export default function HelpSettings({ loaderData, actionData }: Route.Component
           <SettingRow
             field="startersOn"
             help="One for learners in the catalogue and one for administrators, made from the guides and kept up to date with each release. Off hides them and keeps everyone's progress."
+          >
+            <SettingSwitch />
+          </SettingRow>
+          <SettingRow
+            field="videosOn"
+            help="Short how-to videos from Kanati beside the guides, played from Kanati's video library with no adverts. Nothing is loaded until someone presses play. Off shows none."
           >
             <SettingSwitch />
           </SettingRow>

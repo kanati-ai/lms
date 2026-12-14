@@ -36,6 +36,7 @@ import { courseNotBinned } from "~/server/recycle-bin.server";
 import { unusablePackages } from "~/server/scorm.server";
 import { isStarter } from "~/server/starter-courses.server";
 import type { StoredExtension } from "~/server/storage/types";
+import { versionContent } from "~/server/version-content.server";
 
 /**
  * Courses and templates (docs/features/courses.md, decision 0007). The single route by which courses
@@ -557,12 +558,8 @@ export async function listVersions(db: Database, id: string) {
 
 export async function getVersion(db: Database, id: string, version: number): Promise<Course | null> {
   if (!UUID.test(id)) return null;
-  const [row] = await db
-    .select({ content: courseVersions.content })
-    .from(courseVersions)
-    .where(and(eq(courseVersions.courseId, id), eq(courseVersions.version, version)))
-    .limit(1);
-  return row ? courseSchema.parse(row.content) : null;
+  const content = await versionContent(db, id, version);
+  return content ? courseSchema.parse(content) : null;
 }
 
 /** Copies a published version back into the draft, as a recorded change that can be undone. */

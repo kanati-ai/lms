@@ -25,29 +25,47 @@ function monthStart(now: Date) {
 }
 
 export async function learnerHome(db: Database, userId: string, now = new Date(), readOnly = false) {
-  const courses = await myCourses(db, userId, now, readOnly);
+  // The page's parts are looked up at the same time, not one after another (each waits on the database).
+  const [courses, [time], [month], mine, topicRows] = await Promise.all([
+    myCourses(db, userId, now, readOnly),
+    rows<{ s: number }>(
+      db,
+      sql`select coalesce(sum(seconds), 0)::bigint as s from learning_time
+          where user_id = ${userId} and day >= ${monthStart(now)}`,
+    ),
+    // Courses finished since the first of this month, in UK time.
+    rows<{ n: number }>(
+      db,
+      sql`select count(*)::int as n from enrolments
+          where user_id = ${userId} and status = 'completed'
+            and (completed_at at time zone 'Europe/London')::date >= ${monthStart(now)}::date`,
+    ),
+    myCertificates(db, userId),
+    // Results by topic across the person's latest attempt at each exam.
+    rows<{ topic: string; right: number; total: number; courses: string }>(
+      db,
+      sql`with latest as (
+            select distinct on (course_id, item_id) course_id, results from exam_attempts
+            where user_id = ${userId} and submitted_at is not null and results is not null
+            order by course_id, item_id, number desc
+          )
+          select t->>'name' as topic, sum((t->>'right')::int)::int as right, sum((t->>'total')::int)::int as total,
+            string_agg(distinct c.title, ', ' order by c.title) as courses
+          from latest join courses c on c.id = latest.course_id,
+            jsonb_array_elements(coalesce(latest.results->'topics', '[]'::jsonb)) t
+          group by t->>'name' having sum((t->>'total')::int) > 0`,
+    ),
+  ]);
   const open = courses.filter((c) => c.status !== "Complete");
   const resume = open.find((c) => c.percent > 0) ?? open[0] ?? null;
   const soon = new Date(now.getTime() + 14 * DAY);
   const dueSoon = open.filter((c) => c.due && new Date(c.due) <= soon).length;
   const finished = courses.length - open.length;
 
-  const [time] = await rows<{ s: number }>(
-    db,
-    sql`select coalesce(sum(seconds), 0)::bigint as s from learning_time
-        where user_id = ${userId} and day >= ${monthStart(now)}`,
-  );
   const hours = Math.round((Number(time?.s ?? 0) / 3600) * 10) / 10;
-  // Courses finished since the first of this month, in UK time.
-  const [month] = await rows<{ n: number }>(
-    db,
-    sql`select count(*)::int as n from enrolments
-        where user_id = ${userId} and status = 'completed'
-          and (completed_at at time zone 'Europe/London')::date >= ${monthStart(now)}::date`,
-  );
   const finishedThisMonth = Number(month?.n ?? 0);
 
-  const certificates = (await myCertificates(db, userId)).map((c) => {
+  const certificates = mine.map((c) => {
     const issued = new Date(c.issuedAt);
     const expires = c.expiresAt ? new Date(c.expiresAt) : null;
     const left = expires
@@ -67,22 +85,7 @@ export async function learnerHome(db: Database, userId: string, now = new Date()
     };
   });
 
-  // Results by topic across the person's latest attempt at each exam.
-  const topics = (
-    await rows<{ topic: string; right: number; total: number; courses: string }>(
-      db,
-      sql`with latest as (
-            select distinct on (course_id, item_id) course_id, results from exam_attempts
-            where user_id = ${userId} and submitted_at is not null and results is not null
-            order by course_id, item_id, number desc
-          )
-          select t->>'name' as topic, sum((t->>'right')::int)::int as right, sum((t->>'total')::int)::int as total,
-            string_agg(distinct c.title, ', ' order by c.title) as courses
-          from latest join courses c on c.id = latest.course_id,
-            jsonb_array_elements(coalesce(latest.results->'topics', '[]'::jsonb)) t
-          group by t->>'name' having sum((t->>'total')::int) > 0`,
-    )
-  )
+  const topics = topicRows
     .map((t) => ({
       topic: t.topic,
       courses: t.courses ?? "",

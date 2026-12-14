@@ -1,0 +1,33 @@
+{
+  "id": "ADM-PEO-HT-05",
+  "title": "Send the welcome email",
+  "sub": "Kanati LMS · Administrators · People",
+  "fromGuide": true,
+  "version": 1,
+  "history": [
+    {
+      "version": 1,
+      "date": "2026-12-09",
+      "note": "First version, on the screens of 1.0.0-beta.3."
+    }
+  ],
+  "lines": [
+    [
+      "01-opening",
+      "In this video you'll tell people their account's ready. The welcome email links to the site's sign-in page, so it never expires."
+    ],
+    [
+      "02-s1",
+      "Select “People” in the menu, and tick the people to send it to. “Not signed in yet”, above the list, shows just the people still to sign in."
+    ],
+    ["03-s2", "In the panel beside the list, select “Send welcome email”."],
+    [
+      "04-s3",
+      "The check says how many people get it, and who's skipped, like people already sent it. Select “Send”. Each email's recorded in the audit log."
+    ],
+    [
+      "signoff",
+      "For more information and support on this topic, click “Need help?” at the bottom of the screen."
+    ]
+  ]
+}

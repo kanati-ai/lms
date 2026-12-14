@@ -23,6 +23,7 @@ import {
   touch,
   versionDoc,
 } from "~/server/learning.server";
+import { peopleOfTypes } from "~/server/people-of-types.server";
 import type { AppServices } from "~/server/services";
 import { assertValidKey } from "~/server/storage/types";
 import { quotaProblem } from "~/server/upload-quota";
@@ -245,10 +246,7 @@ async function tellMarkers(
 
 /** Everyone who may mark evidence, not deactivated. */
 export async function markers(db: Database, custom: CustomType[]) {
-  const people = await db
-    .select({ id: user.id, email: user.email, role: user.role, banned: user.banned })
-    .from(user);
-  return people.filter((p) => !p.banned && canMarkEvidence(p.role, custom));
+  return peopleOfTypes(db, custom, (key) => canMarkEvidence(key, custom));
 }
 
 /** Removes one of the learner's own files, while their evidence can still be changed. */

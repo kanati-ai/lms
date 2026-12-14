@@ -9,6 +9,7 @@ import { logError } from "~/server/log";
 import { emailIs, reindexPeople, sealedPerson } from "~/server/people-store.server";
 import { privacyPublished } from "~/server/policies.server";
 import { clientAddress, limitKey, withinLimit } from "~/server/rate-limit.server";
+import { forget, remember, scopeOf } from "~/server/request-cache";
 import type { AppServices } from "~/server/services";
 
 export type SignInRequestResult =
@@ -120,6 +121,10 @@ async function selfSignUp(services: AppServices, email: string) {
 
 /** Whether someone who signed themselves up still has to give their name. */
 export async function needsName(db: AppServices["db"], userId: string) {
+  return remember(`signup:${scopeOf(db)}:${userId}`, () => readNeedsName(db, userId));
+}
+
+async function readNeedsName(db: AppServices["db"], userId: string) {
   const [row] = await db
     .select({ completedAt: selfSignups.completedAt })
     .from(selfSignups)
@@ -130,4 +135,5 @@ export async function needsName(db: AppServices["db"], userId: string) {
 
 export async function completeSignUp(db: AppServices["db"], userId: string) {
   await db.update(selfSignups).set({ completedAt: new Date() }).where(eq(selfSignups.userId, userId));
+  forget("signup:");
 }

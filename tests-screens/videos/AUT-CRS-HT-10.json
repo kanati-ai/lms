@@ -1,0 +1,38 @@
+{
+  "id": "AUT-CRS-HT-10",
+  "title": "Check a course and send it for review",
+  "sub": "Kanati LMS · Course designers · Courses",
+  "fromGuide": true,
+  "version": 2,
+  "history": [
+    {
+      "version": 1,
+      "date": "2026-12-09",
+      "note": "First version, on the screens of 1.0.0-beta.3."
+    },
+    {
+      "version": 2,
+      "date": "2026-12-11",
+      "note": "Words changed so they name only what is on the screen as it is said."
+    }
+  ],
+  "lines": [
+    [
+      "01-opening",
+      "In this video you'll check what's left to put right on a course, and send it to reviewers. A course is published only once they approve it."
+    ],
+    [
+      "02-s1",
+      "Go to the “Review” stage. If anything's left to put right first, it says how many, and links you to the checks. To try the course as a learner first, preview it from “Design”."
+    ],
+    [
+      "03-s2",
+      "Type a reviewer's name, and choose “Add”. Add a brief for reviewers if you like, check the date, and select “Send to the reviewers”."
+    ],
+    ["04-next", "Reviewers are emailed a link, and the course is locked for editing while it's in review."],
+    [
+      "signoff",
+      "For more information and support on this topic, click “Need help?” at the bottom of the screen."
+    ]
+  ]
+}

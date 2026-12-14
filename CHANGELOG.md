@@ -6,6 +6,14 @@ features, the third for fixes. Work that is finished but not yet released is lis
 
 ## Unreleased
 
+## 1.0.0-beta.3
+
+- A short tour of each main screen, offered once to everyone who uses it. Learners have Your Home and Taking a course; administrators the Dashboard, People and groups, Enrolling people, Reports and Settings; group managers Your group. Each is offered in a small card the first time a person opens that screen.
+- How-to videos beside the guides. A guide with a video shows it above its steps, on its own page and in Help beside any screen, and the Guides page has a Videos tab. The videos and their captions play from Kanati's own video store, with no adverts, and nothing is fetched until Play is pressed. An organisation can switch the videos off in Help and support.
+- A guide chosen from the Help panel opens in full without leaving the screen, and six course-building guides move from the administrators' guides to the course designers'.
+- Pages stay quick at 100,000 learners: learner pages open in about 0.2 seconds, and the Dashboard, People, the reports and the spreadsheet exports finish in under 8 seconds with every name encrypted. The install guide says how many people can use a site at once on each database size.
+- The administrator skill built into this version is Kanati's corrected one: Claude sends the person to Update now on the Dashboard to update the site, and a site that cannot reach Kanati gives Claude the same skill as Kanati's published copy.
+
 ## 1.0.0-beta.2
 
 - One connection for life. A site the Kanati installer built is now updated, and taken back a version, from the site itself: people who look after settings see Update now on the Dashboard and in Settings, Site and branding, Version and updates. It opens Kanati's update page in the browser, where they sign in with a code, connect their hosting again and watch the update happen. Claude is no longer needed to update, so the installer is used once and then removed, and the site is the one Kanati connection a person keeps in Claude.

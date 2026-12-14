@@ -2,7 +2,7 @@
   "id": "LRN-LRN-HT-02",
   "title": "Move round a course",
   "sub": "Kanati LMS · Learners · Learning",
-  "version": 2,
+  "version": 3,
   "history": [
     {
       "version": 1,
@@ -13,6 +13,11 @@
       "version": 2,
       "date": "2026-11-26",
       "note": "Recorded again on the new look; captions move to the top when they would cover what is outlined; room under Need help? at the end. Words changed for the new look: line 04-contents."
+    },
+    {
+      "version": 3,
+      "date": "2026-12-09",
+      "note": "Recorded on the screens of 1.0.0-beta.3. Words changed: lines 03, 04 and 07 say module, as every screen now does."
     }
   ],
   "lines": [
@@ -26,11 +31,11 @@
     ],
     [
       "03-bar",
-      "A course has its own screen. The bar at the top shows the course, your progress, and which part and page you're on."
+      "A course has its own screen. The bar at the top shows the course, your progress, and which module and page you're on."
     ],
     [
       "04-contents",
-      "“Contents”, on the left, shows every part and page. Pages you've done are ticked, and you can choose any page to go straight to it."
+      "“Contents”, on the left, shows every module and page. Pages you've done are ticked, and you can choose any page to go straight to it."
     ],
     [
       "05-saved",

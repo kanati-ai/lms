@@ -1,0 +1,68 @@
+{
+  "id": "AUT-AIS-HT-01",
+  "title": "Connect your own Claude app",
+  "sub": "Kanati LMS · Course designers · Claude",
+  "fromGuide": true,
+  "version": 3,
+  "history": [
+    {
+      "version": 1,
+      "date": "2026-12-09",
+      "note": "First version, on the screens of 1.0.0-beta.3."
+    },
+    {
+      "version": 2,
+      "date": "2026-12-10",
+      "note": "Words changed so they name only what is on the screen as it is said."
+    },
+    {
+      "version": 3,
+      "date": "2026-12-12",
+      "note": "Re-recorded: the box for a section that opens with the step now comes as it is named."
+    }
+  ],
+  "lines": [
+    [
+      "01-opening",
+      "In this video you'll connect the Claude app you already use, so it can help build courses and prepare changes for you to check. It sees and does only what you can."
+    ],
+    [
+      "02-s1",
+      "It's under “Integrations”, in Settings. If Claude connections are off, an administrator switches on “Claude connections for this site”, and saves the change. The page then says Claude connections are on."
+    ],
+    [
+      "03-s2",
+      "Select “Add to Claude”. Claude opens in a new tab with this site filled in: add it there, sign in with your email, and approve the connection."
+    ],
+    [
+      "04-s3",
+      "Using the Claude desktop app? Select “Or add it by hand”, and paste the address into a custom connector in Claude."
+    ],
+    [
+      "05-s4",
+      "Once it's connected, it's listed here, with when it was last used. “Disconnect” ends it. Claude never publishes a course or deletes anything."
+    ],
+    [
+      "signoff",
+      "For more information and support on this topic, click “Need help?” at the bottom of the screen."
+    ]
+  ],
+  "before": {
+    "05-s4": "connect-claude"
+  },
+  "cues": {
+    "05-s4": {
+      "it's listed here": {
+        "text": "Your Claude app is connected"
+      },
+      "“Disconnect” ends it": {
+        "role": "button",
+        "name": "Disconnect"
+      }
+    },
+    "02-s1": {
+      "says Claude connections are on": "Claude connections are on.",
+      "saves the change": "Save 1 change"
+    }
+  }
+}

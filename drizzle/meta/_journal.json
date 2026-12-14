@@ -400,6 +400,20 @@
       "when": 1796392014933,
       "tag": "0056_course_logo_on_certificates",
       "breakpoints": true
+    },
+    {
+      "idx": 57,
+      "version": "7",
+      "when": 1796815737717,
+      "tag": "0057_tours_seen",
+      "breakpoints": true
+    },
+    {
+      "idx": 58,
+      "version": "7",
+      "when": 1797087258668,
+      "tag": "0058_speed_indexes",
+      "breakpoints": true
     }
   ]
 }

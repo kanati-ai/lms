@@ -1,0 +1,1 @@
+ALTER TABLE "learner_state" ADD COLUMN "tours_seen" jsonb DEFAULT '[]'::jsonb NOT NULL;

@@ -1,0 +1,42 @@
+{
+  "id": "AUT-CRS-HT-09",
+  "title": "Choose who gets the course",
+  "sub": "Kanati LMS · Course designers · Courses",
+  "fromGuide": true,
+  "version": 1,
+  "history": [
+    {
+      "version": 1,
+      "date": "2026-12-09",
+      "note": "First version, on the screens of 1.0.0-beta.3."
+    }
+  ],
+  "lines": [
+    [
+      "01-opening",
+      "In this video you'll choose who can see a course, and when it's due, before it goes for review."
+    ],
+    [
+      "02-s1",
+      "Go to the “Publish” stage. Under “Who gets it”, choose who can see it. For groups, tick each one."
+    ],
+    [
+      "03-s2",
+      "Choose whether people can enrol themselves, and when the course is “Due”, here 30 days after enrolment."
+    ],
+    ["04-next", "How it's completed, and its certificate, are under “Settings” on the left of “Design”."],
+    [
+      "signoff",
+      "For more information and support on this topic, click “Need help?” at the bottom of the screen."
+    ]
+  ],
+  "cues": {
+    "04-next": {
+      "How it's completed": {
+        "role": "link",
+        "name": "Design",
+        "click": true
+      }
+    }
+  }
+}

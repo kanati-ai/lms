@@ -1,0 +1,51 @@
+{
+  "id": "AUT-AIS-HT-02",
+  "title": "Send work to Claude and check its drafts",
+  "sub": "Kanati LMS · Course designers · Claude",
+  "fromGuide": true,
+  "version": 3,
+  "history": [
+    {
+      "version": 1,
+      "date": "2026-12-09",
+      "note": "First version, on the screens of 1.0.0-beta.3."
+    },
+    {
+      "version": 2,
+      "date": "2026-12-10",
+      "note": "Words changed so they name only what is on the screen as it is said."
+    },
+    {
+      "version": 3,
+      "date": "2026-12-11",
+      "note": "Words changed so they name only what is on the screen as it is said."
+    }
+  ],
+  "lines": [
+    [
+      "01-opening",
+      "In this video you'll collect what you want Claude to do, send it in one go, and keep or discard each draft it sends back. Nothing changes until you keep a draft."
+    ],
+    [
+      "02-s1",
+      "On “Design”, open the “Claude” tab in the panel on the right. It works in four steps, from collecting the work to the drafts that come back."
+    ],
+    [
+      "03-s2",
+      "Choose a job under “Add for Claude”, or press “Add for Claude” on anything under “Checks”. Each one waits under “For Claude”."
+    ],
+    [
+      "04-s3",
+      "Select “Send to Claude”. A new Claude chat opens with your request typed in. Press send there, and Claude sends each piece of work back as a draft."
+    ],
+    [
+      "05-s4",
+      "Drafts come back under “More for this course”, on the course's “Build with Claude” page. Each one shows what it's for, and you choose whether to keep it or discard it."
+    ],
+    ["06-next", "A kept draft is one entry in the change history, and can be undone."],
+    [
+      "signoff",
+      "For more information and support on this topic, click “Need help?” at the bottom of the screen."
+    ]
+  ]
+}

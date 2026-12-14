@@ -4,6 +4,8 @@ import { join } from "node:path";
 import { type Browser, type Locator, type Page, test } from "@playwright/test";
 import { signedIn } from "./helpers";
 import { ADMIN } from "./seed";
+import { firstVideos } from "./videos/firsts";
+import { guideVideos } from "./videos/from-guide";
 import { learnerVideos } from "./videos/learners";
 
 /**
@@ -32,6 +34,38 @@ export type Line = [id: string, text: string];
 function clipLength(file: string) {
   const r = spawnSync("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", file]);
   return Number(r.stdout.toString().trim());
+}
+
+/** The middle of each pause in a voice clip (at a comma or a full stop), in seconds from its start. */
+function clipPauses(file: string) {
+  const r = spawnSync("ffmpeg", ["-i", file, "-af", "silencedetect=noise=-40dB:d=0.1", "-f", "null", "-"]);
+  const out = r.stderr.toString();
+  const starts = [...out.matchAll(/silence_start: ([\d.]+)/g)].map((m) => Number(m[1]));
+  const ends = [...out.matchAll(/silence_end: ([\d.]+)/g)].map((m) => Number(m[1]));
+  return starts.map((a, i) => (a + (ends[i] ?? a)) / 2).filter((t) => t > 0.05);
+}
+
+/**
+ * A voice clip with a silence held at each pause the screen needed (a page still loading when its name was due),
+ * so the voice waits for the screen instead of running ahead of it.
+ */
+function heldClip(clip: string, holds: { at: number; dur: number }[], out: string) {
+  const cuts = [...holds].sort((a, b) => a.at - b.at);
+  const f: string[] = [];
+  let from = 0;
+  cuts.forEach((h, i) => {
+    f.push(
+      `[0:a]atrim=start=${from.toFixed(3)}:end=${h.at.toFixed(3)},asetpts=PTS-STARTPTS,apad=pad_dur=${h.dur.toFixed(3)}[p${i}]`,
+    );
+    from = h.at;
+  });
+  f.push(`[0:a]atrim=start=${from.toFixed(3)},asetpts=PTS-STARTPTS[p${cuts.length}]`);
+  f.push(`${cuts.map((_, i) => `[p${i}]`).join("")}[p${cuts.length}]concat=n=${cuts.length + 1}:v=0:a=1[o]`);
+  const r = spawnSync("ffmpeg", ["-y", "-i", clip, "-filter_complex", f.join(";"), "-map", "[o]", out], {
+    stdio: ["ignore", "ignore", "pipe"],
+  });
+  if (r.status !== 0) throw new Error(`ffmpeg failed holding ${clip}:\n${r.stderr.toString().slice(-2000)}`);
+  return out;
 }
 
 /** The drawn cursor, click ring and highlight, kept across page loads. */
@@ -106,7 +140,19 @@ export class Director {
   frames: { ts: number; file: string }[] = [];
   /** Where each outlined thing sat on the screen, and when, so a caption is never drawn over it. */
   marks: { from: number; to: number; x: number; y: number; w: number; h: number }[] = [];
-  segments: { id: string; text: string; start: number; clip: string; length: number }[] = [];
+  segments: {
+    id: string;
+    text: string;
+    start: number;
+    clip: string;
+    length: number;
+    holds: { at: number; dur: number }[];
+  }[] = [];
+  /**
+   * What happened on the screen, line by line, for the check that every video shows what its voice says
+   * (scripts/video-check.mjs): each outline with the words of what it outlines, each page opened without a click.
+   */
+  events: { line: string; kind: string; name: string; word?: string; wordAt?: number; at: number }[] = [];
   t0 = 0;
   end = 0;
   constructor(
@@ -127,18 +173,62 @@ export class Director {
     this.t0 = Date.now() / 1000;
   }
 
-  private line = { start: 0, length: 0, text: "" };
+  private line = {
+    id: "",
+    start: 0,
+    length: 0,
+    text: "",
+    pauses: [] as number[],
+    holds: [] as { at: number; dur: number }[],
+    /** Where in the clip the last word waited for falls: a hold never goes before it. */
+    reached: 0,
+  };
+
+  /** Notes something that happened on the screen, for the check. */
+  note(kind: string, name: string, word?: string) {
+    const wordAt = word ? this.wordTime(word) : undefined;
+    this.events.push({
+      line: this.line.id,
+      kind,
+      name,
+      word,
+      wordAt: wordAt === undefined ? undefined : wordAt - this.t0,
+      at: Date.now() / 1000 - this.t0,
+    });
+  }
+
+  /** Opens a page without a click: the check reports it, since the viewer sees the screen jump. */
+  async jump(path: string) {
+    this.note("jump", path);
+    await this.page.goto(path, { waitUntil: "networkidle" });
+  }
+
+  private async noteBox(target: Locator, word?: string) {
+    const name = await target
+      .evaluate((el) =>
+        (el.getAttribute("aria-label") || (el as HTMLElement).innerText || el.textContent || "")
+          .replace(/\s+/g, " ")
+          .trim()
+          .slice(0, 120),
+      )
+      .catch(() => "");
+    this.note("box", name, word);
+  }
 
   /** One line of the script: the voice starts, the actions run, and the screen holds until the line ends. */
   async say([id, text]: Line, act: () => Promise<void> = async () => {}) {
     const clip = join(this.voice, `${id}.mp3`);
     const length = clipLength(clip);
     const start = Date.now() / 1000;
-    this.line = { start, length, text };
-    this.segments.push({ id, text, start: start - this.t0, clip, length });
-    await this.page.waitForTimeout(VOICE_LEAD * 1000 + 300);
+    const holds: { at: number; dur: number }[] = [];
+    this.line = { id, start, length, text, pauses: clipPauses(clip), holds, reached: 0 };
+    const seg = { id, text, start: start - this.t0, clip, length, holds };
+    this.segments.push(seg);
+    await this.page.waitForTimeout(VOICE_LEAD * 1000);
     await act();
-    const left = start + VOICE_LEAD + length + VOICE_TAIL - Date.now() / 1000;
+    const held = holds.reduce((n, h) => n + h.dur, 0);
+    seg.length = length + held;
+    const left = start + VOICE_LEAD + length + held + VOICE_TAIL - Date.now() / 1000;
     if (left > 0) await this.page.waitForTimeout(left * 1000);
     await this.kv("unmark");
     const now = Date.now() / 1000 - this.t0;
@@ -167,18 +257,48 @@ export class Director {
    * Waits until the voice reaches a word of the current line, less `early` seconds. Where a word falls is
    * estimated from its place in the line, which is close enough at an even reading pace.
    */
-  private async when(word: string | undefined, early = 0) {
-    if (!word) return;
+  /** Where a word of the current line falls in its clip, before any hold. */
+  private clipTime(word: string) {
     const at = this.line.text.indexOf(word);
     if (at < 0) throw new Error(`"${word}" is not in the line: ${this.line.text}`);
-    const t = this.line.start + VOICE_LEAD + (this.line.length * at) / this.line.text.length - early;
-    const wait = t - Date.now() / 1000;
+    return (this.line.length * at) / this.line.text.length;
+  }
+
+  private wordTime(word: string) {
+    const c = this.clipTime(word);
+    const held = this.line.holds.filter((h) => h.at <= c).reduce((n, h) => n + h.dur, 0);
+    return this.line.start + VOICE_LEAD + c + held;
+  }
+
+  /**
+   * Waits until the voice reaches `word`, less `early` seconds. If the screen is already behind (a page still loading
+   * when its name was due), the voice is held at the pause before the word for as long as the screen needed, so the
+   * word is still said as its outline appears. A hold never goes before a word already waited for.
+   */
+  private async when(word: string | undefined, early = 0) {
+    if (!word) return;
+    const late = Date.now() / 1000 - (this.wordTime(word) - early);
+    const c = this.clipTime(word);
+    if (late > 0.4) {
+      const pause = [...this.line.pauses].reverse().find((p) => p < c - 0.05 && p >= this.line.reached);
+      const at = pause ?? (this.line.reached === 0 ? 0 : undefined);
+      if (at !== undefined) this.line.holds.push({ at, dur: late + 0.25 });
+    }
+    const wait = this.wordTime(word) - early - Date.now() / 1000;
     if (wait > 0) await this.page.waitForTimeout(wait * 1000);
+    this.line.reached = Math.max(this.line.reached, c);
   }
 
   private async box(target: Locator) {
-    await target.evaluate((el) => el.scrollIntoView({ behavior: "smooth", block: "nearest" }));
-    await this.page.waitForTimeout(450);
+    // Scrolled to only if it is not already in view, so the outline is not held back for nothing.
+    const moved = await target.evaluate((el) => {
+      const r = el.getBoundingClientRect();
+      if (r.top >= 0 && r.bottom <= window.innerHeight && r.left >= 0 && r.right <= window.innerWidth)
+        return false;
+      el.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      return true;
+    });
+    if (moved) await this.page.waitForTimeout(450);
     const b = await target.boundingBox();
     if (!b) throw new Error(`Nothing to point at: ${target}`);
     return b;
@@ -193,16 +313,18 @@ export class Director {
     await this.when(word);
     await target.evaluate((el) => (window as unknown as { __kv: { mark(e: Element): void } }).__kv.mark(el));
     this.noteMark(b);
+    await this.noteBox(target, word);
   }
 
   /** Outlines a control and glides the cursor to it, arriving as the voice says `word`. */
-  async point(target: Locator, word?: string, ms = 750) {
+  async point(target: Locator, word?: string, ms = 750, early = 0) {
     const b = await this.box(target);
-    await this.when(word, ms / 1000);
+    await this.when(word, ms / 1000 + early);
     const x = b.x + Math.min(b.width / 2, 60);
     const y = b.y + b.height / 2;
     await target.evaluate((el) => (window as unknown as { __kv: { mark(e: Element): void } }).__kv.mark(el));
     this.noteMark(b);
+    await this.noteBox(target, word);
     await this.page.evaluate(
       ([x, y, ms]) =>
         (window as unknown as { __kv: { move(...a: number[]): Promise<void> } }).__kv.move(x, y, ms),
@@ -212,8 +334,15 @@ export class Director {
   }
 
   /** Points at a control as the voice says `word`, shows the click and clicks it. */
-  async click(target: Locator, word?: string, how: (t: Locator) => Promise<void> = (t) => t.click()) {
-    const { x, y } = await this.point(target, word);
+  async click(
+    target: Locator,
+    word?: string,
+    how: (t: Locator) => Promise<void> = (t) => t.click(),
+    /** Seconds before the word to arrive, for a click that leads to the one the word names. */
+    early = 0,
+  ) {
+    // A click no word waits for (a step on the way) moves quicker, so the voice is not left behind.
+    const { x, y } = await this.point(target, word, word ? 750 : 450, early);
     await this.page.waitForTimeout(150);
     await this.page.evaluate(
       ([x, y]) => (window as unknown as { __kv: { ring(x: number, y: number): void } }).__kv.ring(x, y),
@@ -329,6 +458,10 @@ export type Video = {
   as: { email: string } | null;
   /** The page the screen starts on. */
   start: string;
+  /** Anything the sample needs before signing in (the reporter's own account, the guides before this one). */
+  setup?: (browser: Browser) => Promise<void>;
+  /** Puts back anything the video changed that later videos rely on, once it is recorded. */
+  after?: () => Promise<void>;
   play(d: Director, page: Page, line: (id: string) => Line): Promise<void>;
 };
 
@@ -422,6 +555,7 @@ async function make(browser: Browser, v: Video) {
   await warm.waitForTimeout(3000);
   await warm.close();
 
+  await v.setup?.(browser);
   const size = { viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1.5 };
   const { context, page } = v.as
     ? await signedIn(browser, v.as.email, size)
@@ -430,8 +564,17 @@ async function make(browser: Browser, v: Video) {
         return { context, page: await context.newPage() };
       })();
   await context.addInitScript(cursorScript);
+  // Something no longer on the screen fails the video within half a minute, naming it, rather than hanging.
+  page.setDefaultTimeout(30_000);
   await page.goto(v.start, { waitUntil: "networkidle" });
   await page.waitForTimeout(500);
+  // A pop-up the course builder remembers from an earlier video is closed before recording starts.
+  for (let i = 0; i < 3; i++) {
+    const pop = page.locator("dialog[open][data-pop]").first();
+    if (!(await pop.count())) break;
+    await page.keyboard.press("Escape");
+    await page.waitForTimeout(400);
+  }
 
   const d = new Director(page, join(dir, "frames"), voice);
   await d.start();
@@ -453,6 +596,7 @@ async function make(browser: Browser, v: Video) {
   });
   await d.stop();
   await context.close();
+  await v.after?.();
 
   // The screen: each frame held until the next, from the start of the first line to the end of the last.
   const list = ["ffconcat version 1.0"];
@@ -498,6 +642,10 @@ async function make(browser: Browser, v: Video) {
     `WEBVTT\n\n${caps.map((c, i) => `${i + 1}\n${vtt(c.from)} --> ${vtt(c.to)}\n${c.text}\n`).join("\n")}`,
   );
   writeFileSync(join(dir, `${v.id}.txt`), d.segments.map((s) => s.text).join("\n\n"));
+  writeFileSync(
+    join(dir, "events.json"),
+    `${JSON.stringify({ id: v.id, segments: d.segments.map(({ clip, ...s }) => s), events: d.events }, null, 1)}\n`,
+  );
 
   // Joining it all: intro, screen, outro; captions over the screen; each voice clip at its line's time.
   const total = INTRO + screen + OUTRO;
@@ -505,7 +653,8 @@ async function make(browser: Browser, v: Video) {
   args.push("-f", "concat", "-safe", "0", "-i", join(dir, "frames.ffconcat"));
   args.push("-loop", "1", "-t", String(OUTRO), "-i", join(dir, "outro.png"));
   for (const c of caps) args.push("-i", c.file);
-  for (const s of d.segments) args.push("-i", s.clip);
+  for (const s of d.segments)
+    args.push("-i", s.holds.length ? heldClip(s.clip, s.holds, join(dir, `held-${s.id}.wav`)) : s.clip);
   const fmt = `fps=30,scale=${W}:${H}:force_original_aspect_ratio=decrease,pad=${W}:${H}:(ow-iw)/2:(oh-ih)/2:color=white,setsar=1,format=yuv420p`;
   const f: string[] = [
     `[0:v]${fmt},fade=out:st=${INTRO - 0.4}:d=0.4[i]`,
@@ -652,7 +801,7 @@ const pilot: Video = {
   },
 };
 
-const videos: Video[] = [pilot, ...learnerVideos];
+const videos: Video[] = [pilot, ...learnerVideos, ...firstVideos, ...guideVideos];
 const only = process.env.VIDEO_ONLY?.split(",");
 for (const v of videos.filter((x) => !only || only.some((o) => x.id.startsWith(o)))) {
   test(`${v.id}: video`, async ({ browser }) => make(browser, v));

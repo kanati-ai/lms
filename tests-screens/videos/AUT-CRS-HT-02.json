@@ -1,0 +1,36 @@
+{
+  "id": "AUT-CRS-HT-02",
+  "title": "Write the brief",
+  "sub": "Kanati LMS · Course designers · Courses",
+  "fromGuide": true,
+  "version": 1,
+  "history": [
+    {
+      "version": 1,
+      "date": "2026-12-09",
+      "note": "First version, on the screens of 1.0.0-beta.3."
+    }
+  ],
+  "lines": [
+    [
+      "01-opening",
+      "In this video you'll write a course's brief: who it's for, and what people will be able to do afterwards. Everything in the course is checked against it."
+    ],
+    [
+      "02-s1",
+      "The brief is in “Edit course home”, on the course's “Design” screen. Write the one-line “Summary” for its catalogue card, and fill in the “Audience”. The preview beside it shows the course home as learners will see it."
+    ],
+    [
+      "03-s2",
+      "Under “Learning outcomes”, select “Add an outcome”, and write something people will do that someone could see, starting with a doing word. Words like understand or know get some advice."
+    ],
+    [
+      "04-next",
+      "It's all saved as you type. The course size, Quick, Standard or In depth, is under “Settings” on the left of “Design”."
+    ],
+    [
+      "signoff",
+      "For more information and support on this topic, click “Need help?” at the bottom of the screen."
+    ]
+  ]
+}

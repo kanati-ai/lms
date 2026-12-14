@@ -1,0 +1,33 @@
+{
+  "id": "ADM-PEO-HT-06",
+  "title": "View the site as a learner",
+  "sub": "Kanati LMS · Administrators · People",
+  "fromGuide": true,
+  "version": 1,
+  "history": [
+    {
+      "version": 1,
+      "date": "2026-12-09",
+      "note": "First version, on the screens of 1.0.0-beta.3."
+    }
+  ],
+  "lines": [
+    [
+      "01-opening",
+      "In this video you'll see the site exactly as one learner sees it, to answer their question, or check what they're offered."
+    ],
+    ["02-s1", "Select “People”, choose the person, then “Open full page”, and “More”."],
+    [
+      "03-s2",
+      "Select “View as learner”. Their Home page opens under a banner saying whose view it is. Nothing can be changed."
+    ],
+    [
+      "04-s3",
+      "When you've finished, select “Back to administration” in the banner, and you're back on their page."
+    ],
+    [
+      "signoff",
+      "For more information and support on this topic, click “Need help?” at the bottom of the screen."
+    ]
+  ]
+}

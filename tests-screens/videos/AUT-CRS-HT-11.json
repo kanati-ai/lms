@@ -1,0 +1,41 @@
+{
+  "id": "AUT-CRS-HT-11",
+  "title": "Publish a course",
+  "sub": "Kanati LMS · Course designers · Courses",
+  "fromGuide": true,
+  "version": 2,
+  "history": [
+    {
+      "version": 1,
+      "date": "2026-12-09",
+      "note": "First version, on the screens of 1.0.0-beta.3."
+    },
+    {
+      "version": 2,
+      "date": "2026-12-12",
+      "note": "The course is opened from Courses, as a person would, instead of the screen jumping to it."
+    }
+  ],
+  "lines": [
+    [
+      "01-opening",
+      "In this video you'll publish a course once every reviewer's approved it. Publishing keeps this version just as it is."
+    ],
+    [
+      "02-s1",
+      "Each reviewer opens the review, goes to “Your decision”, and selects “Approve”, then “Confirm approval”. When everyone's approved, the course is approved."
+    ],
+    [
+      "03-s2",
+      "Now, in “Courses”, open the course, go to the “Publish” stage, and select “Publish version 1”. The people you chose can see it straight away."
+    ],
+    [
+      "04-next",
+      "Later changes become a new draft. To enrol people, select “Learners and enrolment”, under “Who gets it”."
+    ],
+    [
+      "signoff",
+      "For more information and support on this topic, click “Need help?” at the bottom of the screen."
+    ]
+  ]
+}

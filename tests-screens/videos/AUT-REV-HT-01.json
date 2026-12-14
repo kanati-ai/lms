@@ -1,0 +1,50 @@
+{
+  "id": "AUT-REV-HT-01",
+  "title": "Answer review comments",
+  "sub": "Kanati LMS · Course designers · Reviews",
+  "fromGuide": true,
+  "version": 3,
+  "history": [
+    {
+      "version": 1,
+      "date": "2026-12-09",
+      "note": "First version, on the screens of 1.0.0-beta.3."
+    },
+    {
+      "version": 2,
+      "date": "2026-12-11",
+      "note": "Words changed so they name only what is on the screen as it is said."
+    },
+    {
+      "version": 3,
+      "date": "2026-12-12",
+      "note": "The review is opened from the course's Review stage, on screen, as the voice says."
+    }
+  ],
+  "lines": [
+    [
+      "01-opening",
+      "In this video you'll reply to reviewers' comments on your course, mark them resolved, and read the round's report."
+    ],
+    [
+      "02-s1",
+      "Open the course, go to the “Review” stage, and select “Read and answer comments”. The list on the left shows how many comments are open on each page."
+    ],
+    [
+      "03-s2",
+      "Open a page with comments, and select “Everyone's”. Write your answer under a comment, and select “Reply”. The reviewer sees it with their comment."
+    ],
+    [
+      "04-s3",
+      "When a comment's dealt with, select “Resolve”. It stays on the page, marked resolved, and “Reopen” brings it back."
+    ],
+    [
+      "05-s4",
+      "On the overview, “Round 1 report” lists every comment in the round, with the replies, and whether each is open or resolved."
+    ],
+    [
+      "signoff",
+      "For more information and support on this topic, click “Need help?” at the bottom of the screen."
+    ]
+  ]
+}

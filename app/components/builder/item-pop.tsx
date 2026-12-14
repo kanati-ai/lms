@@ -1,6 +1,6 @@
 import { type ReactNode, useEffect, useState } from "react";
 import { AskBox, PopupActions } from "~/components/popup";
-import { useRoleTour } from "~/components/role-tour";
+import { useScreenTour } from "~/components/screen-tour";
 import { kindLabel, moduleHeading } from "~/config/course-model";
 import { PAGE_TOUR } from "~/config/role-tours";
 import { ContentStage } from "./content";
@@ -31,7 +31,7 @@ const LIVE_KEY = "kanati-pop-live";
 export function ItemPop() {
   const b = useBuilder();
   const [full, setFull] = useState(false);
-  const pageTour = useRoleTour(PAGE_TOUR);
+  const pageTour = useScreenTour(PAGE_TOUR);
   // The live preview beside the editor (decision 0092): on unless this browser was last told otherwise.
   const [live, setLive] = useState(true);
   useEffect(() => {

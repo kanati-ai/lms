@@ -1,0 +1,42 @@
+{
+  "id": "ADM-PEO-HT-04",
+  "title": "Deactivate or reactivate a person",
+  "sub": "Kanati LMS · Administrators · People",
+  "fromGuide": true,
+  "version": 2,
+  "history": [
+    {
+      "version": 1,
+      "date": "2026-12-09",
+      "note": "First version, on the screens of 1.0.0-beta.3."
+    },
+    {
+      "version": 2,
+      "date": "2026-12-11",
+      "note": "Words changed so they name only what is on the screen as it is said."
+    }
+  ],
+  "lines": [
+    [
+      "01-opening",
+      "In this video you'll stop someone signing in, without losing anything about them. Their records are kept."
+    ],
+    [
+      "02-s1",
+      "Select “People” in the menu, and tick the person, or several people. Their actions show in the panel beside the list."
+    ],
+    ["03-s2", "In the panel, select “Deactivate”."],
+    [
+      "04-s3",
+      "Check who it covers, and select “Apply”. Their sessions end at once, and the change is in the change history."
+    ],
+    [
+      "05-s4",
+      "Chose the wrong person? Select “Undo” straight away. Later on, show “Deactivated” above the list, tick them, and reactivate them in the panel."
+    ],
+    [
+      "signoff",
+      "For more information and support on this topic, click “Need help?” at the bottom of the screen."
+    ]
+  ]
+}

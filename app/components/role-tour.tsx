@@ -12,7 +12,11 @@ import type { RoleTour, RoleTourStep } from "~/config/role-tours";
  */
 type Run = { steps: RoleTourStep[]; i: number; from: HTMLElement | null };
 
-export function useRoleTour(tour: RoleTour): {
+export function useRoleTour(
+  tour: RoleTour,
+  /** Called when the tour ends, finished or skipped (rule B52). */
+  onEnd?: () => void,
+): {
   /** Starts the tour; `from` takes focus back when it ends (what has focus now, when not given). */
   start: (from?: HTMLElement | null) => void;
   /** The tour itself, to draw anywhere on the screen. */
@@ -29,12 +33,15 @@ export function useRoleTour(tour: RoleTour): {
     },
     [tour],
   );
+  const ended = useRef(onEnd);
+  ended.current = onEnd;
   const close = useCallback(() => {
     setRun((r) => {
       // Once the layer has gone, focus returns to the button that started the tour.
       window.setTimeout(() => r?.from?.isConnected && r.from.focus(), 0);
       return null;
     });
+    ended.current?.();
   }, []);
   const running = run !== null;
   useEffect(() => {

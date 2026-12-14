@@ -1,0 +1,39 @@
+{
+  "id": "ADM-PEO-HT-11",
+  "title": "Make your own user type",
+  "sub": "Kanati LMS · Administrators · People",
+  "fromGuide": true,
+  "version": 2,
+  "history": [
+    {
+      "version": 1,
+      "date": "2026-12-09",
+      "note": "First version, on the screens of 1.0.0-beta.3."
+    },
+    {
+      "version": 2,
+      "date": "2026-12-12",
+      "note": "Re-recorded: the box for a section that opens with the step now comes as it is named."
+    }
+  ],
+  "lines": [
+    [
+      "01-opening",
+      "In this video you'll add a user type with only the rights a job needs, like someone who runs reports and looks after groups."
+    ],
+    ["02-s1", "Select “People”, then “People settings”. Above “User types”, select “New user type”."],
+    [
+      "03-s2",
+      "Give it a “Name” and a “Description”, and select “Create user type”. It starts with no rights."
+    ],
+    [
+      "04-s3",
+      "In the table, tick the rights it needs, in its column. The page says how many people the change reaches. Select “Review and save”."
+    ],
+    ["05-s4", "Select “Save 2 changes”. You can now give the user type to people on “People”."],
+    [
+      "signoff",
+      "For more information and support on this topic, click “Need help?” at the bottom of the screen."
+    ]
+  ]
+}

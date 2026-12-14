@@ -1,7 +1,9 @@
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { newItem } from "~/config/course-model";
 import { filtersFrom } from "~/config/reports";
+import { DASHBOARD_TOUR } from "~/config/role-tours";
 import { applyChange, loadSettings } from "~/config/store.server";
+import { offerTour } from "~/config/tour-offer";
 import * as addonPage from "~/routes/admin/addon-page";
 import * as adminClaude from "~/routes/admin/claude";
 import * as groupsPage from "~/routes/admin/groups";
@@ -43,6 +45,7 @@ import {
   requireGroupPerson,
 } from "~/server/group-managers.server";
 import { askForHelp, canAnswer } from "~/server/help-requests.server";
+import { markTourSeen, toursSeen } from "~/server/learner-notifications.server";
 import { courseAccess } from "~/server/learning.server";
 import { changeRole, notOffered, refuseOutranked } from "~/server/people.server";
 import { applyBulkPeople } from "~/server/people-admin.server";
@@ -1426,3 +1429,26 @@ describe.skipIf(!hasDatabase)(
     });
   },
 );
+
+describe.skipIf(!hasDatabase)("B52 a tour declined, finished or skipped is kept for the person", () => {
+  it("B52 declined once: kept on the server for that person, so no other device offers it", async () => {
+    const p = await site.person("b52-declined@rules.test");
+    expect(await markTourSeen(site.db, p.id, "dashboard")).toBe(true);
+    const seen = await toursSeen(site.db, p.id);
+    expect(seen).toEqual(["dashboard"]);
+    const person = { permissions: ["reports.view"], groupManager: false };
+    expect(offerTour(DASHBOARD_TOUR, person, { seen, tourOn: true, visitorDemo: false })).toBe(false);
+    expect(await markTourSeen(site.db, p.id, "dashboard")).toBe(true);
+    expect(await toursSeen(site.db, p.id)).toEqual(["dashboard"]);
+  });
+  it("B52 a tour the site does not have: not kept", async () => {
+    const p = await site.person("b52-unknown@rules.test");
+    expect(await markTourSeen(site.db, p.id, "no-such-tour")).toBe(false);
+    expect(await toursSeen(site.db, p.id)).toEqual([]);
+  });
+  it("B52 the first-visit tour finished before this version: counts as Your Home's", async () => {
+    const p = await site.person("b52-earlier@rules.test");
+    await site.q(`insert into learner_state (user_id, tour_done_at) values ($1, now())`, [p.id]);
+    expect(await toursSeen(site.db, p.id)).toEqual(["home"]);
+  });
+});

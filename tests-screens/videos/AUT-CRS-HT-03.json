@@ -1,0 +1,37 @@
+{
+  "id": "AUT-CRS-HT-03",
+  "title": "Plan the modules",
+  "sub": "Kanati LMS · Course designers · Courses",
+  "fromGuide": true,
+  "version": 1,
+  "history": [
+    {
+      "version": 1,
+      "date": "2026-12-09",
+      "note": "First version, on the screens of 1.0.0-beta.3."
+    }
+  ],
+  "lines": [
+    [
+      "01-opening",
+      "In this video you'll set out a course's modules, and what goes in each, before writing any of it."
+    ],
+    [
+      "02-s1",
+      "On “Design”, the modules are cards under the bar of things to add. Select a module, then choose what to add, here a “Page”."
+    ],
+    [
+      "03-s2",
+      "Select the new page on its card. It opens over “Design”. Give it a “Title”, and say which outcomes it covers."
+    ],
+    ["04-s3", "Back on “Design”, “Settings for Module 1” gives the module a “Module title” of its own."],
+    [
+      "05-next",
+      "“Add a module” adds another. Drag a module or an item to move it, and “Undo” brings back anything removed."
+    ],
+    [
+      "signoff",
+      "For more information and support on this topic, click “Need help?” at the bottom of the screen."
+    ]
+  ]
+}

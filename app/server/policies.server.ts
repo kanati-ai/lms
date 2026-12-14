@@ -4,6 +4,7 @@ import { standardPrivacyNotice } from "~/config/standard-privacy";
 import type { Actor } from "~/config/store.server";
 import { auditEvents, deletionRequests, policyAcceptances, policyVersions, user } from "~/db/schema";
 import type { Database } from "~/server/db";
+import { forget, remember, scopeOf } from "~/server/request-cache";
 
 /** The terms of use and the privacy notice (docs/features/terms-and-privacy.md). */
 
@@ -18,6 +19,10 @@ export async function versions(db: Database, doc: Doc) {
 }
 
 export async function currentVersion(db: Database, doc: Doc) {
+  return remember(`policy:current:${scopeOf(db)}:${doc}`, () => readCurrentVersion(db, doc));
+}
+
+async function readCurrentVersion(db: Database, doc: Doc) {
   const [v] = await db
     .select()
     .from(policyVersions)
@@ -29,6 +34,10 @@ export async function currentVersion(db: Database, doc: Doc) {
 
 /** The oldest version a person may have accepted and still be up to date: the latest that asked everyone again. */
 async function requiredVersion(db: Database, doc: Doc) {
+  return remember(`policy:required:${scopeOf(db)}:${doc}`, () => readRequiredVersion(db, doc));
+}
+
+async function readRequiredVersion(db: Database, doc: Doc) {
   const [v] = await db
     .select({ version: policyVersions.version })
     .from(policyVersions)
@@ -63,6 +72,7 @@ export async function ensureDemoPrivacy(db: Database, siteName: string) {
       reaccept: false,
     })
     .onConflictDoNothing();
+  forget("policy:");
 }
 
 /** Publishes the standard privacy notice as the first version, in one step; refused once there is one. */
@@ -151,6 +161,7 @@ export async function publish(
     // the organisation's choice (ASVS 8.3.3).
     const reaccept = version === 1 && doc === "terms" ? true : input.reaccept;
     await tx.insert(policyVersions).values({ doc, version, body, changes, reaccept, publishedBy: actor.id });
+    forget("policy:");
     await tx.insert(auditEvents).values({
       actorId: actor.id,
       actorKind: actor.kind,

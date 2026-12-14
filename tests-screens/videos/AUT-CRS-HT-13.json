@@ -1,0 +1,43 @@
+{
+  "id": "AUT-CRS-HT-13",
+  "title": "Add a cmi5 or xAPI course",
+  "sub": "Kanati LMS · Course designers · Courses",
+  "fromGuide": true,
+  "version": 2,
+  "history": [
+    {
+      "version": 1,
+      "date": "2026-12-09",
+      "note": "First version, on the screens of 1.0.0-beta.3."
+    },
+    {
+      "version": 2,
+      "date": "2026-12-12",
+      "note": "Re-recorded: the box for a section that opens with the step now comes as it is named."
+    }
+  ],
+  "lines": [
+    [
+      "01-opening",
+      "In this video you'll add a course made as cmi5 or xAPI. They're uploaded, played and checked the same way as SCORM packages."
+    ],
+    [
+      "02-s1",
+      "To start a new course from packages, select “New course”, and under “Import a course”, choose the zip files. The builder opens with each package as an item."
+    ],
+    [
+      "03-s2",
+      "To add one to a course you're building, choose “Course package” on “Design”, select the new package, give it a “Title”, and choose the zip file. It shows whether it was read as cmi5 or xAPI."
+    ],
+    ["04-next", "A cmi5 course that's hosted on another website opens in its own window for learners."],
+    [
+      "signoff",
+      "For more information and support on this topic, click “Need help?” at the bottom of the screen."
+    ]
+  ],
+  "cues": {
+    "03-s2": {
+      "choose the zip file": "Course package (.zip)"
+    }
+  }
+}

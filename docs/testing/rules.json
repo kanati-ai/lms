@@ -898,6 +898,36 @@
             "Each role's briefing has a section on acting for the person, with what Claude does, what it prepares and what it never does.",
             "Each role's section has its own heading, so reading two roles' briefings together keeps both."
           ]
+        },
+        {
+          "id": "B51",
+          "rule": "A tour is offered, and started from Help, only on its own screen and only to a person who can use that screen: Settings to people who look after settings, Reports to people who can see reports, a group's tour to its managers, the designers' tours to people who build courses, and Reviewing a course to a reviewer of that course.",
+          "decidedIn": ["app/config/tour-offer.ts:mayTakeTour", "app/config/role-tours.ts:tourForScreen"],
+          "database": false,
+          "tests": [
+            "Settings: for someone who looks after settings; not for a learner or someone who only sees reports.",
+            "Reports: for someone who can see reports; not for a learner.",
+            "Your group: for a group's manager; not for someone who manages no group.",
+            "The designers' tours: for someone who builds courses; Reviewing a course: only for a reviewer of that course.",
+            "Your Home and Taking a course: for everyone signed in; the Dashboard only for someone with administration rights.",
+            "Each screen gives its own tour, and a screen without one gives none."
+          ]
+        },
+        {
+          "id": "B52",
+          "rule": "A tour is offered unprompted at most once to each person: once they finish it, skip it or say no to the offer, it is not offered to them again on any device. Help still starts it.",
+          "decidedIn": [
+            "app/config/tour-offer.ts:offerTour",
+            "app/server/learner-notifications.server.ts:markTourSeen"
+          ],
+          "database": true,
+          "tests": [
+            "Never seen: offered.",
+            "Finished, skipped or declined: not offered again; Help still starts it.",
+            "Declined once: kept on the server for that person, so no other device offers it.",
+            "A tour the site does not have: not kept.",
+            "The first-visit tour finished before this version: counts as Your Home's."
+          ]
         }
       ]
     },
@@ -2308,7 +2338,8 @@
             "A number or a yes-or-no value stored and read back: the same value, of the same kind.",
             "A value that was never encrypted: read back as it is.",
             "A value encrypted under another secret: not read, and left as stored.",
-            "A record stored piece by piece: its text is encrypted, its numbers and the names it is looked up by are not, and nothing is encrypted twice."
+            "A record stored piece by piece: its text is encrypted, its numbers and the names it is looked up by are not, and nothing is encrypted twice.",
+            "A query result naming the same person in many rows: each row reads the name; unreadable values stay as stored."
           ]
         },
         {
@@ -2576,6 +2607,21 @@
             "A page address with something after its question mark: only the path is sent.",
             "An address on another site: not sent.",
             "An address on this site with nothing after it: sent as it is."
+          ]
+        },
+        {
+          "id": "I24",
+          "rule": "Help fetches nothing from Kanati's video store, pictures included, until the person presses play on a video; nothing is ever fetched from YouTube.",
+          "decidedIn": [
+            "app/components/guide-video.tsx:GuideVideo",
+            "app/config/help-videos.ts:videoAddress",
+            "app/server/security.ts:securityHeaders"
+          ],
+          "database": false,
+          "tests": [
+            "A guide with a video, before Play: nothing on the page comes from the video store or YouTube, and no picture of the video is shown.",
+            "After Play: the site's own player plays the video's file from Kanati's video store, with its captions file offered.",
+            "The site's content rules let the video store play media and nothing else, and allow nothing from YouTube."
           ]
         }
       ]
@@ -3092,6 +3138,35 @@
             "An ordinary site: nothing is reset.",
             "The reset: recorded in the audit log."
           ]
+        },
+        {
+          "id": "K21",
+          "rule": "When the site's first-visit tour setting is off, no tour is offered unprompted; Help still starts every tour the person may use.",
+          "decidedIn": ["app/config/tour-offer.ts:offerTour"],
+          "database": false,
+          "tests": [
+            "Setting off: no tour offered.",
+            "Setting off: every tour the person may use still starts from Help.",
+            "Setting on: offered as usual."
+          ]
+        },
+        {
+          "id": "K22",
+          "rule": "On the demo site, a screen that shows a visitor tour offers no other tour.",
+          "decidedIn": ["app/config/tour-offer.ts:offerTour"],
+          "database": false,
+          "tests": ["The visitor demo: no screen tour offered.", "An ordinary site: offered."]
+        },
+        {
+          "id": "K23",
+          "rule": "When the organisation switches Kanati's videos off (on unless switched off), Help shows no videos and fetches nothing from Kanati's video store.",
+          "decidedIn": ["app/config/help-videos.ts:videoFor", "app/config/help.ts:helpSchema"],
+          "database": false,
+          "tests": [
+            "Switched off: a guide that has a video shows none.",
+            "A new site, and a site saved before the setting existed: on.",
+            "Switching it is listed among the changes as Kanati's videos in Help."
+          ]
         }
       ]
     },
@@ -3252,7 +3327,10 @@
         {
           "id": "L13",
           "rule": "Update now is shown only to people who look after settings, on a site the Kanati installer built; its link to Kanati carries the site's address and nothing else.",
-          "decidedIn": ["app/config/kanati-update.ts:updateNowFor", "app/server/dashboard.server.ts:attentionFor"],
+          "decidedIn": [
+            "app/config/kanati-update.ts:updateNowFor",
+            "app/server/dashboard.server.ts:attentionFor"
+          ],
           "database": false,
           "tests": [
             "Someone who looks after settings, on a site the installer built: Update now opens Kanati's update page for the site's address.",
@@ -3265,7 +3343,10 @@
         {
           "id": "L14",
           "rule": "A site gives Claude the skills Kanati publishes for its version only when their signature checks out; otherwise, or when Kanati cannot be reached, it gives the copy it was released with.",
-          "decidedIn": ["app/server/skills.server.ts:verifySkills", "app/server/skills.server.ts:useStoredSkills"],
+          "decidedIn": [
+            "app/server/skills.server.ts:verifySkills",
+            "app/server/skills.server.ts:useStoredSkills"
+          ],
           "database": true,
           "tests": [
             "Kanati's copy for this version, sealed by the maker: Claude is given it.",
@@ -3281,6 +3362,28 @@
           "database": true,
           "tests": [
             "The request asks Kanati's address for the site's version, and carries no body, no headers of the site's and nothing else."
+          ]
+        },
+        {
+          "id": "L16",
+          "rule": "A guide shows only the video the release's own list gives it; each entry names the video's file and its captions file in Kanati's video store, its title, length and playlist; a guide with no video in the list looks as it does today.",
+          "decidedIn": ["app/config/help-videos.ts:videoFor", "app/config/help-videos.ts:RELEASE_VIDEOS"],
+          "database": false,
+          "tests": [
+            "A guide in the list: its own video.",
+            "A guide not in the list: none.",
+            "Every guide the release lists exists, and each entry is a file named for its guide and version, a title, a length and one of the six playlists."
+          ]
+        },
+        {
+          "id": "L17",
+          "rule": "The Guides page's Videos tab lists the video of each guide the person may see, and no other; while the organisation's videos are switched off there is no Videos tab.",
+          "decidedIn": ["app/config/help-videos.ts:videosFor"],
+          "database": false,
+          "tests": [
+            "Lists the video of each guide given, in the guides' order, and nothing for a guide without one.",
+            "A guide the person may not see is never listed, even though it has a video.",
+            "Videos switched off: nothing, so the tab is not shown."
           ]
         }
       ]

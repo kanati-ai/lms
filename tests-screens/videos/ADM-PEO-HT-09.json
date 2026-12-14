@@ -1,0 +1,33 @@
+{
+  "id": "ADM-PEO-HT-09",
+  "title": "Fill a group by a rule",
+  "sub": "Kanati LMS · Administrators · People",
+  "fromGuide": true,
+  "version": 1,
+  "history": [
+    {
+      "version": 1,
+      "date": "2026-12-09",
+      "note": "First version, on the screens of 1.0.0-beta.3."
+    }
+  ],
+  "lines": [
+    [
+      "01-opening",
+      "In this video you'll let a rule keep a group up to date, from people's email addresses or profile fields, as people are added and their details change."
+    ],
+    ["02-s1", "Select “Groups”, under People, choose the group, and select “Open full page”."],
+    [
+      "03-s2",
+      "Under “How people join”, choose “By rule, and manually”. Give the condition, here an email address ending, choose what happens when someone stops matching, and select “Check”."
+    ],
+    [
+      "04-s3",
+      "The check says how many people match now, and how many will be added or taken out. Select “Save rule”."
+    ],
+    [
+      "signoff",
+      "For more information and support on this topic, click “Need help?” at the bottom of the screen."
+    ]
+  ]
+}

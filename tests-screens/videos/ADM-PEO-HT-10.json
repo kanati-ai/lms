@@ -1,0 +1,33 @@
+{
+  "id": "ADM-PEO-HT-10",
+  "title": "Make someone a group's manager",
+  "sub": "Kanati LMS · Administrators · People",
+  "fromGuide": true,
+  "version": 1,
+  "history": [
+    {
+      "version": 1,
+      "date": "2026-12-09",
+      "note": "First version, on the screens of 1.0.0-beta.3."
+    }
+  ],
+  "lines": [
+    [
+      "01-opening",
+      "In this video you'll make someone a group's manager. They look after that group's people: adding them, enrolling them, and following their progress."
+    ],
+    ["02-s1", "Select “Groups”, under People, choose the group, and select “Open full page”."],
+    [
+      "03-s2",
+      "Under “Who manages this group”, enter the email address of someone with an account, and select “Add a manager”. A learner becomes a group manager, and keeps their own learning."
+    ],
+    [
+      "04-next",
+      "They see no other group's people. When they stop managing their last group, they're a learner again."
+    ],
+    [
+      "signoff",
+      "For more information and support on this topic, click “Need help?” at the bottom of the screen."
+    ]
+  ]
+}

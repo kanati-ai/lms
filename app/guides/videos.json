@@ -1,0 +1,449 @@
+{
+  "about": "Kanati's how-to videos for this release (decision 0103): for each guide that has one, its file in Kanati's video store (the guide's id and the version), title, length in seconds and playlist. A release carries its own list, so a site keeps the videos made for its own screens. A guide that is not listed shows no video.",
+  "videos": {
+    "ADM-AIS-HT-01": {
+      "file": "ADM-AIS-HT-01-v2",
+      "title": "Add your organisation's Claude key",
+      "seconds": 57,
+      "playlist": "Administrators"
+    },
+    "ADM-AIS-HT-02": {
+      "file": "ADM-AIS-HT-02-v4",
+      "title": "Connect your own Claude app",
+      "seconds": 71,
+      "playlist": "Administrators"
+    },
+    "ADM-CRS-HT-01": {
+      "file": "ADM-CRS-HT-01-v1",
+      "title": "Enrol people on a course",
+      "seconds": 46,
+      "playlist": "Administrators"
+    },
+    "ADM-CRS-HT-05": {
+      "file": "ADM-CRS-HT-05-v2",
+      "title": "Add a category or tag",
+      "seconds": 66,
+      "playlist": "Administrators"
+    },
+    "ADM-HLP-HT-01": {
+      "file": "ADM-HLP-HT-01-v2",
+      "title": "Set the support options",
+      "seconds": 55,
+      "playlist": "Administrators"
+    },
+    "ADM-HLP-HT-02": {
+      "file": "ADM-HLP-HT-02-v2",
+      "title": "Answer a help request",
+      "seconds": 51,
+      "playlist": "Administrators"
+    },
+    "ADM-HLP-HT-03": {
+      "file": "ADM-HLP-HT-03-v2",
+      "title": "Write Help's common questions",
+      "seconds": 55,
+      "playlist": "Administrators"
+    },
+    "ADM-HLP-HT-04": {
+      "file": "ADM-HLP-HT-04-v1",
+      "title": "Switch the getting-started courses off",
+      "seconds": 49,
+      "playlist": "Administrators"
+    },
+    "ADM-MSG-HT-01": {
+      "file": "ADM-MSG-HT-01-v1",
+      "title": "Change an email's wording, or switch it off",
+      "seconds": 67,
+      "playlist": "Administrators"
+    },
+    "ADM-MSG-HT-02": {
+      "file": "ADM-MSG-HT-02-v1",
+      "title": "Find an email in the log and send it again",
+      "seconds": 52,
+      "playlist": "Administrators"
+    },
+    "ADM-PEO-HT-01": {
+      "file": "ADM-PEO-HT-01-v1",
+      "title": "Add a person",
+      "seconds": 46,
+      "playlist": "Administrators"
+    },
+    "ADM-PEO-HT-02": {
+      "file": "ADM-PEO-HT-02-v6",
+      "title": "Add people from a spreadsheet",
+      "seconds": 117,
+      "playlist": "Administrators"
+    },
+    "ADM-PEO-HT-03": {
+      "file": "ADM-PEO-HT-03-v1",
+      "title": "Make a group",
+      "seconds": 48,
+      "playlist": "Administrators"
+    },
+    "ADM-PEO-HT-04": {
+      "file": "ADM-PEO-HT-04-v2",
+      "title": "Deactivate or reactivate a person",
+      "seconds": 58,
+      "playlist": "Administrators"
+    },
+    "ADM-PEO-HT-05": {
+      "file": "ADM-PEO-HT-05-v1",
+      "title": "Send the welcome email",
+      "seconds": 53,
+      "playlist": "Administrators"
+    },
+    "ADM-PEO-HT-06": {
+      "file": "ADM-PEO-HT-06-v1",
+      "title": "View the site as a learner",
+      "seconds": 48,
+      "playlist": "Administrators"
+    },
+    "ADM-PEO-HT-07": {
+      "file": "ADM-PEO-HT-07-v1",
+      "title": "Read a person's page and download their record",
+      "seconds": 54,
+      "playlist": "Administrators"
+    },
+    "ADM-PEO-HT-08": {
+      "file": "ADM-PEO-HT-08-v3",
+      "title": "Add people to a group",
+      "seconds": 52,
+      "playlist": "Administrators"
+    },
+    "ADM-PEO-HT-09": {
+      "file": "ADM-PEO-HT-09-v1",
+      "title": "Fill a group by a rule",
+      "seconds": 58,
+      "playlist": "Administrators"
+    },
+    "ADM-PEO-HT-10": {
+      "file": "ADM-PEO-HT-10-v1",
+      "title": "Make someone a group's manager",
+      "seconds": 55,
+      "playlist": "Administrators"
+    },
+    "ADM-PEO-HT-11": {
+      "file": "ADM-PEO-HT-11-v2",
+      "title": "Make your own user type",
+      "seconds": 63,
+      "playlist": "Administrators"
+    },
+    "ADM-PEO-HT-12": {
+      "file": "ADM-PEO-HT-12-v2",
+      "title": "Add a profile field",
+      "seconds": 92,
+      "playlist": "Administrators"
+    },
+    "ADM-PEO-HT-13": {
+      "file": "ADM-PEO-HT-13-v1",
+      "title": "Reset someone's progress",
+      "seconds": 53,
+      "playlist": "Administrators"
+    },
+    "ADM-RPT-HT-01": {
+      "file": "ADM-RPT-HT-01-v1",
+      "title": "Run and export a report",
+      "seconds": 40,
+      "playlist": "Administrators"
+    },
+    "ADM-RPT-HT-02": {
+      "file": "ADM-RPT-HT-02-v3",
+      "title": "Set up certificates",
+      "seconds": 61,
+      "playlist": "Administrators"
+    },
+    "ADM-RPT-HT-03": {
+      "file": "ADM-RPT-HT-03-v2",
+      "title": "Connect another learning tool to the record store",
+      "seconds": 68,
+      "playlist": "Administrators"
+    },
+    "ADM-SEC-HT-01": {
+      "file": "ADM-SEC-HT-01-v2",
+      "title": "Publish the terms of use and privacy notice",
+      "seconds": 59,
+      "playlist": "Administrators"
+    },
+    "ADM-SEC-HT-02": {
+      "file": "ADM-SEC-HT-02-v1",
+      "title": "Choose how long people stay signed in",
+      "seconds": 47,
+      "playlist": "Administrators"
+    },
+    "ADM-SEC-HT-03": {
+      "file": "ADM-SEC-HT-03-v1",
+      "title": "Let people sign themselves up",
+      "seconds": 50,
+      "playlist": "Administrators"
+    },
+    "ADM-SEC-HT-04": {
+      "file": "ADM-SEC-HT-04-v1",
+      "title": "Turn on the second sign-in check (MFA) for a user type",
+      "seconds": 51,
+      "playlist": "Administrators"
+    },
+    "ADM-SEC-HT-05": {
+      "file": "ADM-SEC-HT-05-v1",
+      "title": "Change how long records are kept",
+      "seconds": 44,
+      "playlist": "Administrators"
+    },
+    "ADM-SEC-HT-06": {
+      "file": "ADM-SEC-HT-06-v1",
+      "title": "Undo a change",
+      "seconds": 38,
+      "playlist": "Administrators"
+    },
+    "ADM-SEC-HT-07": {
+      "file": "ADM-SEC-HT-07-v1",
+      "title": "Answer a request to see or delete someone's data",
+      "seconds": 59,
+      "playlist": "Administrators"
+    },
+    "ADM-SEC-HT-08": {
+      "file": "ADM-SEC-HT-08-v1",
+      "title": "Choose when security alerts are sent",
+      "seconds": 48,
+      "playlist": "Administrators"
+    },
+    "ADM-SET-HT-01": {
+      "file": "ADM-SET-HT-01-v2",
+      "title": "Brand the site",
+      "seconds": 54,
+      "playlist": "Administrators"
+    },
+    "ADM-SET-HT-02": {
+      "file": "ADM-SET-HT-02-v1",
+      "title": "Use your own words with Labels",
+      "seconds": 54,
+      "playlist": "Administrators"
+    },
+    "ADM-SET-HT-03": {
+      "file": "ADM-SET-HT-03-v1",
+      "title": "Choose a skin",
+      "seconds": 49,
+      "playlist": "Administrators"
+    },
+    "AUT-AIS-HT-01": {
+      "file": "AUT-AIS-HT-01-v3",
+      "title": "Connect your own Claude app",
+      "seconds": 77,
+      "playlist": "Course designers"
+    },
+    "AUT-AIS-HT-02": {
+      "file": "AUT-AIS-HT-02-v3",
+      "title": "Send work to Claude and check its drafts",
+      "seconds": 80,
+      "playlist": "Course designers"
+    },
+    "AUT-CRS-HT-01": {
+      "file": "AUT-CRS-HT-01-v1",
+      "title": "Start a new course",
+      "seconds": 69,
+      "playlist": "Course designers"
+    },
+    "AUT-CRS-HT-02": {
+      "file": "AUT-CRS-HT-02-v1",
+      "title": "Write the brief",
+      "seconds": 67,
+      "playlist": "Course designers"
+    },
+    "AUT-CRS-HT-03": {
+      "file": "AUT-CRS-HT-03-v1",
+      "title": "Plan the modules",
+      "seconds": 60,
+      "playlist": "Course designers"
+    },
+    "AUT-CRS-HT-04": {
+      "file": "AUT-CRS-HT-04-v2",
+      "title": "Write a page",
+      "seconds": 58,
+      "playlist": "Course designers"
+    },
+    "AUT-CRS-HT-05": {
+      "file": "AUT-CRS-HT-05-v2",
+      "title": "Make a question bank",
+      "seconds": 53,
+      "playlist": "Course designers"
+    },
+    "AUT-CRS-HT-06": {
+      "file": "AUT-CRS-HT-06-v2",
+      "title": "Write a question",
+      "seconds": 57,
+      "playlist": "Course designers"
+    },
+    "AUT-CRS-HT-07": {
+      "file": "AUT-CRS-HT-07-v2",
+      "title": "Import questions from a spreadsheet",
+      "seconds": 64,
+      "playlist": "Course designers"
+    },
+    "AUT-CRS-HT-08": {
+      "file": "AUT-CRS-HT-08-v1",
+      "title": "Choose how the course looks",
+      "seconds": 67,
+      "playlist": "Course designers"
+    },
+    "AUT-CRS-HT-09": {
+      "file": "AUT-CRS-HT-09-v1",
+      "title": "Choose who gets the course",
+      "seconds": 48,
+      "playlist": "Course designers"
+    },
+    "AUT-CRS-HT-10": {
+      "file": "AUT-CRS-HT-10-v2",
+      "title": "Check a course and send it for review",
+      "seconds": 56,
+      "playlist": "Course designers"
+    },
+    "AUT-CRS-HT-11": {
+      "file": "AUT-CRS-HT-11-v2",
+      "title": "Publish a course",
+      "seconds": 60,
+      "playlist": "Course designers"
+    },
+    "AUT-CRS-HT-12": {
+      "file": "AUT-CRS-HT-12-v1",
+      "title": "Add a SCORM package to a course",
+      "seconds": 61,
+      "playlist": "Course designers"
+    },
+    "AUT-CRS-HT-13": {
+      "file": "AUT-CRS-HT-13-v2",
+      "title": "Add a cmi5 or xAPI course",
+      "seconds": 66,
+      "playlist": "Course designers"
+    },
+    "AUT-CRS-HT-14": {
+      "file": "AUT-CRS-HT-14-v2",
+      "title": "Copy a course",
+      "seconds": 43,
+      "playlist": "Course designers"
+    },
+    "AUT-CRS-HT-15": {
+      "file": "AUT-CRS-HT-15-v2",
+      "title": "Add a course's sources",
+      "seconds": 53,
+      "playlist": "Course designers"
+    },
+    "AUT-CRS-HT-16": {
+      "file": "AUT-CRS-HT-16-v2",
+      "title": "Preview a course as a learner",
+      "seconds": 44,
+      "playlist": "Course designers"
+    },
+    "AUT-EXM-HT-01": {
+      "file": "AUT-EXM-HT-01-v1",
+      "title": "Set up an exam",
+      "seconds": 66,
+      "playlist": "Course designers"
+    },
+    "AUT-EXM-HT-02": {
+      "file": "AUT-EXM-HT-02-v3",
+      "title": "Choose an exam's integrity settings",
+      "seconds": 67,
+      "playlist": "Course designers"
+    },
+    "AUT-REV-HT-01": {
+      "file": "AUT-REV-HT-01-v3",
+      "title": "Answer review comments",
+      "seconds": 72,
+      "playlist": "Course designers"
+    },
+    "LED-CRS-HT-01": {
+      "file": "LED-CRS-HT-01-v2",
+      "title": "Enrol your group's people on a course",
+      "seconds": 57,
+      "playlist": "Group managers"
+    },
+    "LED-HLP-HT-01": {
+      "file": "LED-HLP-HT-01-v2",
+      "title": "Answer your group's help requests",
+      "seconds": 62,
+      "playlist": "Group managers"
+    },
+    "LED-PEO-HT-01": {
+      "file": "LED-PEO-HT-01-v1",
+      "title": "Add a person to your group",
+      "seconds": 71,
+      "playlist": "Group managers"
+    },
+    "LED-PEO-HT-02": {
+      "file": "LED-PEO-HT-02-v1",
+      "title": "Follow your group's progress",
+      "seconds": 59,
+      "playlist": "Group managers"
+    },
+    "LED-RPT-HT-01": {
+      "file": "LED-RPT-HT-01-v1",
+      "title": "Run and export a report on your group",
+      "seconds": 55,
+      "playlist": "Group managers"
+    },
+    "LRN-EXM-HT-01": {
+      "file": "LRN-EXM-HT-01-v2",
+      "title": "Take an exam",
+      "seconds": 86,
+      "playlist": "Learners"
+    },
+    "LRN-HLP-HT-01": {
+      "file": "LRN-HLP-HT-01-v3",
+      "title": "Ask for help from a page",
+      "seconds": 78,
+      "playlist": "Learners"
+    },
+    "LRN-LRN-HT-01": {
+      "file": "LRN-LRN-HT-01-v3",
+      "title": "Find and start a course",
+      "seconds": 71,
+      "playlist": "Learners"
+    },
+    "LRN-LRN-HT-02": {
+      "file": "LRN-LRN-HT-02-v3",
+      "title": "Move round a course",
+      "seconds": 86,
+      "playlist": "Learners"
+    },
+    "LRN-REC-HT-01": {
+      "file": "LRN-REC-HT-01-v2",
+      "title": "Download a certificate or your record",
+      "seconds": 84,
+      "playlist": "Learners"
+    },
+    "LRN-SEC-HT-01": {
+      "file": "LRN-SEC-HT-01-v2",
+      "title": "Download your data or ask for your account to be deleted",
+      "seconds": 78,
+      "playlist": "Learners"
+    },
+    "LRN-STA-HT-01": {
+      "file": "LRN-STA-HT-01-v2",
+      "title": "Sign in, on this device or another",
+      "seconds": 81,
+      "playlist": "Learners"
+    },
+    "LRN-STA-HT-02": {
+      "file": "LRN-STA-HT-02-v2",
+      "title": "Change your name and how the site looks",
+      "seconds": 78,
+      "playlist": "Learners"
+    },
+    "REP-RPT-HT-01": {
+      "file": "REP-RPT-HT-01-v1",
+      "title": "Run and export a report",
+      "seconds": 55,
+      "playlist": "Reporters"
+    },
+    "REV-REV-HT-01": {
+      "file": "REV-REV-HT-01-v1",
+      "title": "Check a draft and leave comments",
+      "seconds": 75,
+      "playlist": "Reviewers"
+    },
+    "REV-REV-HT-02": {
+      "file": "REV-REV-HT-02-v2",
+      "title": "Approve a draft or ask for changes",
+      "seconds": 57,
+      "playlist": "Reviewers"
+    }
+  }
+}

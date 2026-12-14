@@ -1,0 +1,43 @@
+{
+  "id": "AUT-CRS-HT-08",
+  "title": "Choose how the course looks",
+  "sub": "Kanati LMS · Course designers · Courses",
+  "fromGuide": true,
+  "version": 1,
+  "history": [
+    {
+      "version": 1,
+      "date": "2026-12-09",
+      "note": "First version, on the screens of 1.0.0-beta.3."
+    }
+  ],
+  "lines": [
+    [
+      "01-opening",
+      "In this video you'll give a course its own icon and colours, and check its catalogue card. Until you choose, it has an automatic icon and the site's colours."
+    ],
+    [
+      "02-s1",
+      "In “Edit course home”, select the icon. Keep the “Automatic” icon, ask Claude to draw three, choose a picture and a background colour, or upload your own."
+    ],
+    ["03-s2", "Under “Preview”, check the catalogue card, and add a “Short name” to show under the icon."],
+    [
+      "04-s3",
+      "For the colours of the course's pages, select “Course look” on “Design”. Choose the site's colours, a ready-made scheme, or your own."
+    ],
+    [
+      "05-next",
+      "Shades are adjusted so words stay readable in light and dark. You can add a course logo and a background here too."
+    ],
+    [
+      "signoff",
+      "For more information and support on this topic, click “Need help?” at the bottom of the screen."
+    ]
+  ],
+  "cues": {
+    "05-next": {
+      "a course logo": "Course logo",
+      "a background": "Background"
+    }
+  }
+}

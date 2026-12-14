@@ -1,0 +1,33 @@
+{
+  "id": "ADM-MSG-HT-02",
+  "title": "Find an email in the log and send it again",
+  "sub": "Kanati LMS · Administrators · Messages",
+  "fromGuide": true,
+  "version": 1,
+  "history": [
+    {
+      "version": 1,
+      "date": "2026-12-09",
+      "note": "First version, on the screens of 1.0.0-beta.3."
+    }
+  ],
+  "lines": [
+    [
+      "01-opening",
+      "In this video you'll find an email in the log, and send it again. The log keeps every email the site's sent, for 12 months."
+    ],
+    ["02-s1", "Select “Notifications and email log”, under Messages, then “Email log”."],
+    [
+      "03-s2",
+      "Type a name or email address in the search box. “Filters” chooses a status, an email, a group or a period. Select “Show”."
+    ],
+    [
+      "04-s3",
+      "Choose an email to see what happened to it, and the likely cause of any problem. Select “Send again”."
+    ],
+    [
+      "signoff",
+      "For more information and support on this topic, click “Need help?” at the bottom of the screen."
+    ]
+  ]
+}

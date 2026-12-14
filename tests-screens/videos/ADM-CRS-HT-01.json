@@ -1,0 +1,30 @@
+{
+  "id": "ADM-CRS-HT-01",
+  "title": "Enrol people on a course",
+  "sub": "Kanati LMS · Administrators · Courses",
+  "fromGuide": true,
+  "version": 1,
+  "history": [
+    {
+      "version": 1,
+      "date": "2026-12-09",
+      "note": "First version, on the screens of 1.0.0-beta.3."
+    }
+  ],
+  "lines": [
+    ["01-opening", "In this video you'll put people, or a whole group, on a course."],
+    [
+      "02-s1",
+      "Open the course from “Courses”, go to its “Publish” stage, and select “Learners and enrolment”."
+    ],
+    ["03-s2", "Select “Enrol people”, at the top of the page."],
+    [
+      "04-s3",
+      "Enter their email addresses, one to a line, and select “Enrol”. To enrol a group, choose it instead. People who join the group later are enrolled too."
+    ],
+    [
+      "signoff",
+      "For more information and support on this topic, click “Need help?” at the bottom of the screen."
+    ]
+  ]
+}

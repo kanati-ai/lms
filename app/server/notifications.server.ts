@@ -17,6 +17,7 @@ import { queuedNote } from "~/server/email-pace.server";
 import { longDate, type QueueItem, queueEmails, sentToday } from "~/server/email-queue.server";
 import { followUpReminders, lessonReminders } from "~/server/learner-plan.server";
 import { sessionReminders } from "~/server/live-sessions.server";
+import { peopleOfTypes } from "~/server/people-of-types.server";
 import { compareNames } from "~/server/people-store.server";
 import { leftOutWords, remindedRecently } from "~/server/reminders.server";
 
@@ -404,9 +405,9 @@ const ATTENTION_WORDS: Record<string, (n: number) => string> = {
 /** "Needs your attention" for each member of staff who can manage people, in words. */
 async function adminSummaries(db: Database, now: Date, siteName?: string) {
   const custom = (await loadSettings(db, siteName)).userTypes.custom as CustomType[];
-  const staff = await db
-    .select({ id: user.id, email: user.email, role: user.role, banned: user.banned })
-    .from(user);
+  const staff = await peopleOfTypes(db, custom, (key) =>
+    userTypeOf(key, custom).permissions.includes("people.manage"),
+  );
   const out: { userId: string; email: string; data: Record<string, unknown> }[] = [];
   for (const p of staff) {
     if (p.banned) continue;

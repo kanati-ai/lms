@@ -1,0 +1,52 @@
+{
+  "id": "AUT-EXM-HT-02",
+  "title": "Choose an exam's integrity settings",
+  "sub": "Kanati LMS · Course designers · Exams",
+  "fromGuide": true,
+  "version": 3,
+  "history": [
+    {
+      "version": 1,
+      "date": "2026-12-09",
+      "note": "First version, on the screens of 1.0.0-beta.3."
+    },
+    {
+      "version": 2,
+      "date": "2026-12-12",
+      "note": "Moved from the administrators' guides to the course designers' (was ADM-EXM-HT-01); same words, new opening card."
+    },
+    {
+      "version": 3,
+      "date": "2026-12-12",
+      "note": "Re-recorded: the box for a section that opens with the step now comes as it is named."
+    }
+  ],
+  "lines": [
+    [
+      "01-opening",
+      "In this video you'll decide what an exam records about each attempt, and which answer patterns it flags for a person to look at. A flag never changes a result."
+    ],
+    ["02-s1", "Open the course in the builder, go to the exam, and find its “Exam integrity” settings."],
+    [
+      "03-s2",
+      "Under “A record of each attempt”, tick the box to record leaving the page, pasting, and the time on each question. With it on, you can ask candidates to use full screen. They're told before they start."
+    ],
+    [
+      "04-s3",
+      "Under “Answer-pattern checks after the exam”, tick the checks you want, and set their limits. Anything flagged goes to the “Exam integrity” report."
+    ],
+    [
+      "signoff",
+      "For more information and support on this topic, click “Need help?” at the bottom of the screen."
+    ]
+  ],
+  "cues": {
+    "02-s1": {
+      "go to the exam": {
+        "role": "button",
+        "name": "Final exam",
+        "click": true
+      }
+    }
+  }
+}

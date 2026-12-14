@@ -11,6 +11,21 @@ import { type CustomType, can, isStaff, typesChangeAllowed, userTypeOf, within }
 import { phoneBarFor } from "~/config/phone-bar";
 import type { Condition, FieldDef } from "~/config/profile-fields";
 import { meetsRule } from "~/config/profile-fields";
+import {
+  COURSE_TOUR,
+  DASHBOARD_TOUR,
+  DESIGN_TOUR,
+  ENROL_TOUR,
+  HOME_TOUR,
+  PAGE_TOUR,
+  PEOPLE_TOUR,
+  REPORTS_TOUR,
+  REVIEW_TOUR,
+  SETTINGS_TOUR,
+  TEAM_TOUR,
+  tourForScreen,
+} from "~/config/role-tours";
+import { mayTakeTour, offerTour, type TourPerson, withTourSeen } from "~/config/tour-offer";
 import { requireIntegrations } from "~/integrations/guard.server";
 import { requireAddons } from "~/server/addons/guard.server";
 import { BRIEFINGS, briefingFor, getBriefingTool, rolesFor } from "~/server/briefings.server";
@@ -505,5 +520,72 @@ describe("B50 every role's briefing says what Claude does, prepares and never do
     const both = getBriefingTool(["designer", "reviewer"], "", "Northfield").text;
     expect(both).toContain("## Acting for a course designer");
     expect(both).toContain("## Acting for a reviewer");
+  });
+});
+
+describe("B51 a tour is offered and started only on its own screen, to someone who can use that screen", () => {
+  const as = (permissions: string[], more: Partial<TourPerson> = {}): TourPerson => ({
+    permissions,
+    groupManager: false,
+    ...more,
+  });
+  const learner = as([]);
+  it("B51 Settings: for someone who looks after settings; not for a learner or someone who only sees reports", () => {
+    expect(mayTakeTour(SETTINGS_TOUR, as(["settings.manage"]))).toBe(true);
+    expect(mayTakeTour(SETTINGS_TOUR, learner)).toBe(false);
+    expect(mayTakeTour(SETTINGS_TOUR, as(["reports.view"]))).toBe(false);
+  });
+  it("B51 Reports: for someone who can see reports; not for a learner", () => {
+    expect(mayTakeTour(REPORTS_TOUR, as(["reports.view"]))).toBe(true);
+    expect(mayTakeTour(REPORTS_TOUR, learner)).toBe(false);
+  });
+  it("B51 Your group: for a group's manager; not for someone who manages no group", () => {
+    expect(mayTakeTour(TEAM_TOUR, as([], { groupManager: true }))).toBe(true);
+    expect(mayTakeTour(TEAM_TOUR, as(["people.manage"]))).toBe(false);
+  });
+  it("B51 the designers' tours: for someone who builds courses; Reviewing a course: only for a reviewer of that course", () => {
+    expect(mayTakeTour(DESIGN_TOUR, as(["courses.manage"]))).toBe(true);
+    expect(mayTakeTour(PAGE_TOUR, as(["courses.manage"]))).toBe(true);
+    expect(mayTakeTour(DESIGN_TOUR, as(["courses.review"]))).toBe(false);
+    expect(mayTakeTour(REVIEW_TOUR, as(["courses.review"], { reviewer: true }))).toBe(true);
+    expect(mayTakeTour(REVIEW_TOUR, as(["courses.manage", "courses.review"], { reviewer: false }))).toBe(
+      false,
+    );
+  });
+  it("B51 Your Home and Taking a course: for everyone signed in; the Dashboard only for someone with administration rights", () => {
+    expect(mayTakeTour(HOME_TOUR, learner)).toBe(true);
+    expect(mayTakeTour(COURSE_TOUR, learner)).toBe(true);
+    expect(mayTakeTour(DASHBOARD_TOUR, learner)).toBe(false);
+    expect(mayTakeTour(DASHBOARD_TOUR, as(["reports.view"]))).toBe(true);
+    expect(mayTakeTour(PEOPLE_TOUR, as(["people.manage"]))).toBe(true);
+    expect(mayTakeTour(ENROL_TOUR, as(["courses.manage"]))).toBe(true);
+    expect(mayTakeTour(ENROL_TOUR, as(["reports.view"]))).toBe(false);
+  });
+  it("B51 each screen gives its own tour, and a screen without one gives none", () => {
+    expect(tourForScreen("/home")?.id).toBe("home");
+    expect(tourForScreen("/learn/c1")?.id).toBe("course");
+    expect(tourForScreen("/admin")?.id).toBe("dashboard");
+    expect(tourForScreen("/admin/people")?.id).toBe("people");
+    expect(tourForScreen("/admin/courses/c1/learners")?.id).toBe("enrol");
+    expect(tourForScreen("/admin/reports")?.id).toBe("reports");
+    expect(tourForScreen("/admin/settings")?.id).toBe("settings");
+    expect(tourForScreen("/manage/g1")?.id).toBe("team");
+    expect(tourForScreen("/admin/people/u1")).toBeNull();
+    expect(tourForScreen("/learn/c1/about")).toBeNull();
+    expect(tourForScreen("/account")).toBeNull();
+  });
+});
+
+describe("B52 a tour is offered unprompted at most once to each person", () => {
+  const person: TourPerson = { permissions: [], groupManager: false };
+  const site = { tourOn: true, visitorDemo: false };
+  it("B52 never seen: offered", () => {
+    expect(offerTour(HOME_TOUR, person, { ...site, seen: [] })).toBe(true);
+  });
+  it("B52 finished, skipped or declined: not offered again; Help still starts it", () => {
+    const seen = withTourSeen([], "home");
+    expect(offerTour(HOME_TOUR, person, { ...site, seen })).toBe(false);
+    expect(mayTakeTour(HOME_TOUR, person)).toBe(true);
+    expect(withTourSeen(seen, "home")).toEqual(["home"]);
   });
 });

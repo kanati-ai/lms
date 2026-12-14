@@ -1,0 +1,41 @@
+{
+  "id": "ADM-PEO-HT-13",
+  "title": "Reset someone's progress",
+  "sub": "Kanati LMS · Administrators · People",
+  "fromGuide": true,
+  "version": 1,
+  "history": [
+    {
+      "version": 1,
+      "date": "2026-12-09",
+      "note": "First version, on the screens of 1.0.0-beta.3."
+    }
+  ],
+  "lines": [
+    [
+      "01-opening",
+      "In this video you'll start someone's course again, for example after a long break. Their earlier record is kept."
+    ],
+    ["02-s1", "Select “People”, choose the person, then “Open full page”."],
+    [
+      "03-s2",
+      "Under “Courses”, the menu beside each course has “Reset progress on” that course. Give a reason if you like, and confirm."
+    ],
+    [
+      "04-s3",
+      "“Progress resets”, under People, lists every reset and extra attempt. Choose one to see it in full, or “Download spreadsheet” to take the list away."
+    ],
+    [
+      "signoff",
+      "For more information and support on this topic, click “Need help?” at the bottom of the screen."
+    ]
+  ],
+  "cues": {
+    "03-s2": {
+      "the menu beside each course": {
+        "text": "Actions for",
+        "click": true
+      }
+    }
+  }
+}

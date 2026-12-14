@@ -1,0 +1,50 @@
+{
+  "id": "AUT-CRS-HT-15",
+  "title": "Add a course's sources",
+  "sub": "Kanati LMS · Course designers · Courses",
+  "fromGuide": true,
+  "version": 2,
+  "history": [
+    {
+      "version": 1,
+      "date": "2026-12-09",
+      "note": "First version, on the screens of 1.0.0-beta.3."
+    },
+    {
+      "version": 2,
+      "date": "2026-12-12",
+      "note": "Moved from the administrators' guides to the course designers' (was ADM-CRS-HT-04); same words, new opening card."
+    }
+  ],
+  "lines": [
+    [
+      "01-opening",
+      "In this video you'll keep the documents a course is built from with the course. Learners never see them, and Claude reads them when you ask it to work on the course."
+    ],
+    ["02-s1", "In the course builder, open “More for this course” in the top bar, and select “Sources”."],
+    [
+      "03-s2",
+      "Under “Add sources”, choose the files, say what each is for under “Use”, and select “Upload”."
+    ],
+    [
+      "04-s3",
+      "Each source says whether Claude can read it. The three dots beside it rename it, replace it with a newer version, or remove it."
+    ],
+    [
+      "signoff",
+      "For more information and support on this topic, click “Need help?” at the bottom of the screen."
+    ]
+  ],
+  "cues": {
+    "04-s3": {
+      "whether Claude can read it": {
+        "text": "Claude can read this"
+      },
+      "The three dots": {
+        "role": "button",
+        "name": "Actions for",
+        "click": true
+      }
+    }
+  }
+}

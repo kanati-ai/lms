@@ -806,6 +806,11 @@ export function TourPop({
               <i key={s.target + s.heading} className={j === i ? "on" : ""} />
             ))}
           </span>
+          {!last && (
+            <button type="button" className="k-lnk k-tour-skip min-h-10 cursor-pointer" onClick={onClose}>
+              Skip
+            </button>
+          )}
           <button
             type="button"
             className="k-btn k-btn-alt k-btn-sm"

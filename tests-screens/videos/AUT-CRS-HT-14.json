@@ -1,0 +1,34 @@
+{
+  "id": "AUT-CRS-HT-14",
+  "title": "Copy a course",
+  "sub": "Kanati LMS · Course designers · Courses",
+  "fromGuide": true,
+  "version": 2,
+  "history": [
+    {
+      "version": 1,
+      "date": "2026-12-09",
+      "note": "First version, on the screens of 1.0.0-beta.3."
+    },
+    {
+      "version": 2,
+      "date": "2026-12-12",
+      "note": "Moved from the administrators' guides to the course designers' (was ADM-CRS-HT-03); same words, new opening card."
+    }
+  ],
+  "lines": [
+    [
+      "01-opening",
+      "In this video you'll start a new course from one you've already published, and change only what's different."
+    ],
+    ["02-s1", "Select “Courses”, then “New course”. Under “Copy one of yours”, choose the course to copy."],
+    [
+      "03-s2",
+      "Select “Copy it”. The copy opens as a draft, with “Copy of” before its name. It has none of the original's learners or results."
+    ],
+    [
+      "signoff",
+      "For more information and support on this topic, click “Need help?” at the bottom of the screen."
+    ]
+  ]
+}

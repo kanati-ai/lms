@@ -1,7 +1,10 @@
 import { data } from "react-router";
 import { GuideText } from "~/components/guide-text";
+import { GuideVideo } from "~/components/guide-video";
 import { RoutePopup, RoutePopupClose } from "~/components/route-popup";
 import { KINDS, READER_LABELS, shotPath } from "~/config/guides";
+import { videoFor } from "~/config/help-videos";
+import { loadSettings } from "~/config/store.server";
 import { guidesFor } from "~/server/guides.server";
 import { servicesContext } from "~/server/services";
 import { requireUser } from "~/server/session.server";
@@ -25,10 +28,12 @@ export async function loader({ request, context, params }: Route.LoaderArgs) {
   const user = await requireUser(services, request);
   const g = (await guidesFor(services, user)).find((x) => x.id === params.guideId);
   if (!g) throw data("That guide could not be found.", { status: 404 });
-  return { g, version: pkg.version };
+  // Its video, if the release lists one and the organisation has Kanati's videos on (rules L16, K23).
+  const video = videoFor(g.id, (await loadSettings(services.db, services.siteName)).help.videosOn);
+  return { g, version: pkg.version, video };
 }
 
-export default function GuidePage({ loaderData: { g, version } }: Route.ComponentProps) {
+export default function GuidePage({ loaderData: { g, version, video } }: Route.ComponentProps) {
   if (g.kind === "answer")
     return (
       <RoutePopup title={<GuideText text={g.title} />} back="/guides">
@@ -57,6 +62,7 @@ export default function GuidePage({ loaderData: { g, version } }: Route.Componen
           {KINDS[g.kind]} for {READER_LABELS[g.reader].toLowerCase()} · Checked against version {version}
         </p>
       </div>
+      {video && <GuideVideo video={video} />}
       <div className="k-dtile k-gstep mb-3">
         <p className="k-gsum">
           <GuideText text={g.summary} />

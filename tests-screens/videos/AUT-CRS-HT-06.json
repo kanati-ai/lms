@@ -1,0 +1,41 @@
+{
+  "id": "AUT-CRS-HT-06",
+  "title": "Write a question",
+  "sub": "Kanati LMS · Course designers · Question banks",
+  "fromGuide": true,
+  "version": 2,
+  "history": [
+    {
+      "version": 1,
+      "date": "2026-12-09",
+      "note": "First version, on the screens of 1.0.0-beta.3."
+    },
+    {
+      "version": 2,
+      "date": "2026-12-12",
+      "note": "Re-recorded: the box for a section that opens with the step now comes as it is named."
+    }
+  ],
+  "lines": [
+    [
+      "01-opening",
+      "In this video you'll add a question to a bank, so knowledge checks and exams can use it."
+    ],
+    [
+      "02-s1",
+      "Open the bank from “Question banks”. Select “Add a question”, and choose the kind, for example “True or false”."
+    ],
+    [
+      "03-s2",
+      "Write the “Question” and its answer, and give it a “Topic”. Set “Status” to ready to use when it's finished. A draft isn't used yet."
+    ],
+    [
+      "04-s3",
+      "Select “Save question”. If learners have already answered it, a change makes a new version, and they keep the one they saw."
+    ],
+    [
+      "signoff",
+      "For more information and support on this topic, click “Need help?” at the bottom of the screen."
+    ]
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "id": "ADM-SEC-HT-05",
+  "title": "Change how long records are kept",
+  "sub": "Kanati LMS · Administrators · Settings",
+  "fromGuide": true,
+  "version": 1,
+  "history": [
+    {
+      "version": 1,
+      "date": "2026-12-09",
+      "note": "First version, on the screens of 1.0.0-beta.3."
+    }
+  ],
+  "lines": [
+    [
+      "01-opening",
+      "In this video you'll choose how long the site keeps each kind of record, before the hourly clear-out deletes it."
+    ],
+    [
+      "02-s1",
+      "Select “Data retention”, under Settings. Choose a new period for each kind of record, here two years for the “Email log”. Select “Review and save”."
+    ],
+    ["03-s2", "Check the change, and select “Save 1 change”. The next clear-out uses the new periods."],
+    [
+      "signoff",
+      "For more information and support on this topic, click “Need help?” at the bottom of the screen."
+    ]
+  ]
+}

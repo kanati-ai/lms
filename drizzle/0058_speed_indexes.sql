@@ -1,0 +1,2 @@
+CREATE INDEX "certificates_enrolment_idx" ON "certificates" USING btree ("enrolment_id");--> statement-breakpoint
+CREATE INDEX "learning_time_day_user_idx" ON "learning_time" USING btree ("day","user_id");

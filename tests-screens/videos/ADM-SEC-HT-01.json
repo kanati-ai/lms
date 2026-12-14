@@ -1,0 +1,50 @@
+{
+  "id": "ADM-SEC-HT-01",
+  "title": "Publish the terms of use and privacy notice",
+  "sub": "Kanati LMS · Administrators · Settings",
+  "fromGuide": true,
+  "version": 2,
+  "history": [
+    {
+      "version": 1,
+      "date": "2026-12-09",
+      "note": "First version, on the screens of 1.0.0-beta.3."
+    },
+    {
+      "version": 2,
+      "date": "2026-12-12",
+      "note": "The terms are accepted on screen as the voice says so."
+    }
+  ],
+  "lines": [
+    [
+      "01-opening",
+      "In this video you'll publish your terms of use and privacy notice. Everyone accepts them before using the site, and again when you change them."
+    ],
+    [
+      "02-s1",
+      "Select “Terms and privacy”, under Settings, then “Write the first version”. Write or paste the text, then select “Preview as a learner”."
+    ],
+    [
+      "03-s2",
+      "Select “Publish version 1”. Everyone, you included, is asked to accept the terms before carrying on: tick “I accept the terms of use”, and select “Get started”. Do the same for the privacy notice."
+    ],
+    [
+      "signoff",
+      "For more information and support on this topic, click “Need help?” at the bottom of the screen."
+    ]
+  ],
+  "cues": {
+    "03-s2": {
+      "tick “I accept the terms of use”": {
+        "label": "I accept the terms of use",
+        "click": true
+      },
+      "select “Get started”": {
+        "role": "button",
+        "name": "Get started",
+        "click": true
+      }
+    }
+  }
+}

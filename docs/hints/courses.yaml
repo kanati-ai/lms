@@ -6,14 +6,14 @@ hints:
     text: >-
       The short name goes under the course's icon on Learning and Home, where a long title would be cut short.
       The summary is the one line on the Catalogue card and at the top of the course home.
-    guide: ADM-CRS-HT-02
+    guide: AUT-CRS-HT-02
   - id: builder.outcomes
     screens: [/admin/courses/:courseId]
     part: Learning outcomes
     text: >-
       Learners see these first on the course home, under You will be able to. Once items or questions are tied
       to an outcome, it shows how many of each it has, so an outcome nothing teaches or tests stands out.
-    guide: ADM-CRS-HT-02
+    guide: AUT-CRS-HT-02
   - id: builder.order
     screens: [/admin/courses/:courseId]
     part: Order
@@ -50,7 +50,7 @@ hints:
     text: >-
       This counts what Checks on the Design screen lists, which is the same list the site uses to decide whether the
       course can go for review. Each has Fix, which takes you to the place that needs it.
-    guide: ADM-RVW-HT-01
+    guide: AUT-CRS-HT-10
   - id: builder.completion
     screens: [/admin/courses/:courseId]
     part: Complete when

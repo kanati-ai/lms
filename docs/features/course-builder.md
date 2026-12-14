@@ -798,6 +798,8 @@ A tour walks round the screen you are on, a step at a time. Each step lights one
 
 A step whose thing is not on the screen is left out. The words of every tour are in `app/config/role-tours.ts`.
 
+From 9 December 2026 (decision 0102) each of these tours is also offered once, the first time a person who builds courses (or, for Reviewing a course, a reviewer of that course) opens its screen, and learners, administrators and group managers have tours of their own screens on the same terms.
+
 ## Blocks and Look parts from add-ons
 
 An add-on switched on may add kinds of block to Content's palette and parts to Look (`docs/features/add-ons.md`, section 8). Its blocks are added, moved, copied and removed like any other block, with the add-on's own form; its Look parts are sections after Card wording. A block whose add-on is not available holds the course back from review until the designer removes it or keeps it knowingly.

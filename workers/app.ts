@@ -31,6 +31,7 @@ import { nonceContext } from "~/server/nonce";
 import { scheduleNotifications } from "~/server/notifications.server";
 import { readinessProblems } from "~/server/readiness";
 import { emptyOldBin } from "~/server/recycle-bin.server";
+import { withRequestCache } from "~/server/request-cache";
 import { methodRefusal, recordRefusal, refusalResponse } from "~/server/request-checks";
 import { reviewNotesOn } from "~/server/review-notes/switch";
 import { deleteQueuedFiles } from "~/server/review-tools.server";
@@ -422,7 +423,8 @@ export default {
     const started = Date.now();
     let response: Response;
     try {
-      response = await site.fetch(request, env, ctx);
+      // Each request keeps its own answers to repeated questions, such as the settings (request-cache.ts).
+      response = await withRequestCache(() => site.fetch(request, env, ctx));
     } catch (error) {
       logError("error.request", error, { method: request.method, path: safePath(request.url) });
       response = withSecurityHeaders(

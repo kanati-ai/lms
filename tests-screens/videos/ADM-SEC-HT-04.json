@@ -1,0 +1,29 @@
+{
+  "id": "ADM-SEC-HT-04",
+  "title": "Turn on the second sign-in check (MFA) for a user type",
+  "sub": "Kanati LMS · Administrators · Settings",
+  "fromGuide": true,
+  "version": 1,
+  "history": [
+    {
+      "version": 1,
+      "date": "2026-12-09",
+      "note": "First version, on the screens of 1.0.0-beta.3."
+    }
+  ],
+  "lines": [
+    [
+      "01-opening",
+      "In this video you'll ask people of chosen user types for a six-digit code from an authenticator app when they sign in, so someone who gets into their email still can't get in."
+    ],
+    [
+      "02-s1",
+      "Select “Sign-in and sessions”, under Settings. Under multi-factor authentication, switch on each user type that should give a code, for example “Learner”. Those with administration rights are already on."
+    ],
+    ["03-s2", "Select “Review and save”, check the change, and select “Save 1 change”."],
+    [
+      "signoff",
+      "For more information and support on this topic, click “Need help?” at the bottom of the screen."
+    ]
+  ]
+}

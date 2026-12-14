@@ -1,0 +1,30 @@
+{
+  "id": "ADM-PEO-HT-01",
+  "title": "Add a person",
+  "sub": "Kanati LMS · Administrators · People",
+  "fromGuide": true,
+  "version": 1,
+  "history": [
+    {
+      "version": 1,
+      "date": "2026-12-09",
+      "note": "First version, on the screens of 1.0.0-beta.3."
+    }
+  ],
+  "lines": [
+    [
+      "01-opening",
+      "In this video you'll give one person an account, so they can sign in and be enrolled on courses."
+    ],
+    ["02-s1", "Select “People” in the menu, then “Add people”, and “Add person”."],
+    ["03-s2", "Enter their “Name” and “Email address”, choose their “User type”, then select “Review”."],
+    [
+      "04-s3",
+      "Check the details, and select “Add person”. If you left the welcome email ticked, they're emailed a link to sign in."
+    ],
+    [
+      "signoff",
+      "For more information and support on this topic, click “Need help?” at the bottom of the screen."
+    ]
+  ]
+}

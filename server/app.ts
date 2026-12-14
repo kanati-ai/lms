@@ -33,6 +33,7 @@ import { scheduleNotifications } from "~/server/notifications.server";
 import { setOutgoingSender } from "~/server/outgoing";
 import { readinessProblems } from "~/server/readiness";
 import { emptyOldBin } from "~/server/recycle-bin.server";
+import { withRequestCache } from "~/server/request-cache";
 import { methodRefusal, recordRefusal, refusalResponse } from "~/server/request-checks";
 import { reviewNotesOn } from "~/server/review-notes/switch";
 import { deleteQueuedFiles } from "~/server/review-tools.server";
@@ -511,6 +512,9 @@ app.use((req, res, next) => {
   for (const [name, value] of Object.entries(own)) res.setHeader(name, value);
   next();
 });
+
+// Each request keeps its own answers to repeated questions, such as the settings (request-cache.ts).
+app.use((_req, _res, next) => withRequestCache(() => next()));
 
 app.use(
   createRequestHandler({

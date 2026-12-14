@@ -596,6 +596,7 @@ export const fieldLabels: Record<SettingKey, Record<string, string>> = {
     tourOn: "First-visit tour",
     planOn: "A plan when starting a course",
     startersOn: "Getting-started courses",
+    videosOn: "Kanati's videos in Help",
     requestsOn: "Help requests",
     answeredBy: "Who answers help requests",
     emailOn: "Support email shown",

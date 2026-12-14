@@ -1,0 +1,37 @@
+{
+  "id": "AUT-CRS-HT-16",
+  "title": "Preview a course as a learner",
+  "sub": "Kanati LMS · Course designers · Courses",
+  "fromGuide": true,
+  "version": 2,
+  "history": [
+    {
+      "version": 1,
+      "date": "2026-12-09",
+      "note": "First version, on the screens of 1.0.0-beta.3."
+    },
+    {
+      "version": 2,
+      "date": "2026-12-12",
+      "note": "Moved from the administrators' guides to the course designers' (was ADM-CRS-HT-06); same words, new opening card."
+    }
+  ],
+  "lines": [
+    [
+      "01-opening",
+      "In this video you'll go through a course exactly as a learner will. Nothing you do in the preview is recorded."
+    ],
+    [
+      "02-s1",
+      "On the course's “Design” screen, select “Preview as a learner”. The course home opens as learners will see it, on a computer or a phone."
+    ],
+    [
+      "03-s2",
+      "To go through the whole course, select “Open it in full”. When you've finished, select “Back to the course builder”."
+    ],
+    [
+      "signoff",
+      "For more information and support on this topic, click “Need help?” at the bottom of the screen."
+    ]
+  ]
+}
