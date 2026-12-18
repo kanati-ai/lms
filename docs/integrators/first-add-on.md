@@ -8,7 +8,7 @@ An add-on is a folder with one description file, `addon.json`, and its code. It 
 
 The add-on on this page, Course count, adds one page under the Courses heading of the administration menu. The page lists the site's published courses under a heading that an administrator can change.
 
-The full rules are in three files beside this page: `docs/add-ons/description-file.md` for every field of the description file, `docs/add-ons/interface.md` for what the code is handed, and `docs/features/add-ons.md` for how add-ons work on a site.
+The full rules come with Kanati LMS's source code, in three documents: The add-on description file, for every field of the description file; What an add-on's code is handed; and Add-ons, for how add-ons work on a site.
 
 ## 1. Make its folder
 
@@ -131,8 +131,8 @@ The menu now has **Course count** under Courses, at `/admin/more/example/course-
 
 ## Where to go next
 
-- More places: a learner page, a dashboard panel, a button on a learner's Record, a report, a course block, a part of the Look stage, an email and something done when an event happens. Each is set out in `docs/add-ons/interface.md`.
+- More places: a learner page, a dashboard panel, a button on a learner's Record, a report, a course block, a part of the Look stage, an email and something done when an event happens. Each is set out in What an add-on's code is handed, which comes with the source code.
 - More than one of a place: give each part a `key`, and find its code under the plural name, such as `adminPages[key]`.
 - Forms: a form with `method="post"` and no address on the page is sent to the add-on's own `act`, which returns a result with `ok`, a `message` and optionally a `link`.
 - Sending data off the site: list every address in `sends`, which people see, flagged, before they switch the add-on on. `site.fetch` reaches only those addresses.
-- Sharing it with other sites: `docs/add-ons/contributing.md` sets out the rules and how to send an add-on in to the catalogue.
+- Sharing it with other sites: Making an add-on or skin for the catalogue, which comes with the source code, sets out the rules and how to send an add-on in to the catalogue.

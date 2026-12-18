@@ -44,8 +44,13 @@ export const STORED_EXTENSIONS = [
   "m4a",
 ] as const;
 export type StoredExtension = (typeof STORED_EXTENSIONS)[number];
+/**
+ * The folders the site itself stores course, branding and font files in; a key in any other folder is refused (rule
+ * H11). `fonts` is no longer written, but sites may still hold files there from when fonts could be uploaded.
+ */
+export const STORED_FOLDERS = ["course", "logos", "backgrounds", "icons", "signatures", "fonts"] as const;
 const KEY_PATTERN = new RegExp(
-  `^[a-z]+/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\\.(${STORED_EXTENSIONS.join("|")})$`,
+  `^(${STORED_FOLDERS.join("|")})/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\\.(${STORED_EXTENSIONS.join("|")})$`,
 );
 const SOURCE_KEY =
   /^sources\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.(pdf|docx|doc|pptx|ppt|xlsx|xls|csv|txt|png|jpg|webp|gif|mp4|webm)$/;

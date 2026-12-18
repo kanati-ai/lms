@@ -1,6 +1,6 @@
 # Your own Claude and your privacy
 
-How Kanati LMS keeps each person's conversations with their own Claude private, for organisations deciding whether to switch on Connect Claude. md` covers AI on the site as a whole.
+How Kanati LMS keeps each person's conversations with their own Claude private, for organisations deciding whether to switch on Connect Claude.
 
 ## In short
 
@@ -46,4 +46,4 @@ A reviewer's or final approver's Claude reads less than they can: only the revie
 
 ## How it is proved
 
-Automated tests run on every release send a conversation and personal details through every tool of the connection and check that each is refused, that nothing is stored, that the log holds nothing of what was sent, and that a discarded draft leaves nothing of its content in the database (tests DS1 to DS8 in the test plan), and that a reviewer's Claude cannot read any course but the reviews they turned it on for nor write anything but their own drafts (EJ1 to EJ5).
+Automated tests run on every release send a conversation and personal details through every tool of the connection and check that each is refused, that nothing is stored, that the log holds nothing of what was sent, and that a discarded draft leaves nothing of its content in the database, and that a reviewer's Claude cannot read any course but the reviews they turned it on for nor write anything but their own drafts.

@@ -3,6 +3,8 @@ import { dirname } from "node:path";
 import { type Browser, expect, type Locator, type Page } from "@playwright/test";
 import type { Guide } from "../../app/config/guides";
 import { guides } from "../../app/guides";
+import { integrationGuides } from "../../app/integrations/guides";
+import { integrationsOn } from "../../app/integrations/switch";
 import { HELP_REQUEST_MS } from "../../app/server/form-timing";
 import { connectClaudeApp } from "../claude";
 import { sql } from "../db";
@@ -19,7 +21,12 @@ import type { Director, Line, Video } from "../video.spec";
  * carried out without recording, in the order the guide pictures run them, so a video can be made on its own.
  */
 
-const howtos = guides.filter((g) => g.kind === "howto");
+// With the Integrations package switched on (KANATI_INTEGRATIONS=on), its how-tos follow the core ones, in the
+// order the guide pictures run them, so their videos can be made from their steps too.
+const howtos = [
+  ...guides,
+  ...(integrationsOn(process.env.KANATI_INTEGRATIONS) ? integrationGuides : []),
+].filter((g) => g.kind === "howto");
 const ACCOUNTS = { learner: LEARNER, admin: ADMIN, lead: LEAD, reviewer: REVIEWER };
 /** How-tos that start with Claude connected, as their reader has done it in the how-to before. */
 const CLAUDE_CONNECTED = new Set(["AUT-AIS-HT-02"]);

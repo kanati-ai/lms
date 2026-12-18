@@ -96,7 +96,7 @@ export default defineAddon({
 A part with a key is found under the plural name by that key: `adminPages[key]`, `learnerPages[key]`, `dashboardPanels[key]` and `recordActions[key]`, each the same shape as the part without a key. The part without a key keeps its name (`adminPage` and the rest).
 
 - A report's `columns` each have a `key`, a `label`, an optional `description` and an optional `unit` (number, percent, date, hours, people, minutes or attempts). Its `filters` are any of `course`, `group`, `dates` and `search`. The product applies them to the rows itself and shows only those it offers; `filters` is handed to `rows` as `{ courseId, groupId, from, to, q }`, each empty when it is not set, so it can read less. Up to 30 columns and 10,000 rows; a cell is text or a number.
-- An email's `subject` is up to 150 characters and its `text` up to 5,000. They can use `{name}`, `{firstName}`, `{site}` and `{signInLink}`, and each of its own `placeholders`, which it fills in when it sends. An administrator can switch it off and change its wording in Notifications.
+- An email's `subject` is up to 150 characters and its `text` up to 5,000. They can use `{name}`, `{firstName}`, `{site}` and `{signInLink}`, and each of its own `placeholders`, which it fills in when it sends. Only a placeholder named `link` or ending in `Link` (such as `{reportLink}`) that holds a web address is shown as a link, or as a button when it stands alone in its paragraph; any other value is shown as text, so a name or a title can never become the email's button. An administrator can switch it off and change its wording in Notifications.
 
 - `viewer` is `{ id }`: who is looking at the page or pressing the button.
 - `query` is what follows the question mark in the page's address.

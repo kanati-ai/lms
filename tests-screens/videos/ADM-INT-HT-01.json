@@ -1,0 +1,40 @@
+{
+  "id": "ADM-INT-HT-01",
+  "title": "Connect Stripe and switch selling on",
+  "sub": "Kanati LMS · Administrators · Integrations",
+  "fromGuide": true,
+  "version": 1,
+  "history": [
+    {
+      "version": 1,
+      "date": "2026-12-18",
+      "note": "First version, made from the guide's steps for 1.0.0-beta.4, when the integrations are switched on."
+    }
+  ],
+  "lines": [
+    [
+      "01-opening",
+      "In this video you'll connect your organisation's own Stripe account, so learners can buy courses. The money goes straight to you, and selling stays off until Stripe is connected."
+    ],
+    [
+      "02-s1",
+      "Select “Sell courses” on the “Integrations” page. The steps under “How to connect a Stripe account” say what to make in Stripe: a restricted key, and a webhook sending to the address shown."
+    ],
+    [
+      "03-s2",
+      "Paste the key and the signing secret into their boxes, switch on “Learners can buy courses”, then select “Review and save”."
+    ],
+    [
+      "04-s3",
+      "Check the changes, then select “Save 3 changes”. The key and secret are kept encrypted, and only their last four characters are shown from now on."
+    ],
+    [
+      "05-s4",
+      "“Check the Stripe connection” shows the account's name and whether the key is in test mode or live. Next, put a price on each course you want to sell."
+    ],
+    [
+      "signoff",
+      "For more information and support on this topic, click “Need help?” at the bottom of the screen."
+    ]
+  ]
+}

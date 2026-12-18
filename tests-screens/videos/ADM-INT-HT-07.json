@@ -1,0 +1,36 @@
+{
+  "id": "ADM-INT-HT-07",
+  "title": "Make the keys for Hosting costs",
+  "sub": "Kanati LMS · Administrators · Integrations",
+  "fromGuide": true,
+  "version": 1,
+  "history": [
+    {
+      "version": 1,
+      "date": "2026-12-18",
+      "note": "First version, made from the guide's steps for 1.0.0-beta.4, when the integrations are switched on."
+    }
+  ],
+  "lines": [
+    [
+      "01-opening",
+      "In this video you'll give the site read-only keys for Cloudflare and PlanetScale, so the dashboard can show what your hosting costs."
+    ],
+    [
+      "02-s1",
+      "Select “Hosting costs” on the “Integrations” page. Under Cloudflare, enter the account ID and paste the read-only token."
+    ],
+    [
+      "03-s2",
+      "Under PlanetScale, enter the organisation, the database, the branch and the service token's ID, then paste the service token."
+    ],
+    [
+      "04-s3",
+      "Select “Check keys”: each provider says whether its token works. Then select “Save”. The tokens are kept encrypted, and the dashboard's “Hosting this month” panel fills in."
+    ],
+    [
+      "signoff",
+      "For more information and support on this topic, click “Need help?” at the bottom of the screen."
+    ]
+  ]
+}

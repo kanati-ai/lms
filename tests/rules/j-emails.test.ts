@@ -122,8 +122,7 @@ describe("J14 what is filled into an email is escaped, so a name or a title cann
     expect(m.html).not.toContain("<b>Sam</b>");
     expect(m.html).toMatch(/(&lt;|&#60;)b(&gt;|&#62;)Sam/);
   });
-  // A real fault in the product, parked on 7 December 2026: skipped until it is fixed.
-  it.skip("J14 a course title holding a web address: does not become the email's button", () => {
+  it("J14 a course title holding a web address: does not become the email's button", () => {
     const values = {
       firstName: "Sam",
       course: "https://evil.example.org/phish",

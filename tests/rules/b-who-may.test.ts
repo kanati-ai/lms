@@ -334,6 +334,35 @@ describe("B18 on a demonstration site, a demo administrator's and a visitor's ch
     expect(visitorVerdict("GET", "/home")).toEqual({ kind: "open" });
     expect(visitorVerdict("GET", "/mcp").kind).toBe("locked");
   });
+  it("B18 a visitor reads the integration pages: open; another system's API or an organisation's sign-in: locked", () => {
+    for (const page of [
+      "/admin/integrations",
+      "/admin/integrations/payments",
+      "/admin/integrations/connections",
+    ])
+      expect(visitorVerdict("GET", page)).toEqual({ kind: "open" });
+    for (const page of [
+      "/admin/integrations/sso",
+      "/admin/integrations/webhooks",
+      "/admin/integrations/hosting",
+    ])
+      expect(visitorVerdict("GET", page)).toEqual({ kind: "open" });
+    for (const outside of ["/api/v1/courses", "/sso/acme/start", "/sign-in/sso/acme/return"])
+      expect(visitorVerdict("GET", outside).kind).toBe("locked");
+  });
+  it("B18 a visitor changes anything on an integration page: locked, saying what it would do on a real site", () => {
+    const said = (path: string) => (visitorVerdict("POST", path) as { message?: string }).message ?? "";
+    expect(said("/admin/integrations/payments")).toMatch(/Stripe/);
+    expect(said("/buy/c1")).toMatch(/payment/);
+    expect(said("/api/v1/token")).toMatch(/another system enrol people/);
+    expect(said("/admin/integrations/connections")).toMatch(/another system enrol people/);
+    expect(said("/admin/integrations/sso/new")).toMatch(/organisation's own login/);
+    expect(said("/admin/integrations/webhooks/new")).toMatch(/tells another system/);
+    expect(said("/admin/integrations/hosting")).toMatch(/hosting costs/);
+  });
+  it("B18 a demo administrator downloads the list of purchases: refused", () => {
+    expect(demoRefusal("GET", "/admin/purchases/file")).not.toBeNull();
+  });
   it('B18 a visitor makes a change on the "try it" list: shown and not kept; any other change: locked, with its message', () => {
     expect(visitorVerdict("POST", "/learn/c1/time")).toEqual({ kind: "try" });
     const other = visitorVerdict("POST", "/account");

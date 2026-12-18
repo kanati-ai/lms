@@ -29,7 +29,7 @@ Kanati LMS is installed by organisations on their own hosting, so its makers can
 
 The site's name or web address, the organisation, anyone's name, email address or record, course titles or content, anything a person typed, and any password, key or other secret. Names in a report are only letters, digits and `. _ + -`, up to 60 characters.
 
-The daily check for new versions (`docs/features/updates.md`) is separate. It carries nothing about the site, and switching statistics off never stops it.
+The daily check for new versions (see Releases and updates) is separate. It carries nothing about the site, and switching statistics off never stops it.
 
 ## Purpose, legal basis and keeping
 

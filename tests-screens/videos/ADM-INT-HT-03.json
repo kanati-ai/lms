@@ -1,0 +1,36 @@
+{
+  "id": "ADM-INT-HT-03",
+  "title": "Let another system enrol people",
+  "sub": "Kanati LMS · Administrators · Integrations",
+  "fromGuide": true,
+  "version": 1,
+  "history": [
+    {
+      "version": 1,
+      "date": "2026-12-18",
+      "note": "First version, made from the guide's steps for 1.0.0-beta.4, when the integrations are switched on."
+    }
+  ],
+  "lines": [
+    [
+      "01-opening",
+      "In this video you'll give another system, such as your online shop or HR system, a key of its own, so it can enrol people on courses."
+    ],
+    [
+      "02-s1",
+      "Select “Let other systems in” on the “Integrations” page. Under “Make a connection”, give it a name, such as the system it's for."
+    ],
+    [
+      "03-s2",
+      "Choose what it may do, and which courses. Then select “Make the connection”."
+    ],
+    [
+      "04-s3",
+      "Copy the key now and give it, with the API address, to whoever runs the other system. It's shown only this once."
+    ],
+    [
+      "signoff",
+      "For more information and support on this topic, click “Need help?” at the bottom of the screen."
+    ]
+  ]
+}

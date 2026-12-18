@@ -1,0 +1,32 @@
+{
+  "id": "ADM-INT-HT-02",
+  "title": "Put a price on a course",
+  "sub": "Kanati LMS · Administrators · Integrations",
+  "fromGuide": true,
+  "version": 1,
+  "history": [
+    {
+      "version": 1,
+      "date": "2026-12-18",
+      "note": "First version, made from the guide's steps for 1.0.0-beta.4, when the integrations are switched on."
+    }
+  ],
+  "lines": [
+    [
+      "01-opening",
+      "In this video you'll put a price on a course. A course is free until it has one."
+    ],
+    [
+      "02-s1",
+      "Open the course. On its “Design” screen, the “Settings” panel has “Price”: switch on “Learners buy it”, then enter the price and choose the currency."
+    ],
+    [
+      "03-s2",
+      "Select “Save the price”. On a course already published, you're asked first: select “Change the price”. It applies to new buyers straight away, and people who've already paid keep their place."
+    ],
+    [
+      "signoff",
+      "For more information and support on this topic, click “Need help?” at the bottom of the screen."
+    ]
+  ]
+}

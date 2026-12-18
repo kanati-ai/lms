@@ -999,15 +999,17 @@ export async function deletePerson(
   if (confirmEmail.trim().toLowerCase() !== u.email.toLowerCase())
     return { ok: false, message: "Type their email address exactly to confirm." };
   if (u.id === actor.id) return { ok: false, message: "You cannot delete your own account here." };
-  if (u.role === "admin") {
-    const [n] = await db
-      .select({ n: sql<number>`count(*)::int` })
-      .from(user)
-      .where(and(eq(user.role, "admin"), eq(user.banned, false)));
-    if ((n?.n ?? 0) <= 1)
-      return { ok: false, message: "This is the last administrator, so the account is kept." };
-  }
-  await db.transaction(async (tx) => {
+  const kept = await db.transaction(async (tx) => {
+    // Under a lock on every administrator, so two deletions at once cannot both remove the last active one. Only
+    // active administrators count: a deactivated one cannot sign in to look after the site (rule F14).
+    if (u.role === "admin" && !u.banned) {
+      await tx.execute(sql`select id from "user" where role = 'admin' for update`);
+      const [n] = await tx
+        .select({ n: sql<number>`count(*)::int` })
+        .from(user)
+        .where(and(eq(user.role, "admin"), sql`coalesce(${user.banned}, false) = false`));
+      if ((n?.n ?? 0) <= 1) return true;
+    }
     // Their Claude connections end first, so each is recorded (security review M12); erasing then replaces their
     // name in those entries too.
     await endClaudeConnections(tx, actor, { userIds: [userId] }, "deleted");
@@ -1034,7 +1036,9 @@ export async function deletePerson(
       target: label,
       details: { userId },
     });
+    return false;
   });
+  if (kept) return { ok: false, message: "This is the last administrator, so the account is kept." };
   return {
     ok: true,
     message:

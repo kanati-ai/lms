@@ -444,6 +444,48 @@
       "title": "Approve a draft or ask for changes",
       "seconds": 57,
       "playlist": "Reviewers"
+    },
+    "ADM-INT-HT-01": {
+      "file": "ADM-INT-HT-01-v1",
+      "title": "Connect Stripe and switch selling on",
+      "seconds": 85,
+      "playlist": "Administrators"
+    },
+    "ADM-INT-HT-02": {
+      "file": "ADM-INT-HT-02-v1",
+      "title": "Put a price on a course",
+      "seconds": 54,
+      "playlist": "Administrators"
+    },
+    "ADM-INT-HT-03": {
+      "file": "ADM-INT-HT-03-v1",
+      "title": "Let another system enrol people",
+      "seconds": 57,
+      "playlist": "Administrators"
+    },
+    "ADM-INT-HT-04": {
+      "file": "ADM-INT-HT-04-v1",
+      "title": "Add an organisation sign-in",
+      "seconds": 89,
+      "playlist": "Administrators"
+    },
+    "ADM-INT-HT-05": {
+      "file": "ADM-INT-HT-05-v1",
+      "title": "Prove an email domain",
+      "seconds": 68,
+      "playlist": "Administrators"
+    },
+    "ADM-INT-HT-06": {
+      "file": "ADM-INT-HT-06-v1",
+      "title": "Tell another system when something happens",
+      "seconds": 83,
+      "playlist": "Administrators"
+    },
+    "ADM-INT-HT-07": {
+      "file": "ADM-INT-HT-07-v1",
+      "title": "Make the keys for Hosting costs",
+      "seconds": 66,
+      "playlist": "Administrators"
     }
   }
 }

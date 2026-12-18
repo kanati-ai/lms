@@ -208,10 +208,11 @@ export async function changeRole(
     if ((target.role ?? "learner") === newRole) return { ok: true as const, message: "Nothing changed." };
     if (!within(grantable(access), [...from.permissions, ...to.permissions]))
       return { ok: false as const, message: BEYOND_YOU };
-    if (target.role === "admin") {
+    // Only active administrators count: a deactivated one cannot sign in to look after the site (rule F14).
+    if (target.role === "admin" && !target.banned) {
       const [{ count }] = (
         await tx.execute<{ count: number }>(
-          sql`select count(*)::int as count from "user" where role = 'admin'`,
+          sql`select count(*)::int as count from "user" where role = 'admin' and coalesce(banned, false) = false`,
         )
       ).rows as [{ count: number }];
       if (count <= 1) {

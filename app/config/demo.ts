@@ -50,6 +50,7 @@ const PERSONAL_DOWNLOADS: RegExp[] = [
   /^\/admin\/notifications\/file$/,
   /^\/admin\/progress-resets\/file$/,
   /^\/admin\/terms\/acceptances$/,
+  /^\/admin\/purchases\/file$/,
 ];
 
 /** True for a path whose form posts need their intent read to decide (a person's page). */

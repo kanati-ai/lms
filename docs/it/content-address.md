@@ -8,8 +8,6 @@ A SCORM package is a small website made by an authoring tool, with its own scrip
 
 That second address is the content address, `CONTENT_URL`. xAPI and cmi5 packages uploaded to the site run from it too.
 
-The reasoning is recorded in decision 8.
-
 ## What the content address serves
 
 Package files, and one small holding page for each package. Nothing else: no sign-in, no cookies, no database and none of the site's pages. Anything else asked of it is answered "Not found", and it takes no request that would change something.

@@ -18,14 +18,14 @@ The next integration planned is a connection by which another system (a certific
 
 ## The release switch
 
-Purchases are built and tested now but are not part of the public beta. A hosting setting decides whether the Integrations package exists on a site at all:
+A hosting setting decides whether the Integrations package exists on a site at all:
 
 | Setting | Effect |
 | --- | --- |
 | `KANATI_INTEGRATIONS=on` | The package is available: the Integrations home gains Sell courses, and an administrator can then switch payments on |
 | Not set, or any other value | The package is absent: no Integrations page or menu item, no prices or Buy buttons anywhere, no public course pages, and every purchase and Stripe address answers "Not found" |
 
-It is read from the site's environment in the same way on Cloudflare and on Node.js, like the site's other hosting settings (`KANATI_FEEDBACK`, `KANATI_STATISTICS`). Only the word `on` switches it on; `true`, `yes` and `1` do not. Nothing on the site can change it. The package's pages and addresses are listed once, in the site's route table, and each answers "Page not found" while the switch is off. Kanati's test site has it on; the live site, the visitor demo and installed sites leave it unset until the package is released.
+It is read from the site's environment in the same way on Cloudflare and on Node.js, like the site's other hosting settings (`KANATI_FEEDBACK`, `KANATI_STATISTICS`). Only the word `on` switches it on; `true`, `yes` and `1` do not. Nothing on the site can change it. The package's pages and addresses are listed once, in the site's route table, and each answers "Page not found" while the switch is off. From 1.0.0-beta.4 the Kanati installer sets it on for every site it builds, and for every site it updates; Kanati's test site, live site and visitor demo have it on. A site installed another way switches it on in its hosting. On the visitor demo every change on the package's pages is refused (`demo-site.md`).
 
 With the switch on, the site's security policy also lets its forms send a browser to Stripe's payment page (`https://checkout.stripe.com`), as Buy does; with it off, forms may go to the site alone. A Stripe account that gives its payment page its own address (a Stripe custom domain) is not supported yet.
 
@@ -54,7 +54,7 @@ Buyers pay on Stripe's own payment page, which offers whichever ways to pay the 
 
 ## Prices and currency
 
-A course's price is set in the course builder, in Publish, under Price, beside Who gets it, because that is where an administrator already decides who can enrol and how. It needs the "Build and edit courses" permission, as the rest of the course builder does. It is kept outside the course's versions: changing a price takes effect at once for new buyers, needs no review and no new version, and is recorded in Change history with undo. Someone who has already paid keeps what they paid for.
+A course's price is set in the course builder, on the Design screen's Settings panel, under Price, with the course's other settings (since the builder became one Design screen on 2 December 2026); who can enrol is still chosen in Publish, under Who gets it. It needs the "Build and edit courses" permission, as the rest of the course builder does. It is kept outside the course's versions: changing a price takes effect at once for new buyers, needs no review and no new version, and is recorded in Change history with undo. Someone who has already paid keeps what they paid for.
 
 - A course is free unless it has a price. A free course behaves as it does today.
 - The price is in the site's currency (chosen on the Sell courses page, pounds sterling at first) unless a different currency is chosen for that course. Stripe's minimum amount for the currency applies (30p for pounds).
@@ -103,7 +103,7 @@ The purchase belongs to the signed-in person whatever email address they type on
 
 ## Buy links
 
-Each priced course shows, in its Publish step under Price, its buy link (`<site>/buy/<course>`) and a ready-to-paste button for the organisation's own website: plain HTML, a link styled as a button, with no scripts, naming the course and its price. Each has a Copy button. Opening the link takes someone signed in to the course's page at Buy; someone signed out to the course's public page at Buy, or, for a course without a public page, to the sign-in page and then the course home. A plain link carries nothing about the person, so it is safe to put anywhere.
+Each priced course shows, in its Publish step under Buy link, its buy link (`<site>/buy/<course>`) and a ready-to-paste button for the organisation's own website: plain HTML, a link styled as a button, with no scripts, naming the course and its price. Each has a Copy button. Opening the link takes someone signed in to the course's page at Buy; someone signed out to the course's public page at Buy, or, for a course without a public page, to the sign-in page and then the course home. A plain link carries nothing about the person, so it is safe to put anywhere.
 
 ## Starting straight away
 

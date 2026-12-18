@@ -30,7 +30,7 @@ Where the settings are:
 
 ## The database password
 
-The site's database login has a password with an end date, and the database refuses it after that date. Change it every 90 days, and at once if it may have been seen, as `docs/install.md` describes under Changing the database password. The site keeps working while it changes. `npm run doctor` says when the end date is less than 30 days away.
+The site's database login has a password with an end date, and the database refuses it after that date. Change it every 90 days, and at once if it may have been seen, as Installing Kanati LMS describes under Changing the database password. The site keeps working while it changes. `npm run doctor` says when the end date is less than 30 days away.
 
 The provider's own controls for the database's owner account (Neon's Reset password, PlanetScale's Reset credentials) are for that account only; the owner's string is used for migrations and nothing else.
 

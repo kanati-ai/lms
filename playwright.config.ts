@@ -102,9 +102,9 @@ export default defineConfig({
       KANATI_FEEDBACK_URL: feedbackURL,
       // Set to "hosted" for a run that shows what sites the hosted installer built see (BY5, BZ4).
       KANATI_INSTALLER: process.env.KANATI_INSTALLER ?? "",
-      // "on" for a run of the Integrations package's browser tests; off
-      // otherwise, so every other test meets the site as installed sites have it.
-      KANATI_INTEGRATIONS: process.env.KANATI_INTEGRATIONS ?? "",
+      // On, as installed sites have it from 1.0.0-beta.4, so the smoke tests meet the site as people do and SM126
+      // can walk an integration journey. KANATI_INTEGRATIONS=off starts it without the package.
+      KANATI_INTEGRATIONS: process.env.KANATI_INTEGRATIONS ?? "on",
       // Add-ons and skins (decision 64) are on for the browser tests, as on Kanati's test site, so their tests meet
       // them; KANATI_ADDONS=off gives a site with them off.
       KANATI_ADDONS: process.env.KANATI_ADDONS ?? "on",

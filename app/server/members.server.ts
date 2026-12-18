@@ -172,6 +172,33 @@ async function checkRule(tx: Tx, rule: Rule, pairs: Pair[]) {
   if (over.length > 0) throw new RuleBroken();
 }
 
+/** Thrown when another change to the same people is under way: under "one group only" two changes at once could
+ *  each see the person in no other group and together put them in two (rule F9), so the later one is refused. */
+class PeopleBusy extends Error {}
+
+const lockNotAvailable = (e: unknown) =>
+  (e as { code?: string }).code === "55P03" || (e as { cause?: { code?: string } }).cause?.code === "55P03";
+
+/** Under "one group only", hold the people being added, refusing at once if another change holds any of them. */
+async function lockPeople(tx: Tx, rule: Rule, pairs: Pair[]) {
+  if (rule !== "single") return;
+  const ids = [...new Set(pairs.map((p) => p.userId))].sort();
+  if (ids.length === 0) return;
+  try {
+    await tx
+      .select({ id: user.id })
+      .from(user)
+      .where(inArray(user.id, ids))
+      .orderBy(asc(user.id))
+      .for("update", {
+        noWait: true,
+      });
+  } catch (e) {
+    if (lockNotAvailable(e)) throw new PeopleBusy();
+    throw e;
+  }
+}
+
 async function lockGroups(tx: Tx, pairs: Pair[]) {
   const ids = [...new Set(pairs.map((p) => p.groupId))];
   if (ids.length) await tx.select({ id: groups.id }).from(groups).where(inArray(groups.id, ids)).for("share");
@@ -209,6 +236,11 @@ export async function applyMembership(
   try {
     return await db.transaction(async (tx) => {
       const rule = await readRule(tx, "share");
+      await lockPeople(
+        tx,
+        rule,
+        change.add.filter((p) => UUID.test(p.userId) && UUID.test(p.groupId)),
+      );
       // Hold the groups so they cannot be deleted while people are being added to them.
       await lockGroups(
         tx,
@@ -224,6 +256,11 @@ export async function applyMembership(
   } catch (e) {
     if (e instanceof RuleBroken)
       return { ok: false, message: "People can be in one group only, and this would put someone in two." };
+    if (e instanceof PeopleBusy)
+      return {
+        ok: false,
+        message: "Someone else is changing the groups of the same people just now. Try again in a moment.",
+      };
     throw e;
   }
 }

@@ -113,6 +113,11 @@ const CLOSED_READS: RegExp[] = [
   /^\/api\/auth\/(?!get-session$|error$)/,
   // Checking on a batch of emails also sends the next few.
   /^\/admin\/email-progress\//,
+  // The Integrations package's ways in from outside: another system's API, and sign-in with an organisation's own
+  // login, which would send the visitor to another site. Nothing on the demo is set up for either.
+  /^\/api\/v1(\/|$)/,
+  /^\/sso\//,
+  /^\/sign-in\/sso\//,
 ];
 
 /** What a real site would do, by where the request was going, for the words of a refusal. */
@@ -122,6 +127,21 @@ const WOULD: [RegExp, string][] = [
     "this connects Claude, or asks it to draft a course",
   ],
   [/^\/xapi/, "this records learning sent in from other systems"],
+  // The Integrations package: each page says what it would do with another of the organisation's systems.
+  [
+    /^\/admin\/integrations\/payments|^\/admin\/purchases|^\/buy\/|^\/api\/v1\/integrations\/stripe/,
+    "this connects Stripe, prices a course, refunds a purchase or takes a payment",
+  ],
+  [
+    /^\/admin\/integrations\/connections|^\/api\/v1(\/|$)/,
+    "this lets another system enrol people or read their results",
+  ],
+  [
+    /^\/admin\/integrations\/sso|^\/sso\/|^\/sign-in\/sso\//,
+    "this sets up sign-in with an organisation's own login",
+  ],
+  [/^\/admin\/integrations\/webhooks/, "this tells another system when something happens on the site"],
+  [/^\/admin\/integrations\/hosting/, "this saves the keys that read the site's hosting costs"],
   [/^\/$|^\/api\/auth\//, "this emails you a sign-in link"],
   [/^\/admin\/(history|audit)$/, "this undoes a change to the site's settings"],
   [/^\/admin\/(add-ons|skins)(\/|$)/, "this adds, switches on or sets up an add-on or a skin"],
@@ -164,6 +184,8 @@ const ENTRY_LINKS: RegExp[] = [
   /^\/admin\/terms\?(.*&)?edit=/,
   /^\/admin\/notifications\/(?!file$)[^?]+$/,
   /^\/manage\/[^/]+\/add$/,
+  /^\/admin\/integrations\/connections\?(.*&)?(add|edit)=[^&]/,
+  /^\/admin\/integrations\/(sso|webhooks)\/new$/,
 ];
 
 /** For a link (its address and query) that leads into a locked change: the words of its lock; otherwise null. */

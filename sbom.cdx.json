@@ -3,12 +3,12 @@
   "specVersion": "1.5",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-12-14T09:04:44.340Z",
+    "timestamp": "2026-12-18T13:06:27.866Z",
     "component": {
       "type": "application",
       "name": "kanati-lms",
-      "version": "1.0.0-beta.3",
-      "bom-ref": "pkg:npm/kanati-lms@1.0.0-beta.3"
+      "version": "1.0.0-beta.4",
+      "bom-ref": "pkg:npm/kanati-lms@1.0.0-beta.4"
     }
   },
   "components": [

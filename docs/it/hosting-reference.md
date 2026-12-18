@@ -20,7 +20,7 @@ A live site checks its settings before it serves anyone. On a Node.js server a p
 | `BETTER_AUTH_SECRET_PREVIOUS` | The previous secret, only while the secret is being changed. | Not set |
 | `SITE_NAME` | The site's starting name; administrators can change it. | `Kanati LMS` |
 | `CONTENT_URL` | The second https address that course packages run from (see The content address for course packages). | Not set: SCORM and other package uploads are refused |
-| `RELEASE_CHECK_KEY` | Set by a release (the release script) so its checks can tell which version runs: `/health` then shows a mark made from the version with this key, and never the version itself. The key is kept on the releasing computer only (`~/.config/kanati/release-check-key`, or `KANATI_RELEASE_CHECK_KEY`). | Not set: `/health` says nothing about the version |
+| `RELEASE_CHECK_KEY` | Set by a release so its checks can tell which version runs: `/health` then shows a mark made from the version with this key, and never the version itself. The key is kept only on the computer that releases the site. | Not set: `/health` says nothing about the version |
 | `FILE_SCAN` | `cloudmersive` to scan every upload for viruses with Cloudmersive's virus scan service, with its key in `FILE_SCAN_KEY` (keep it as a secret). An upload is then kept only when the service says it is clean; one it can't check is refused too. Any other value except `off` stops the site opening. | Not set: uploads are not scanned |
 | `KANATI_TEST_PAGES` | `on` builds in the example pages the browser tests use (`/learn/example`, `/frame/example`). For the tests' own build only; a live build leaves them out. | Not set |
 | `KANATI_TEST_LINK_LIMIT` | `off` leaves off the backstop of 600 sign-in links followed a minute from one address, for the browser tests' own site. Honoured only by the Node.js server with `NODE_ENV=test` and a `BASE_URL` of `http://localhost` (or `127.0.0.1`, `[::1]`); ignored on a live site and on Cloudflare. | Not set: the backstop is on |
@@ -32,13 +32,13 @@ A live site checks its settings before it serves anyone. On a Node.js server a p
 | `KANATI_INSTALLER` | `hosted` on sites Kanati's hosted installer built, which then offer **Update now in Claude** and **Go back to the previous version in Claude**. | Not set |
 | `KANATI_ADDONS` | `on` makes add-ons and skins available: Settings, Add-ons and skins, the add-ons built into the site, and the skin chosen. Only the exact word `on` switches them on. Switching off deletes nothing: the add-ons switched on, their settings and records, and the skin chosen come back as they were when it is on again. | Not set: no add-ons or skins, and the standard look |
 | `KANATI_TEST_SIGN_INS` | `on` keeps staff signed in for 7 days, with no sign-out for inactivity, for someone reviewing a test site for hours. For a test site only: never set it on a live site, where staff sign in again after at most 12 hours or 30 minutes idle (ASVS 4.0.3 level 2, V3.3.2). Only the exact word `on` switches it on. Learners keep the site's own rules. | Not set: the site's own sign-in and sessions settings |
-| `KANATI_REVIEW_NOTES` | `on` gives administrators **Review notes** on every signed-in page, for stepping through a test site and leaving notes on anything for the developer to answer (`docs/features/review-notes.md`). For a test site only: never set it on a live site. Only the exact word `on` switches them on. Switching off deletes nothing: the notes are kept in the database until deleted. | Not set: no Review notes button, and `/review-notes` is not found |
+| `KANATI_REVIEW_NOTES` | `on` gives administrators **Review notes** on every signed-in page, for stepping through a test site and leaving notes on anything for the developer to answer. For a test site only: never set it on a live site. Only the exact word `on` switches them on. Switching off deletes nothing: the notes are kept in the database until deleted. | Not set: no Review notes button, and `/review-notes` is not found |
 
 ## The database
 
 | Variable | What it does | Default |
 | --- | --- | --- |
-| `DATABASE_URL` | On a Node.js server, the PostgreSQL connection string (version 15 or later) of the site's own limited account (`npm run db:account`; docs/install.md, The site's database account). A database on another machine must be asked for an encrypted connection (`sslmode=verify-full`, `verify-ca` or `require`, or `ssl=true`), or a live site refuses to start; there is no setting that lifts this. The commands `doctor`, `admin:create`, `check:reset` and `secret:reencrypt` read it too. | None: required, unless `DATABASE_URL_FILE` is set |
+| `DATABASE_URL` | On a Node.js server, the PostgreSQL connection string (version 15 or later) of the site's own limited account (`npm run db:account`; see Installing Kanati LMS, under The site's database account). A database on another machine must be asked for an encrypted connection (`sslmode=verify-full`, `verify-ca` or `require`, or `ssl=true`), or a live site refuses to start; there is no setting that lifts this. The commands `doctor`, `admin:create`, `check:reset` and `secret:reencrypt` read it too. | None: required, unless `DATABASE_URL_FILE` is set |
 | `DATABASE_URL_FILE` | A file holding the site's connection string, such as a secret the host mounts. Read in place of `DATABASE_URL` and read again every 15 seconds, so a changed database password is taken without a restart. | Not set |
 | `MIGRATION_DATABASE_URL` | The connection string of the account that owns the tables, for `db:migrate` and `db:account` only; never given to the site. `db:migrate` uses it only when it names the same database as `DATABASE_URL`. | Not set: `DATABASE_URL` |
 | `DATABASE_URL_UNPOOLED` | For the commands only: a direct connection where the host offers a pooled one. `admin:create` and `check:reset` use it whenever it is set; `db:migrate` uses it only when it names the same database. | Not set |
@@ -98,7 +98,7 @@ On Cloudflare the same jobs run on the Worker's schedule (`triggers`), which `np
 
 ## Health
 
-`/health` answers `{"status":"ok","database":"ok","clock":"ok"}` with status 200, or `"status":"degraded"` with status 503 when the database cannot be reached or its clock is more than 30 seconds from the server's (`docs/it/time.md`). It is never cached. The container checks it every 30 seconds.
+`/health` answers `{"status":"ok","database":"ok","clock":"ok"}` with status 200, or `"status":"degraded"` with status 503 when the database cannot be reached or its clock is more than 30 seconds from the server's (see Keeping time). It is never cached. The container checks it every 30 seconds.
 
 ## Backups
 

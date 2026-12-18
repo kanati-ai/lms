@@ -209,7 +209,10 @@ export async function seedNorthfield() {
     audit_events, groups, courses, course_files, scorm_packages, scorm_package_files, scorm_attempts, question_banks,
     questions, question_versions, question_responses, exam_attempts, enrolments, item_progress, certificates,
     review_rounds, review_reviewers, review_comments, sign_in_events, learning_time, person_notes, group_managers,
-    person_fields, policy_versions, policy_acceptances, email_sends, help_requests, "user" restart identity cascade`);
+    person_fields, policy_versions, policy_acceptances, email_sends, help_requests,
+    integration_connections, integration_calls, integration_enrolments, integration_idempotency, integration_people,
+    sso_connection_state, sso_domains, sso_people, webhook_attempts, webhook_messages, webhook_state, purchases,
+    purchase_messages, hosting_days, "user" restart identity cascade`);
   // A published privacy notice, which a site needs before learners can use it (ASVS 8.3.3); nobody is asked about it.
   await sql(
     `insert into policy_versions (doc, version, body, changes, reaccept) values ('privacy', 1, 'Northfield Academy keeps your learning records to run your training.', '', false)`,

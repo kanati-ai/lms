@@ -166,7 +166,11 @@ export function emailBody(
     .replace(/[ \t]+\n/g, "\n")
     .replace(/\n{3,}/g, "\n\n")
     .trim();
-  const links = Object.entries(values).filter(([, v]) => /^https?:\/\/\S+$/.test(v));
+  // Only the site's own links ({link}, {courseLink} and the like) become links or buttons. A name or a course title
+  // that happens to be a web address is shown as text, so it can never take the email's button (rule J14).
+  const links = Object.entries(values).filter(
+    ([k, v]) => (k === "link" || k.endsWith("Link")) && /^https?:\/\/\S+$/.test(v),
+  );
   const bg = colours?.background ?? "#1f6f78";
   const fg = colours?.text ?? "#ffffff";
   const paras = text.split(/\n{2,}/);

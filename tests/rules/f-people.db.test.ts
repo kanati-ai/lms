@@ -1,4 +1,4 @@
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { settingChanges } from "~/db/schema";
 import { changeCatalogue } from "~/server/catalogue.server";
@@ -168,23 +168,36 @@ describe.skipIf(!hasDatabase)("F9 where the site allows one group each, nobody i
     expect(await members(one)).toContain(p.id);
     expect(await members(two)).toContain(p.id);
   });
-  // A real fault in the product, parked on 7 December 2026: skipped until it is fixed.
-  it.skip("F9 two changes at once that would leave someone in two groups on a one-group site: one is refused", async () => {
+  it("F9 two changes at once that would leave someone in two groups on a one-group site: one is refused", async () => {
     await site.setting("groupRules", { membership: "single" });
     const [one, two] = (await twoGroups("race")) as [string, string];
     const p = await site.person("f-f9-race@rules.test");
-    const results = await Promise.all([
-      applyMembership(site.db, ADMIN, { add: [{ userId: p.id, groupId: one }], remove: [] }).catch(() => ({
-        ok: false as const,
-      })),
-      applyMembership(site.db, ADMIN, { add: [{ userId: p.id, groupId: two }], remove: [] }).catch(() => ({
-        ok: false as const,
-      })),
-    ]);
+    // The first change holds the person, as a change under way does, until the second has been tried.
+    let release = () => {};
+    const released = new Promise<void>((r) => {
+      release = r;
+    });
+    let held = () => {};
+    const holding = new Promise<void>((r) => {
+      held = r;
+    });
+    const first = site.db.transaction(async (tx) => {
+      await tx.execute(sql`select id from "user" where id = ${p.id} for update`);
+      held();
+      await released;
+      await tx.execute(sql`insert into group_members (user_id, group_id) values (${p.id}, ${one})`);
+    });
+    await holding;
+    const second = await applyMembership(site.db, ADMIN, {
+      add: [{ userId: p.id, groupId: two }],
+      remove: [],
+    });
+    release();
+    await first;
     await site.setting("groupRules", { membership: "multiple" });
-    const held = (await members(one)).includes(p.id) && (await members(two)).includes(p.id);
-    expect(held).toBe(false);
-    expect(results.filter((r) => r.ok)).toHaveLength(1);
+    const inBoth = (await members(one)).includes(p.id) && (await members(two)).includes(p.id);
+    expect(inBoth).toBe(false);
+    expect(second.ok).toBe(false);
   });
 });
 
@@ -368,8 +381,7 @@ describe.skipIf(!hasDatabase)(
       const r = await applyBulkPeople(own.db, ADMIN, FULL, [second?.id as string], { action: "deactivate" });
       expect(r.ok).toBe(true);
     });
-    // A real fault in the product, parked on 7 December 2026: skipped until it is fixed.
-    it.skip("F14 the only administrator is deleted, or given another user type: refused", async () => {
+    it("F14 the only administrator is deleted, or given another user type: refused", async () => {
       for (const formerAdmin of [false, true]) {
         const [a] = await admins(1, { formerAdmin });
         expect((await deletePerson(own.db, ADMIN, FULL, a?.id as string, a?.email as string)).ok).toBe(false);

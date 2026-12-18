@@ -667,7 +667,7 @@ describe.skipIf(!hasDatabase)(
     const ask = (k: string, request = site.request(`/files/${k}`)) =>
       load(files, site.services, request, { "*": k });
     it("B28 the logo, asked for signed out: served", async () => {
-      const k = key("branding", "png");
+      const k = key("logos", "png");
       await site.services.storage.put(k, new Uint8Array([1, 2, 3]), "image/png");
       expect((await ask(k)).status).toBe(200);
     });

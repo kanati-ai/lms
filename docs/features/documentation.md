@@ -132,7 +132,7 @@ The package's guides for administrators are written now and kept out of sight un
 
 - In the LMS they are listed in Guides, opened, found by search and offered in Help only while the hosting's switch is on (`siteGuides` in `app/server/guides.server.ts`). Only the package's own pages, which answer "Page not found" while the switch is off, name them in their handles, and only the package's help hints link to them. The getting-started courses are made from the core guides alone.
 - In the map they are filed in the package's features, published to `help-site` only, so the default help site holds none of them and a build with `--include-integrations` holds them all. They are never listed as `in-app`, since the check keeps every package page out of the LMS's public outputs.
-- Their how-tos are carried out on the sample academy in a run of their own with the package switched on: `KANATI_INTEGRATIONS=on npm run screens -- guides.spec.ts`. The core how-tos run only with it off, so no core guide's picture shows the package. They have no pictures yet, because every site serves the guide pictures.
+- Their how-tos are carried out on the sample academy in a run of their own with the package switched on: `KANATI_INTEGRATIONS=on npm run screens -- guides.spec.ts`. The core how-tos run only with it off, so no core guide's picture shows the package. Since 1.0.0-beta.4, when the package was switched on for every site, their steps have pictures like the core how-tos, and each how-to has a video.
 
 `npm run docs:check` knows both sets of guides and fails when a package guide is filed in a core feature, a core guide in a package feature, or a core page's handle or a core hint names a package guide.
 

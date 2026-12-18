@@ -6,6 +6,31 @@ features, the third for fixes. Work that is finished but not yet released is lis
 
 ## Unreleased
 
+## 1.0.0-beta.4
+
+The integrations are switched on for every site.
+
+### For administrators
+
+- Five integrations, under Settings, Integrations: selling courses through your organisation's own Stripe account; letting another system, such as your online shop or HR system, enrol people and read their results with a key of its own; organisation sign-in, so people sign in with the login they already use at work; telling another system when something happens, such as a course completed; and hosting costs on the dashboard. Their pages show only to people who look after settings, and nothing happens until one is set up.
+- Each integration has its guides, and each how-to has pictures of today's screens and a short video. A course's price is set on its Design screen, and a published course asks before its price changes.
+- On the visitor demo the integration pages can be looked at but not used: every change on them says what it would do on a real site.
+- A site's only active administrator can no longer be deleted or given another user type, so nobody is ever left unable to run the site.
+- When two administrators move the same person between groups at the same moment, on a site that allows one group each, the second change is refused with a message to try again, so nobody ends up in two groups.
+- A course title or a name that is a web address shows as plain text in emails and never becomes an email's button or link.
+
+### For IT
+
+- The Kanati installer switches the Integrations package on (`KANATI_INTEGRATIONS=on`) for every site it builds and every site it updates. A site installed another way switches it on in its hosting.
+- The API is described in OpenAPI, with keys exchanged for 15-minute tokens (OAuth 2.0 client credentials), idempotency keys and results read in pages. Webhooks are signed as Standard Webhooks describes. Organisation sign-in uses OpenID Connect or SAML, with each email domain proved by a DNS record. The API reference and the integration guides are on the help site.
+- Every release checks an integration journey before it goes out: another system enrols a person through the API and is told, by a signed message, when they finish.
+- The site refuses to store or serve a file in a folder it does not use.
+
+### Not yet done
+
+- Managing people and groups through the API, ready-made Zapier, Make and n8n apps, SCIM, Open Badges and LTI 1.3 are planned, not built.
+- Selling courses has been tested with Stripe's test mode; a real payment is made and refunded once this version is live.
+
 ## 1.0.0-beta.3
 
 - A short tour of each main screen, offered once to everyone who uses it. Learners have Your Home and Taking a course; administrators the Dashboard, People and groups, Enrolling people, Reports and Settings; group managers Your group. Each is offered in a small card the first time a person opens that screen.

@@ -4,32 +4,25 @@ info:
   version: 1.0.0
   summary: Addresses other systems call to work with a Kanati LMS site.
   description: |
-    Version 1 of the site's API for other systems (docs/features/integrations-connections.md).
+    Version 1 of the site's API for other systems.
 
-    The API exists only on sites whose hosting sets KANATI_INTEGRATIONS=on. Elsewhere every address answers
-    404, as an address the site has never had.
+    The API is part of the Integrations package, which the Kanati installer switches on for every site (the
+    hosting setting KANATI_INTEGRATIONS=on). Where it is off, every address answers 404.
 
     Each system uses a connection made in Settings, Integrations, Let other systems in. A key is shown once when it
     is made or replaced; keep it as you would a password. The key opens only POST /token, which exchanges it for an
-    access token that works for 15 minutes (the OAuth 2.0 client credentials grant, RFC 6749 section 4.4; decision
-    58). Every other address takes only that token, in the Authorization header as a Bearer token; a key sent there
+    access token that works for 15 minutes (the OAuth 2.0 client credentials grant, RFC 6749 section 4.4). Every other address takes only that token, in the Authorization header as a Bearer token; a key sent there
     is refused. Replacing the key or revoking the connection ends its tokens at once. The API is for
     server-to-server calls: browsers calling from another website are refused.
 
     Conventions:
     - JSON in and out (`application/json`); errors as problem details (RFC 9457, `application/problem+json`).
     - Times in ISO 8601, UTC, such as `2026-11-19T10:15:00.000Z`.
-    - `POST` addresses honour an `Idempotency-Key` header. A repeat with the same key and the same request gets
-      the first answer, with `Idempotent-Replayed: true`, and changes nothing. Keys are remembered for 24 hours.
-    - Each key may make 120 requests a minute. Past that, and after 20 refused keys from one network in ten
-      minutes, the answer is 429 with `Retry-After` in seconds.
+    - `POST` addresses honour an `Idempotency-Key` header. A repeat with the same key and the same request gets the first answer, with `Idempotent-Replayed: true`, and changes nothing. Keys are remembered for 24 hours.
+    - Each key may make 120 requests a minute. Past that, and after 20 refused keys from one network in ten minutes, the answer is 429 with `Retry-After` in seconds.
     - Request bodies may be at most 16 KB.
-    - What a connection may do is its permissions: `enrol` (Enrol people on courses) for /courses and
-      /enrolments, and `results.read` (Read results) for /results, /people/{personId}/results and
-      /certificates/{number}. A key without the permission an address needs gets 403.
-    - Lists of results come a page at a time, oldest change first. A page holds `limit` results (50 unless you
-      say, at most 200) and `nextCursor`; pass it back as `cursor`, with the same filters, for the next page.
-      `nextCursor` is null on the last page. A cursor is opaque and belongs to the query it came from.
+    - What a connection may do is its permissions: `enrol` (Enrol people on courses) for /courses and /enrolments, and `results.read` (Read results) for /results, /people/{personId}/results and /certificates/{number}. A key without the permission an address needs gets 403.
+    - Lists of results come a page at a time, oldest change first. A page holds `limit` results (50 unless you say, at most 200) and `nextCursor`; pass it back as `cursor`, with the same filters, for the next page. `nextCursor` is null on the last page. A cursor is opaque and belongs to the query it came from.
 
     Problem types are tag URIs (RFC 4151) of the form `tag:kanati.ai,2026:problems/<name>`:
     token-not-accepted (401), not-allowed (403), not-found (404), unsupported-media-type (415), too-large (413),
@@ -40,7 +33,7 @@ info:
     Messages the site receives from Stripe (course purchases) follow Stripe's own scheme: the
     Stripe-Signature header, checked with the webhook's signing secret, and no connection key.
 
-    Messages the site sends to other systems (webhooks, docs/features/webhooks.md) are listed under
+    Messages the site sends to other systems (webhooks) are listed under
     `webhooks` below. They follow the Standard Webhooks specification: an HTTPS POST of a JSON body
     `{"type", "timestamp", "version", "data"}` with three headers, `webhook-id` (the message's id, `msg_` and 32
     hexadecimal characters, the same on every try), `webhook-timestamp` (seconds since 1970, when this try was
@@ -409,7 +402,7 @@ paths:
       security: []
       summary: Stripe's messages about the site's payments
       description: |
-        Course purchases (docs/features/course-purchases.md). The site's own Stripe account sends these when a
+        Course purchases. The site's own Stripe account sends these when a
         payment session completes, a delayed payment succeeds or fails, a session expires, a payment is refunded,
         and a dispute opens or closes. The body is checked against the Stripe-Signature header with the webhook's
         signing secret and five minutes' tolerance, exactly as received; a message in the other mode (test or

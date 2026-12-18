@@ -1,0 +1,36 @@
+{
+  "id": "ADM-INT-HT-05",
+  "title": "Prove an email domain",
+  "sub": "Kanati LMS · Administrators · Integrations",
+  "fromGuide": true,
+  "version": 1,
+  "history": [
+    {
+      "version": 1,
+      "date": "2026-12-18",
+      "note": "First version, made from the guide's steps for 1.0.0-beta.4, when the integrations are switched on."
+    }
+  ],
+  "lines": [
+    [
+      "01-opening",
+      "In this video you'll prove you control an email domain, so a sign-in connection for it can be switched on."
+    ],
+    [
+      "02-s1",
+      "On “Organisation sign-in”, choose the connection in the list. In the panel beside it, beside a domain that's not proved yet, select “Prove the domain”."
+    ],
+    [
+      "03-s2",
+      "Give the record's name and value to whoever looks after your domain's DNS settings. Once it's added, select “Check now”. A new record can take up to a day to show, and the site keeps checking."
+    ],
+    [
+      "04-s3",
+      "When the domain shows as proved, select “Close”, and switch the connection on in the panel beside the list. Leave the record in place: the site checks it every day."
+    ],
+    [
+      "signoff",
+      "For more information and support on this topic, click “Need help?” at the bottom of the screen."
+    ]
+  ]
+}

@@ -8,6 +8,7 @@ import { updateNowFor } from "~/config/kanati-update";
 import { checkSkinFile } from "~/config/skins";
 import { satisfies } from "~/config/versions";
 import { guides } from "~/guides";
+import { integrationGuides } from "~/integrations/guides";
 import {
   type AddonList,
   emptyAddonList,
@@ -382,7 +383,8 @@ describe("L16 a guide shows only the video its own release lists for it", () => 
     expect(videoFor("toString", true, list)).toBeNull();
   });
   it("L16 every guide the release lists exists, and each entry is a file named for its guide and version, a title, a length and one of the six playlists", () => {
-    const ids = new Set(guides.map((g) => g.id));
+    // The Integrations package's how-tos have their videos in the same list, shown while the package is on.
+    const ids = new Set([...guides, ...integrationGuides].map((g) => g.id));
     for (const [id, v] of Object.entries(RELEASE_VIDEOS.videos)) {
       expect(ids.has(id), id).toBe(true);
       expect(v.file.startsWith(`${id}-v`), id).toBe(true);

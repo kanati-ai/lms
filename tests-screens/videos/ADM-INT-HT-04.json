@@ -1,0 +1,44 @@
+{
+  "id": "ADM-INT-HT-04",
+  "title": "Add an organisation sign-in",
+  "sub": "Kanati LMS · Administrators · Integrations",
+  "fromGuide": true,
+  "version": 1,
+  "history": [
+    {
+      "version": 1,
+      "date": "2026-12-18",
+      "note": "First version, made from the guide's steps for 1.0.0-beta.4, when the integrations are switched on."
+    }
+  ],
+  "lines": [
+    [
+      "01-opening",
+      "In this video you'll let people sign in with the login they already use at work, such as Microsoft 365, instead of an emailed link."
+    ],
+    [
+      "02-s1",
+      "Select “Organisation sign-in” on the “Integrations” page, then “Add an organisation sign-in”, and choose the login your people use. Here, it's Microsoft 365."
+    ],
+    [
+      "03-s2",
+      "Enter the name people will see on the sign-in page. The redirect address to give Microsoft then appears, with a copy button."
+    ],
+    [
+      "04-s3",
+      "Copy the tenant ID, the client ID and the client secret from Microsoft into their boxes, then select “Next: who it covers”."
+    ],
+    [
+      "05-s4",
+      "Enter the email domains it covers, and who can sign in this way, then select “Preview the change”."
+    ],
+    [
+      "06-s5",
+      "Check the change and select “Save”. It's saved switched off, so nothing changes for anyone yet. Next, prove each domain and test the connection before you switch it on."
+    ],
+    [
+      "signoff",
+      "For more information and support on this topic, click “Need help?” at the bottom of the screen."
+    ]
+  ]
+}

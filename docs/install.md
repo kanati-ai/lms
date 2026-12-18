@@ -2,7 +2,7 @@
 
 There are two ways to install Kanati LMS yourself:
 
-- **With Claude, for anyone.** Add the Kanati installer to Claude as a connector, then ask Claude to install Kanati LMS. A plan in the chat shows each step; Kanati does the technical work and asks only for what nobody else can do (creating accounts, paying, choosing the address). Instructions: install.kanati.ai. How it works: decision 33.
+- **With Claude, for anyone.** Add the Kanati installer to Claude as a connector, then ask Claude to install Kanati LMS. A plan in the chat shows each step; Kanati does the technical work and asks only for what nobody else can do (creating accounts, paying, choosing the address). Instructions: install.kanati.ai.
 - **Manual, for technical people.** Follow this guide. The recommended route (Cloudflare and PlanetScale) is a single command run stage by stage; other hosts are covered below it.
 
 ## What every installation needs
@@ -70,11 +70,11 @@ To update later: `git fetch --tags`, `git checkout vX.Y.Z` (the release you want
    - Optional: `EMAIL_SCHEDULE_MINUTES` (default 5), how often the site looks for automatic emails that are due (reminders, certificates, weekly summaries); `0` turns them off.
    - `STORAGE_PROVIDER`: `s3` for Amazon S3 or any S3-compatible service, with `S3_ENDPOINT` (an https address), `S3_BUCKET`, `S3_REGION`, `S3_ACCESS_KEY_ID` and `S3_SECRET_ACCESS_KEY`; or `disk` with `STORAGE_DIR` for a single server with a permanent disk.
    - `TRUST_PROXY`, when the site sits behind a load balancer or proxy (almost every host): the header it sets with the visitor's address, usually `x-forwarded-for`. Behind more than one proxy, `TRUST_PROXY_HOPS` says how many (default 1). The site then takes the visitor's address from that header only, and sends a visitor the proxy says came over plain http to the https address. Left out, each visitor is counted by the address that connects to the server, so behind a proxy every visitor would share one sign-in limit; `npm run doctor` reminds you.
-   - `CONTENT_URL`: a second https address for the same server, used only to run SCORM packages. It must not be the site's own address or a parent of it, for example `https://content.academy-files.example.org` beside `https://academy.example.org`. Without it, the site runs but SCORM uploads are refused.
+   - `CONTENT_URL`: a second https address for the same server, used only to run SCORM packages (see The content address for course packages). It must not be the site's own address or a parent of it, for example `https://content.academy-files.example.org` beside `https://academy.example.org`. Without it, the site runs but SCORM uploads are refused.
    - `SITE_NAME` (optional): the starting site name; administrators can change it later.
 4. Build and start: `npm run build`, then `npm start` (or build the container from `Dockerfile`). Put it behind the host's HTTPS load balancer, set to reach the site over HTTPS. The site accepts at most 100 MB in one request, the same as on Cloudflare. The container runs as an ordinary user rather than root, holds only the packages the site runs on, and includes the database changes, so `npm run db:migrate`, `npm run doctor` and `npm run admin:create` can be run inside it. With `STORAGE_PROVIDER=disk`, mount the permanent disk at `/app/storage`.
 5. Check: `npm run doctor`, then open `/health`, which should report `"status":"ok"`. On a live site the doctor also checks that the site's address accepts only TLS 1.2 and 1.3 with strong methods (as visitors reach it, through any proxy or CDN in front), and that the site's database account is the limited one with a password that has an end date.
-6. Book the monthly and quarterly checks in `docs/it/hosting-checks.md`: the address records, TLS and the database password.
+6. Book the monthly and quarterly checks in Hosting checks: the address records, TLS and the database password.
 
 ### Cloudflare Workers with another database, by hand
 
@@ -85,7 +85,7 @@ To update later: `git fetch --tags`, `git checkout vX.Y.Z` (the release you want
 5. Set `BASE_URL`, `SITE_NAME` and `CONTENT_URL` in `wrangler.jsonc` (add the content address as a second custom domain in `routes`), and the secret with `npx wrangler secret put BETTER_AUTH_SECRET`.
 6. With `DATABASE_URL` in `.env.local` (the owner's string): `npm run db:migrate` and `npm run admin:create -- you@example.org "Your Name"`. Then make the site's own limited account, `npm run db:account -- create --write site-database-url`, and give Hyperdrive that string in place of the owner's: `npx wrangler hyperdrive update <id> --connection-string="$(cat site-database-url)"`. Keep the owner's string for migrations only (`MIGRATION_DATABASE_URL`).
 7. `npm run deploy:cloudflare`, then open `/health`.
-8. In the Cloudflare dashboard, for the zone that holds the site's addresses: SSL/TLS, Edge Certificates, set **Minimum TLS Version** to TLS 1.2 and leave **TLS 1.3** on. Then `npm run tls:check -- <site address> <content address>` shows what is accepted. Book the checks in `docs/it/hosting-checks.md`.
+8. In the Cloudflare dashboard, for the zone that holds the site's addresses: SSL/TLS, Edge Certificates, set **Minimum TLS Version** to TLS 1.2 and leave **TLS 1.3** on. Then `npm run tls:check -- <site address> <content address>` shows what is accepted. Book the checks in Hosting checks.
 
 ## After installing
 
@@ -95,7 +95,7 @@ Keep a copy of the site's secret (`BETTER_AUTH_SECRET`) somewhere safe, such as 
 
 ## The site's database account
 
-The site connects to its database with an account of its own that can read, add, change and remove records, and nothing more: it cannot create, change or remove tables, empty a table in one go, or make other accounts. Changing the database's design is done only by `npm run db:migrate`, with the account that owns the tables. A fault or attack in the site then cannot change the database's design or the record of its migrations. How it works: decision 58.
+The site connects to its database with an account of its own that can read, add, change and remove records, and nothing more: it cannot create, change or remove tables, empty a table in one go, or make other accounts. Changing the database's design is done only by `npm run db:migrate`, with the account that owns the tables. A fault or attack in the site then cannot change the database's design or the record of its migrations.
 
 `npm run db:account -- create --write FILE`, run with the owner's string as `MIGRATION_DATABASE_URL` (or `DATABASE_URL`), makes it after the first migration:
 
@@ -123,7 +123,7 @@ A site given its string directly as `DATABASE_URL` takes the new one when it res
 
 ## Changing the site's secret
 
-Change the secret if it may have been seen by someone who should not have it, or as routine. A live site refuses an example or test value, or one that is not random; make a new one with `openssl rand -base64 48`. How it works: decision 39.
+Change the secret if it may have been seen by someone who should not have it, or as routine. A live site refuses an example or test value, or one that is not random; make a new one with `openssl rand -base64 48`.
 
 What people notice:
 

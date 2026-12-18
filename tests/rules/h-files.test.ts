@@ -311,8 +311,7 @@ describe("H11 a stored file's key is accepted only in the shapes the site itself
     expect(isValidKey(`scorm/${UUID}/../../secrets.txt`)).toBe(false);
     expect(isValidKey(`../course/${UUID}.png`)).toBe(false);
   });
-  // A real fault in the product, parked on 7 December 2026: skipped until it is fixed.
-  it.skip("H11 a key in a folder the site does not use: refused", () => {
+  it("H11 a key in a folder the site does not use: refused", () => {
     expect(isValidKey(`private/${UUID}.png`)).toBe(false);
     expect(isValidKey(`tmp/${UUID}.txt`)).toBe(false);
   });

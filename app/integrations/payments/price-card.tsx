@@ -93,10 +93,12 @@ export function PriceCard({ card }: { card: PriceCardData }) {
             checked={sell}
             disabled={disabled}
             onChange={(e) => setSell(e.target.checked)}
+            aria-labelledby="p-sell-name"
+            aria-describedby="p-sell-note"
           />
           <span>
-            <b>Learners buy it</b>
-            <small>
+            <b id="p-sell-name">Learners buy it</b>
+            <small id="p-sell-note">
               Enrolling themselves needs a payment, through Stripe. Administrators and group managers still
               enrol people without one.
             </small>

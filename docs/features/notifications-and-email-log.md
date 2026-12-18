@@ -42,6 +42,7 @@ Every email shares one layout and one house style, so they read as a set. The st
 
 - The subject says what the email is about in sentence case, under 78 characters. It names the site only when the email is about the site itself: signing in, a welcome, the weekly admin summary and security notices.
 - The text opens with "Hello" and the person's first name, then the key fact. The sign-in email has no greeting, because it can go to an address with no account.
+- Only the site's own links ({link}, {courseLink} and the other placeholders ending in "Link") become links, or a button when one stands alone in its paragraph. A name or a course title that is a web address is shown as text, so it can never become the email's button (rule J14).
 - A short line ending in a colon (two to six words, at most 40 characters) just before a link on its own line gives the button its words: "Carry on where you left off:" becomes a button saying "Carry on where you left off". The line stays in the plain-text version, above the address. A longer line is kept as written and the button takes its standard words, such as "Open the course".
 - There is no sign-off. The foot of every email gives the site's name and address and why the email came: emails people may turn off link to their Notification preferences, security notices say they are always sent, welcomes say an account was set up for them, and the rest say they have an account on the site.
 - Plain British English, no exclamation marks and no long dashes.

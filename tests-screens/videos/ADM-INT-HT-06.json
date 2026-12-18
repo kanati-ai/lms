@@ -1,0 +1,44 @@
+{
+  "id": "ADM-INT-HT-06",
+  "title": "Tell another system when something happens",
+  "sub": "Kanati LMS · Administrators · Integrations",
+  "fromGuide": true,
+  "version": 1,
+  "history": [
+    {
+      "version": 1,
+      "date": "2026-12-18",
+      "note": "First version, made from the guide's steps for 1.0.0-beta.4, when the integrations are switched on."
+    }
+  ],
+  "lines": [
+    [
+      "01-opening",
+      "In this video you'll have the site tell another of your systems, such as your HR system, each time something happens here, such as a course completed."
+    ],
+    [
+      "02-s1",
+      "Select “Tell other systems” on the “Integrations” page, then “Add a system to tell”."
+    ],
+    [
+      "03-s2",
+      "Give it a name and the receiving address the other system gives you, tick the events to send, then select “Preview the change”."
+    ],
+    [
+      "04-s3",
+      "Check the change and select “Save”. It's saved switched off. Copy the signing secret now and give it to the other system: it's shown only once."
+    ],
+    [
+      "05-s4",
+      "Go on to the system in the list. In the panel beside it, “Send a test event” shows whether the other system received it."
+    ],
+    [
+      "06-s5",
+      "Once the test arrives, switch it on with “Send these events”. Every message sent is listed in its delivery log."
+    ],
+    [
+      "signoff",
+      "For more information and support on this topic, click “Need help?” at the bottom of the screen."
+    ]
+  ]
+}

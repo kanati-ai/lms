@@ -41,11 +41,13 @@ const input: GuideInput[] = [
           { click: { role: "button", name: "Review and save" } },
         ],
         see: { text: "Nothing changes for anyone until you save" },
+        shot: "The Stripe key, signing secret and selling switch, with the changes to check before they are saved",
       },
       {
         say: "Check the three changes listed under **Changes**, including whether the key is in test mode or live, and select **Save 3 changes**. The key and secret are kept encrypted and shown from then on only by their last four characters. Selling is listed in Change history with **Undo**; entering the key and secret is recorded in the audit log, not Change history, and can't be undone.",
         do: [{ click: { role: "button", name: "Save 3 changes" } }],
         see: { text: "The Stripe key is saved." },
+        shot: "The Stripe account connected, its key shown only by its last four characters",
       },
       {
         say: "Select **Check the Stripe connection** to see the Stripe account's name and country, whether the key is in test mode or live, and whether Stripe Tax is set up. Then put a price on each course you want to sell.",
@@ -60,7 +62,7 @@ const input: GuideInput[] = [
     area: "settings",
     kind: "howto",
     summary:
-      "A course is free unless it has a price. Set it in the course builder, where you already choose who can enrol.",
+      "A course is free unless it has a price. Set it in the course builder, with the course's other settings.",
     paragraphs: [
       "A course can be sold only if learners may enrol themselves on it: switch on **Enrolling themselves** under **Who gets it** and publish. Buying is then the only way a learner enrols themselves. Administrators and group managers still enrol people without a payment.",
       "**Public course page** lets people who aren't signed in see the course home and buy it. It is only for courses everyone can see. While selling is off on **Sell courses**, a price is kept but nobody can buy.",
@@ -68,20 +70,24 @@ const input: GuideInput[] = [
     as: "admin",
     steps: [
       {
-        say: "Open the course from **Courses** and go to its **Publish** stage. Under **Price**, switch on **Learners buy it**, then enter the **Price** and choose the **Currency**. A price can't be below Stripe's smallest amount, such as 30p.",
+        say: "Open the course from **Courses**. On its **Design** screen, the **Settings** panel has **Price**: switch on **Learners buy it**, then enter the **Price** and choose the **Currency**. A price can't be below Stripe's smallest amount, such as 30p.",
         within: { role: "region", name: "Price" },
         do: [
-          { go: "/admin/courses/{course:Manual Handling at Work}?stage=publish" },
+          { go: "/admin/courses/{course:Manual Handling at Work}?stage=design" },
           { check: { label: "Learners buy it" } },
           { fill: { label: "Price", value: "45" } },
         ],
         see: { role: "button", name: "Save the price" },
       },
       {
-        say: "Select **Save the price**. It applies to new buyers straight away and needs no review or new version, and it is listed in Change history with **Undo**. The card then shows the course's **Buy link** and a button to paste into your own website, each with a copy button. People who have paid keep their place.",
+        say: "Select **Save the price**. On a course already published you are asked first: select **Change the price**. It applies to new buyers straight away and needs no review or new version, and it is listed in Change history with **Undo**. The course's **Buy link**, and a button to paste into your own website, each with a copy button, are then on its **Publish** stage. People who have paid keep their place.",
         within: { role: "region", name: "Price" },
-        do: [{ click: { role: "button", name: "Save the price" } }],
+        do: [
+          { click: { role: "button", name: "Save the price" } },
+          { click: { role: "button", name: "Change the price" } },
+        ],
         see: { text: "Price saved" },
+        shot: "The course's price saved, in the Settings panel of its Design screen",
       },
     ],
   },
@@ -149,6 +155,7 @@ const input: GuideInput[] = [
       {
         say: "Copy the key with **Copy the key** and give it, with the **API address** shown, to whoever runs the other system. It is shown only this once: the site keeps only enough to recognise it.",
         see: { role: "button", name: "Copy the key" },
+        shot: "The new connection's key, shown this once with Copy the key",
       },
     ],
   },
@@ -171,11 +178,12 @@ const input: GuideInput[] = [
         say: "Select **Organisation sign-in** on the **Integrations** page, then **Add an organisation sign-in**. Under **Which login do your people use?**, choose **Microsoft 365**, **Google Workspace**, **Okta**, **A membership portal** or **Another login service**.",
         do: [{ go: "/admin/integrations/sso/new" }],
         see: { role: "heading", name: "Which login do your people use?" },
+        shot: "The logins to choose from when adding an organisation sign-in",
       },
       {
         say: "For **Microsoft 365**, **In Microsoft** lists what to do in the Microsoft Entra admin centre. Enter **What people see**, the name shown on the sign-in page; the **Redirect address** to give Microsoft then appears, with **Copy**.",
         do: [
-          { go: "/admin/integrations/sso/new?service=microsoft" },
+          { click: { role: "link", name: "Microsoft 365" } },
           { fill: { label: "What people see", value: "Northfield staff" } },
         ],
         see: { role: "button", name: "Copy the redirect address" },
@@ -202,6 +210,7 @@ const input: GuideInput[] = [
         say: "Check the change and select **Save**. The connection is saved switched off, and **Organisation sign-in** opens with it chosen. In the panel beside the list, prove each email domain, select **Test the connection** to sign in once with your own work account, then switch it on with **People can sign in this way**.",
         do: [{ click: { role: "button", name: "Save" } }],
         see: { text: "To finish, use the panel beside the list" },
+        shot: "The new organisation sign-in in the list, saved switched off, with its panel beside it",
       },
     ],
   },
@@ -216,12 +225,14 @@ const input: GuideInput[] = [
     as: "admin",
     steps: [
       {
-        say: "On **Organisation sign-in**, find the connection's card. Beside a domain marked **Not proved yet**, select **Prove the domain**.",
+        say: "On **Organisation sign-in**, choose the connection in the list. In the panel beside the list, beside a domain marked **Not proved yet**, select **Prove the domain**.",
         do: [
           { go: "/admin/integrations/sso" },
+          { click: { role: "link", name: "Northfield staff" } },
           { click: { role: "link", name: "Prove the domain northfield.example" } },
         ],
-        see: { role: "heading", name: "Add this record to the domain" },
+        see: { role: "heading", name: "Add this TXT record to the domain" },
+        shot: "The TXT record to add to the domain, with its name and value to copy",
       },
       {
         say: "Give the record's **Name** and **Value**, each with **Copy**, to whoever looks after the domain's DNS settings, to add as a TXT record. Once it is added, select **Check now**. A new record can take from a few minutes to a day to show; the site also checks every hour for 7 days.",
@@ -229,8 +240,8 @@ const input: GuideInput[] = [
         see: { text: "Checked just now" },
       },
       {
-        say: "When the domain shows **Domain proved**, select **Back to Organisation sign-in** and switch the connection on with **People can sign in this way** on its card. Leave the record in place: the site checks it once a day, and if it is missing on two checks in a row the domain is no longer proved and the connection is switched off.",
-        do: [{ click: { role: "link", name: "Back to Organisation sign-in" } }],
+        say: "When the domain shows **Domain proved**, select **Close** and switch the connection on with **People can sign in this way** in the panel beside the list. Leave the record in place: the site checks it once a day, and if it is missing on two checks in a row the domain is no longer proved and the connection is switched off.",
+        do: [{ click: { role: "button", name: "Close" } }],
         see: { text: "People can sign in this way" },
       },
     ],
@@ -284,7 +295,7 @@ const input: GuideInput[] = [
       {
         say: "Select **Tell other systems** on the **Integrations** page, then **Add a system to tell**.",
         do: [{ go: "/admin/integrations/webhooks/new" }],
-        see: { role: "heading", name: "What happens next" },
+        see: { role: "dialog", name: "Add a system to tell" },
       },
       {
         say: "Under **Where it goes**, enter a **Name** and the **Receiving address** the other system gives you, starting https:// and on the public internet. Under **Events it gets**, tick the events to send: **Someone completes a course** is ticked to start with. Select **Preview the change**.",
@@ -299,6 +310,7 @@ const input: GuideInput[] = [
         say: "Check the change and select **Save**. It is saved switched off, and the site makes its signing secret and shows it once: copy it and give it to the other system, which uses it to check each message came from this site.",
         do: [{ click: { role: "button", name: "Save" } }],
         see: { text: "Copy its signing secret now" },
+        shot: "The signing secret for the new system to tell, shown once",
       },
       {
         say: "Select **Go on to** the system's name **in Tell other systems**. It is chosen there, and the panel beside the list has **Send a test event**: the page says whether the other system received it.",
@@ -307,6 +319,7 @@ const input: GuideInput[] = [
           { click: { role: "button", name: "Send a test event to HR system" } },
         ],
         see: { role: "switch", name: "Send these events" },
+        shot: "The system to tell chosen in the list, with Send a test event in the panel beside it",
       },
       {
         say: "Once the test is delivered, switch it on with **Send these events** in the panel, and check the change shown there before saving it. Every send is listed in its **Delivery log**, under **Change and delivery log**.",
@@ -397,6 +410,7 @@ const input: GuideInput[] = [
       {
         say: "Select **Check keys**: each provider says in words whether its token works and what it lacks. Then select **Save** with the token boxes left empty: each box says it holds the token you checked, which is kept, encrypted, and the dashboard's **Hosting this month** panel fills in.",
         see: { role: "button", name: "Save" },
+        shot: "Hosting costs with the Cloudflare and PlanetScale keys checked",
       },
     ],
   },
