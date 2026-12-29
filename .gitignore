@@ -61,3 +61,6 @@ ci-results/
 
 # Material gathered for reviewing add-ons sent in (npm run addon:review)
 addon-reviews/
+
+# The website as put together for publishing (scripts/website/build.ts)
+/website/dist/

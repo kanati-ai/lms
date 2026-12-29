@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { readFile, readText } from "~/components/sheet-file";
 import { isEmailAddress } from "~/config/email-address";
 import { applyMapping, suggestMapping } from "~/config/import-fields";
 import { firstNameOf } from "~/config/names";
@@ -121,4 +122,52 @@ describe("F18 Home greets a person by their first name, skipping a title in fron
   it('F18 a name that is only a title ("Dr"): greeted with no name rather than the title', () => {
     expect(firstNameOf("Dr")).toBe("");
   });
+});
+
+describe("F19 a CSV file or pasted rows are read as the headings and rows they hold, and no file can freeze the page", () => {
+  const csv = (text: string) => readFile(new File([text], "people.csv"));
+  it("F19 a CSV file: its headings and rows, with empty lines left out", async () => {
+    expect(
+      await csv("\uFEFFName,Email\r\nZoë Ó Sé,zoe@example.org\r\n\r\n,\r\nSam,sam@example.org\r\n"),
+    ).toEqual({
+      fileName: "people.csv",
+      headings: ["Name", "Email"],
+      rows: [
+        ["Zoë Ó Sé", "zoe@example.org"],
+        ["Sam", "sam@example.org"],
+      ],
+    });
+  });
+  it("F19 a cell in quotes holding a comma, a quote mark and a new line: kept as one cell", async () => {
+    expect(await csv('Name,Note\n"Carter, Sam","said ""yes""\nthen left"\n')).toMatchObject({
+      rows: [["Carter, Sam", 'said "yes"\nthen left']],
+    });
+  });
+  it("F19 columns parted by semicolons: read as columns", async () => {
+    expect(await csv("Name;Email\nSam;sam@example.org\n")).toMatchObject({
+      headings: ["Name", "Email"],
+      rows: [["Sam", "sam@example.org"]],
+    });
+  });
+  it("F19 rows pasted from a spreadsheet, each with commas in a cell: the cells stay whole", async () => {
+    const pasted =
+      "Name\tDescription\nNorth\tLeeds, York, Hull\nSouth\tBath, Poole, Hove\nEast\tEly, Diss, Hythe\n";
+    expect(await readText("pasted rows", pasted)).toMatchObject({
+      headings: ["Name", "Description"],
+      rows: [
+        ["North", "Leeds, York, Hull"],
+        ["South", "Bath, Poole, Hove"],
+        ["East", "Ely, Diss, Hythe"],
+      ],
+    });
+  });
+  // The published weakness GHSA-2m3w-6mh6-8j3w: before Papa Parse 5.7.1 the time grew with the square of the file's
+  // size, so this file took about half a minute and one at the 10 MB limit many minutes. Read properly it takes under
+  // a second, so the limit leaves room for a slow computer.
+  it("F19 a 4 MB file of one quoted column, made to be slow to read: answered within ten seconds", async () => {
+    const text = '"ab"\n'.repeat(800_000);
+    const began = performance.now();
+    expect(await csv(text)).toMatch(/^The file has 799999 rows\./);
+    expect(performance.now() - began).toBeLessThan(10_000);
+  }, 120_000);
 });

@@ -6,6 +6,19 @@ const base = process.env.LIVE_URL ?? "";
 if (!base)
   throw new Error("Set LIVE_URL to the address of the site to check, for example https://learn.example.org.");
 
+/**
+ * Whether the site's own hosting settings switch the Integrations package on, read from the settings file the release
+ * deploys with (KANATI_SITE_CONFIG). Undefined when no such file is named, as when the checks are run by hand.
+ */
+function integrationsSetting(): boolean | undefined {
+  const file = process.env.KANATI_SITE_CONFIG;
+  if (!file) return undefined;
+  const config = JSON.parse(readFileSync(file, "utf8").replace(/^\s*\/\/.*$/gm, "")) as {
+    vars?: Record<string, string>;
+  };
+  return config.vars?.KANATI_INTEGRATIONS === "on";
+}
+
 describe(`live site ${base}`, () => {
   it("A2 health check reports the database ok and is never cached", async () => {
     const res = await fetch(`${base}/health`);
@@ -51,11 +64,20 @@ describe(`live site ${base}`, () => {
 
   it("CJ53 forms may reach Stripe's payment page only where the Integrations package is on", async () => {
     // The package is on where Stripe's address exists. A visitor demo refuses every change before looking for the
-    // address, saying it is locked in the demo, so that answer says nothing about the package.
+    // address, saying it is locked in the demo, so that answer says nothing about the package: there the site's own
+    // hosting setting, which the release names (KANATI_SITE_CONFIG), says whether it is on. Where both can be read,
+    // they must agree.
     const probe = await fetch(`${base}/api/v1/integrations/stripe/webhook`, { method: "POST" });
     const locked =
-      probe.status === 403 && ((await probe.json().catch(() => ({}))) as { locked?: boolean }).locked;
-    const on = probe.status !== 404 && !locked;
+      probe.status === 403 &&
+      ((await probe.json().catch(() => ({}))) as { locked?: boolean }).locked === true;
+    const setting = integrationsSetting();
+    if (locked && setting === undefined)
+      throw new Error(
+        "This visitor demo's lock hides whether the Integrations package is on: run the check through the release, which names the site's settings.",
+      );
+    const on = locked ? setting === true : probe.status !== 404;
+    if (setting !== undefined) expect(on, "the site's setting and its Stripe address agree").toBe(setting);
     const csp = (await fetch(`${base}/sign-in`)).headers.get("content-security-policy") ?? "";
     const formAction = csp
       .split(";")

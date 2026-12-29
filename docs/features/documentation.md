@@ -58,7 +58,7 @@ The public help site has a Words used page made from the register, without the I
 `npm run docs:check` runs in the local checks and in GitHub's checks. It fails when:
 
 - a feature has no map file: a feature specification in `docs/features` that no map file names, or a page of the route table whose file is in no map file's `code`;
-- a map entry points at a page that does not exist (a guide, file, heading, API operation, webhook event, test plan section, or a website page when the website's folder is on the computer), or a `code` glob matches nothing;
+- a map entry points at a page that does not exist (a guide, file, heading, API operation, webhook event, test plan section, or a website page), or a `code` glob matches nothing;
 - a guide's reference is not in the map, or a guide is filed under a level that is not its reader's;
 - an administration screen is in no map file's `screens` (or in two), or its route handle names different guides from the map;
 - an `avoid` word appears in screen text (the strings and words in `app/routes`, `app/components` and `app/integrations` page files) or in a guide;
@@ -71,7 +71,7 @@ It reports, without failing:
 - every known gap, by level, and the administration screens without a guide;
 - code changed under a feature's `code` with none of its pages touched. It compares with main from another branch, or with the previous commit on main; `-- --base <git ref>` picks another point.
 
-Website pages are checked when the website's folder is on the computer and named by `KANATI_WEBSITE_DIR`; otherwise the report says they were not checked.
+Website pages are checked against `website/public` (decision 0105). The public copy of the code leaves that folder out, and there the report says they were not checked.
 
 When the roadmap's folder is on the computer (section 8), it also fails when:
 

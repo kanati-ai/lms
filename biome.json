@@ -16,6 +16,7 @@
       "!docs/testing/runs",
       "!test-results",
       "!tests-e2e/fixtures",
+      "!website",
       "!public/brand",
       "!public/releases.json",
       "!public/favicon.svg"

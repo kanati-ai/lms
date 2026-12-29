@@ -55,7 +55,7 @@
     "tests-live/**/*.ts",
     "vitest.live.config.ts"
   ],
-  "exclude": ["tests/fixtures/addons", "scripts/addon-retest", "scripts/docs"],
+  "exclude": ["tests/fixtures/addons", "scripts/addon-retest", "scripts/docs", "scripts/website"],
   // The help hint registry's reader, which the build's plugin (scripts/hints-plugin.ts) uses as well as the check.
   "files": ["scripts/docs/hints.ts"],
   "compilerOptions": {

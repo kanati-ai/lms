@@ -117,10 +117,15 @@ export function linkIn(message: EmailMessage | undefined): string {
   return m[0].replace(/&amp;/g, "&");
 }
 
-/** Asks the site's sign-in library for a link to `email` and returns the link from the email it sent. */
-/** A connection address of its own for each request, so no test uses up another's limit on one connection. */
-const anyAddress = () => `198.18.${Math.floor(Math.random() * 250)}.${1 + Math.floor(Math.random() * 250)}`;
+/** A connection address of its own for each request, so no test uses up another's limit on one connection. Counted
+ * and not picked at random, so two requests can never be given the same one by chance. */
+let addresses = 0;
+export const anyAddress = () => {
+  addresses += 1;
+  return `198.${18 + (Math.floor(addresses / 62_500) % 2)}.${Math.floor(addresses / 250) % 250}.${1 + (addresses % 250)}`;
+};
 
+/** Asks the site's sign-in library for a link to `email` and returns the link from the email it sent. */
 export async function askForLink(site: OwnSite, email: string, from = anyAddress()): Promise<string> {
   const before = site.sent.length;
   await site.services.auth.api.signInMagicLink({

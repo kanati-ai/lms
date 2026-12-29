@@ -193,10 +193,10 @@ export function headingSlugs(root: string, file: string): Set<string> {
   );
 }
 
-/** Where the website's pages are, when this computer has them: KANATI_WEBSITE_DIR (set in folders.local), and nowhere else. */
-export function websiteDir(env = process.env): string | null {
-  const dir = env.KANATI_WEBSITE_DIR;
-  return dir && existsSync(dir) ? dir : null;
+/** Where the website's pages are: website/public (decision 0105), or null in the public copy, which leaves them out. */
+export function websiteDir(root = "."): string | null {
+  const dir = join(root, "website/public");
+  return existsSync(dir) ? dir : null;
 }
 
 export const websitePageExists = (dir: string, path: string) =>

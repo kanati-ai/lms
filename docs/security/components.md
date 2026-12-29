@@ -6,7 +6,7 @@ How the outside packages Kanati LMS is built from are kept up to date, listed an
 
 - Every package and version is fixed in `package-lock.json`, and every install, on a computer, in the checks and in the production image, is made from it with `npm ci`.
 - Each week GitHub proposes the available updates as pull requests: one for the week's minor and patch updates of the site's packages, one for each major update, and one for the actions GitHub's checks use (`.github/dependabot.yml`, test LF9). Security updates are proposed as soon as a weakness is published. Each proposed update runs the full checks before it is taken, and is taken by the usual change process (`docs/security/change-control.md`). GitHub reads this file from the main branch.
-- The dependency check (`npm run audit:site`, `scripts/audit-production.ts`) runs in GitHub's checks on every change and reports any high or critical weakness in a package a site installs (test BX1). A release is refused while there is one: the release script runs the same check before it changes anything (the release script).
+- The dependency check (`npm run audit:site`, `scripts/audit-production.ts`) runs in GitHub's checks on every change and reports any high or critical weakness in a package a site installs (test BX1). A release is refused while there is one: the release runs the same check before it asks for approval (the release script).
 - The licence check (`npm run licences`) fails on any package under a licence the product cannot carry.
 
 ## The component list

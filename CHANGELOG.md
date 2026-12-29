@@ -6,6 +6,19 @@ features, the third for fixes. Work that is finished but not yet released is lis
 
 ## Unreleased
 
+## 1.0.0-beta.5
+
+### For administrators
+
+- A CSV file made to be slow to read can no longer freeze the page it is imported on. Rows pasted from a spreadsheet are now read properly when every row has the same number of commas in its cells.
+
+### For IT
+
+- Papa Parse, which reads CSV files and pasted rows in the browser, goes from 5.5.3 to 5.7.2, which closes a published high-severity weakness (GHSA-2m3w-6mh6-8j3w).
+- GitHub runs every unit test, every smoke test and the accessibility check on each change before it can be merged.
+- Kanati's own test site takes each change as soon as it is merged, so every release has already run there.
+- A release goes out from GitHub after one approval. Each of Kanati's own sites has its database copied first, and goes back to the version it had if its check fails.
+
 ## 1.0.0-beta.4
 
 The integrations are switched on for every site.

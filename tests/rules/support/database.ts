@@ -6,7 +6,7 @@ import pg from "pg";
 import { createDatabase } from "~/server/db";
 
 /**
- * A database of its own for each Unit Test file that needs one (the development playbook; docs/testing/rules.json, the rules
+ * A database of its own for each Unit Test file that needs one (docs/testing/rules.json, the rules
  * marked `database`). No two files share a database, so no test can be decided by what another file left behind or
  * by the order files run in.
  *

@@ -62,7 +62,7 @@ export type DocsReport = {
 export type CheckInput = {
   root: string;
   guides: GuideLite[];
-  /** The website's pages, when this computer has them; otherwise website pages are listed as not checked. */
+  /** The website's pages; null in a copy without them, where website pages are listed as not checked. */
   websiteDir: string | null;
   /** Files changed since the comparison point, or null when there is nothing to compare with. */
   changed: string[] | null;
@@ -172,9 +172,7 @@ export function checkDocs(input: CheckInput): DocsReport {
     !input.websiteDir &&
     features.some((f) => LEVELS.some((l) => pagesOf(f, l).some((p) => "website" in p)))
   )
-    notes.push(
-      "Website pages were not checked: the website's folder is not on this computer (set KANATI_WEBSITE_DIR).",
-    );
+    notes.push("Website pages were not checked: this copy of the code has no website folder.");
 
   // 3. Every guide is in the map.
   const mapped = new Set(

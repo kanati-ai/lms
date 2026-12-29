@@ -7,3 +7,9 @@ useDefault = true
 description = "Public keys for checking the list of published add-ons"
 regexTarget = "line"
 regexes = ['''ADDON_LIST_KEY''']
+
+# The website's visit counter names its site with a token that every visitor's browser is sent. It opens nothing.
+[[allowlists]]
+description = "The website's public visit-counter token"
+regexTarget = "line"
+regexes = ['''static\.cloudflareinsights\.com/beacon\.min\.js.*data-cf-beacon''']

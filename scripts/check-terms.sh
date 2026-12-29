@@ -13,10 +13,10 @@ main="$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")"
 terms="$( { printf '%s\n' "${PROTECTED_TERMS:-}"; for d in "$root" "$main"; do cat "$d"/customer-terms.local.md "$d"/other-products-terms.local.md "$d"/private-identifiers.local.md 2>/dev/null || true; done; } \
   | grep -v '^#' | sed 's/^[[:space:]]*//;s/[[:space:]]*$//' | grep -v '^$' || true)"
 if [ -z "$terms" ]; then
-  # A pull request from someone else's copy of the repository is never given the secret. Its check passes with a
-  # notice, and the full check runs on main once it is merged, before any release.
+  # A pull request from someone else's copy of the repository, or from the update reminder (Dependabot), is never
+  # given the secret. Its check passes with a notice, and the full check runs on main once it is merged, before any release.
   if [ -n "${CI:-}" ] && [ "${TERMS_FROM_FORK:-}" = "true" ]; then
-    echo "::notice title=Private names list not checked::This pull request comes from a fork, which GitHub does not give the private list of names to. The full check runs on main after merging, and a release needs it to pass."
+    echo "::notice title=Private names list not checked::This pull request comes from a fork or from Dependabot, and GitHub gives neither the private list of names. The full check runs on main after merging, and a release needs it to pass."
     exit 0
   fi
   if [ -n "${CI:-}" ]; then echo "No protected terms available: set the PROTECTED_TERMS secret."; exit 1; fi

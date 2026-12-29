@@ -17,7 +17,8 @@
     "scripts/hints-plugin.ts",
     "scripts/static-headers-plugin.ts",
     "scripts/addon-retest/**/*",
-    "scripts/docs/**/*"
+    "scripts/docs/**/*",
+    "scripts/website/**/*"
   ],
   "compilerOptions": {
     "composite": true,

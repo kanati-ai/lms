@@ -7,7 +7,7 @@ import { requestSignInLink } from "~/server/sign-in.server";
 import { checkCode, newBackupCodes, setUpKey } from "~/server/sign-in-check.server";
 import { codeFor, fromBase32, stepAt } from "~/server/totp";
 import { hasDatabase } from "./support/database";
-import { askForLink, type OwnSite, openLink, ownSite, SITE_SECRET, signIn } from "./support/site";
+import { anyAddress, askForLink, type OwnSite, openLink, ownSite, SITE_SECRET, signIn } from "./support/site";
 
 /** Area A, signing in and sessions: the rules that need a database (docs/testing/rules.json). */
 
@@ -79,10 +79,8 @@ describe.skipIf(!hasDatabase)(
   "A2 one address may ask for 5 links in 15 minutes and 20 a day; one connection for 30 in 15",
   () => {
     /** Each request from a connection address of its own unless one is given, so only the limit under test is reached. */
-    const ask = (
-      email: string,
-      from = `198.18.${Math.floor(Math.random() * 250)}.${1 + Math.floor(Math.random() * 250)}`,
-    ) => requestSignInLink(site.services, site.request("/", { from }), email);
+    const ask = (email: string, from = anyAddress()) =>
+      requestSignInLink(site.services, site.request("/", { from }), email);
     /** As if the address's 15-minute count began more than 15 minutes ago, so a new one starts. */
     const after15 = async (email: string) =>
       site.q(`update request_limits set window_start = now() - interval '16 minutes' where key = $1`, [
@@ -110,7 +108,7 @@ describe.skipIf(!hasDatabase)(
     };
     /** A connection address of its own for one test, already used for `times` requests for different people. */
     const busyConnection = async (tag: string, times: number) => {
-      const from = `192.0.2.${10 + Math.floor(Math.random() * 240)}`;
+      const from = anyAddress();
       await site
         .q(`delete from request_limits where key = $1`, [await limitKey("sign-in:ip", from)])
         .catch(() => undefined);

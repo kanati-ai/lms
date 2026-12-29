@@ -32,6 +32,9 @@ storage
 addon-reviews
 ci-results
 
+# The public website, which is published on its own (decision 0105).
+website
+
 # Tests, their results and the documentation: not needed to build or run the site.
 tests
 tests-e2e

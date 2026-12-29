@@ -3,12 +3,12 @@
   "specVersion": "1.5",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-12-18T13:06:27.866Z",
+    "timestamp": "2026-12-28T17:31:24.602Z",
     "component": {
       "type": "application",
       "name": "kanati-lms",
-      "version": "1.0.0-beta.4",
-      "bom-ref": "pkg:npm/kanati-lms@1.0.0-beta.4"
+      "version": "1.0.0-beta.5",
+      "bom-ref": "pkg:npm/kanati-lms@1.0.0-beta.5"
     }
   },
   "components": [
@@ -2592,10 +2592,10 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/papaparse@5.5.3",
+      "bom-ref": "pkg:npm/papaparse@5.7.2",
       "name": "papaparse",
-      "version": "5.5.3",
-      "purl": "pkg:npm/papaparse@5.5.3",
+      "version": "5.7.2",
+      "purl": "pkg:npm/papaparse@5.7.2",
       "licenses": [
         {
           "expression": "MIT"
@@ -2604,13 +2604,13 @@
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "e50be31b16158f13b9f4c194da51d5629456041b4a1e794801c49ed6e3450a4929b5487adcd1518f4149426ee747aee9b84aee51c8bf6648e6105ae3080c8fe0"
+          "content": "c913d2a0a7aebe775ac48c8aed8601434640f4ebc5ec3903207e0f601e51a3b9548b79c1f21421a842c7949d43c32ad36b6e63391ca1ca21b43ac37545b05d84"
         }
       ],
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/papaparse/-/papaparse-5.5.3.tgz"
+          "url": "https://registry.npmjs.org/papaparse/-/papaparse-5.7.2.tgz"
         }
       ]
     },

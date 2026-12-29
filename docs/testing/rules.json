@@ -1,5 +1,5 @@
 {
-  "about": "The rules the product decides by, and the tests that prove each one. A rule is here when a wrong answer would harm a person and no screen would show that it is wrong. Each has one or more unit tests (tests/rules), every test's name beginning with the rule's ID; a rule marked `smoke` is proved by the smoke test named and has none. `database` says whether the rule's tests need a database of their own. A rule is added, changed or retired here, with its tests, before the code that decides it changes (the development playbook).",
+  "about": "The rules the product decides by, and the tests that prove each one. A rule is here when a wrong answer would harm a person and no screen would show that it is wrong. Each has one or more unit tests (tests/rules), every test's name beginning with the rule's ID; a rule marked `smoke` is proved by the smoke test named and has none. `database` says whether the rule's tests need a database of their own. A rule is added, changed or retired here, with its tests, before the code that decides it changes (the development rules).",
   "areas": [
     {
       "letter": "A",
@@ -1795,6 +1795,19 @@
             "\"Helen Marsh\": greeted as Helen.",
             "\"Prof. Ann Lee\": greeted as Ann.",
             "A name that is only a title (\"Dr\"): greeted with no name rather than the title."
+          ]
+        },
+        {
+          "id": "F19",
+          "rule": "A CSV file or pasted rows are read as the headings and rows they hold, whatever parts the columns, and no file within the size limit can freeze the page.",
+          "decidedIn": ["app/components/sheet-file.ts:readText", "app/lib/outside/sheets.ts:parseCsv"],
+          "database": false,
+          "tests": [
+            "A CSV file: its headings and rows, with empty lines left out.",
+            "A cell in quotes holding a comma, a quote mark and a new line: kept as one cell.",
+            "Columns parted by semicolons: read as columns.",
+            "Rows pasted from a spreadsheet, each with commas in a cell: the cells stay whole.",
+            "A 4 MB file of one quoted column, made to be slow to read: answered within ten seconds."
           ]
         }
       ]

@@ -251,6 +251,11 @@ describe.skipIf(!hasDatabase)(
       });
       const lead = await site.person("j-j10-lead@rules.test");
       const member = await enrolledDue("j10-member", -5);
+      // The Mondays below are fixed dates, so what is overdue on them is fixed too, whatever day the test runs.
+      await site.q(
+        `update enrolments set enrolled_at = '2026-11-30T09:00:00Z', due_at = '2026-12-02T09:00:00Z' where user_id = $1`,
+        [member.id],
+      );
       await group(site, "J10 team", { lead: lead.id, members: [member.id] });
       const at = (iso: string) =>
         scheduleNotifications(site.db, { siteName: site.services.siteName, now: new Date(iso) });

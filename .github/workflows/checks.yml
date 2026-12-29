@@ -8,9 +8,9 @@ on:
 permissions:
   contents: read
 
-# The automatic checks. The Unit Tests and Smoke Tests run before a release, so none runs here. A secret, a protected name or a
-# product that does not build fails the run. Every other check informs: its failure is shown on the run and does
-# not fail it.
+# The automatic checks. Every unit test, every smoke test and the accessibility check run on a change before it is
+# merged, so none runs here. A secret, a protected name or a product that does not build fails the run. Every other
+# check informs: its failure is shown on the run and does not fail it.
 
 # On a pull request a newer push stops the checks still running on an older one. On main every commit runs to the
 # end, so each change gets its own result and a failure can be tied to the change that caused it.
@@ -62,13 +62,14 @@ jobs:
         # Informs: a failure is shown on the run and does not stop it.
         continue-on-error: true
         run: npm run lint
-      # A pull request from a fork gets no secrets, so there the private list is not checked: the step says so and
-      # passes, and the full check runs on main after merging. Pushes to main, from which releases are made, stay strict.
+      # A pull request from a fork gets no secrets, and nor does one the update reminder makes (Dependabot), so there
+      # the private list is not checked: the step says so and passes, and the full check runs on main after merging.
+      # Pushes to main, from which releases are made, stay strict.
       - name: No customer or other product names
         run: scripts/check-terms.sh all
         env:
           PROTECTED_TERMS: ${{ secrets.PROTECTED_TERMS }}
-          TERMS_FROM_FORK: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository }}
+          TERMS_FROM_FORK: ${{ github.event_name == 'pull_request' && (github.event.pull_request.head.repo.full_name != github.repository || github.event.pull_request.user.login == 'dependabot[bot]') }}
       # The documentation map and glossary agree with the product, and nothing hidden reaches a public page
       # (docs/features/documentation.md).
       - name: Documentation map and glossary
